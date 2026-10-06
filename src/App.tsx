@@ -1,0 +1,47 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { ThemeProvider } from "next-themes";
+import { Toaster as Sonner } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import Index from "./pages/Index";
+import Explore from "./pages/Explore";
+import Quiz from "./pages/Quiz";
+import VillaDetail from "./pages/VillaDetail";
+import Collections from "./pages/Collections";
+import CollectionDetail from "./pages/CollectionDetail";
+import Concierge from "./pages/Concierge";
+import Journal from "./pages/Journal";
+import About from "./pages/About";
+import Contact from "./pages/Contact";
+import NotFound from "./pages/NotFound";
+import AIConcierge from "./components/AIConcierge";
+
+const queryClient = new QueryClient();
+
+const App = () => (
+  <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="archtaste-theme">
+  <QueryClientProvider client={queryClient}>
+    <TooltipProvider>
+      <Sonner />
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Index />} />
+          <Route path="/explore" element={<Explore />} />
+          <Route path="/quiz" element={<Quiz />} />
+          <Route path="/villa/:id" element={<VillaDetail />} />
+          <Route path="/collections" element={<Collections />} />
+          <Route path="/collections/:id" element={<CollectionDetail />} />
+          <Route path="/concierge" element={<Concierge />} />
+          <Route path="/journal" element={<Journal />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+        <AIConcierge />
+      </BrowserRouter>
+    </TooltipProvider>
+  </QueryClientProvider>
+  </ThemeProvider>
+);
+
+export default App;
