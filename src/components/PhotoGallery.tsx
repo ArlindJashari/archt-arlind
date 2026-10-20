@@ -130,7 +130,7 @@ const PhotoGallery = ({ photos, name, note }: PhotoGalleryProps) => {
         <button
           type="button"
           onClick={() => openAt(heroIndex)}
-          className="absolute bottom-6 right-6 md:bottom-8 md:right-12 flex items-center gap-2 bg-warm-white text-charcoal px-5 py-3 text-label hover:bg-warm-white/90 transition-colors"
+          className="absolute bottom-6 right-6 md:bottom-8 md:right-12 flex items-center gap-2 bg-warm-white text-charcoal px-5 py-3 rounded-xl text-sm font-semibold hover:bg-warm-white/90 transition-colors"
         >
           <Grid2x2 className="w-4 h-4" />
           {count > 1 ? `View all ${count} photos` : "View photo"}
@@ -150,7 +150,7 @@ const PhotoGallery = ({ photos, name, note }: PhotoGalleryProps) => {
                 type="button"
                 onClick={() => goHero(i)}
                 aria-label={`Show photo ${i + 1}`}
-                className={`relative shrink-0 w-24 h-16 md:w-32 md:h-20 overflow-hidden transition-opacity duration-500 ${i === heroIndex ? "opacity-100 ring-1 ring-foreground" : "opacity-50 hover:opacity-90"}`}
+                className={`relative shrink-0 w-24 h-16 md:w-32 md:h-20 overflow-hidden rounded-lg transition-opacity duration-500 ${i === heroIndex ? "opacity-100 ring-1 ring-foreground" : "opacity-50 hover:opacity-90"}`}
               >
                 <img src={src} alt="" loading="lazy" className="w-full h-full object-cover" />
               </button>
@@ -222,7 +222,7 @@ const PhotoGallery = ({ photos, name, note }: PhotoGalleryProps) => {
                   onClick={() => setOpenIndex(i)}
                   aria-label={`Go to photo ${i + 1}`}
                   ref={i === openIndex ? (el) => el?.scrollIntoView({ inline: "center", block: "nearest" }) : undefined}
-                  className={`shrink-0 w-20 h-full overflow-hidden transition-opacity ${i === openIndex ? "opacity-100 ring-1 ring-warm-white" : "opacity-40 hover:opacity-80"}`}
+                  className={`shrink-0 w-20 h-full overflow-hidden rounded-md transition-opacity ${i === openIndex ? "opacity-100 ring-1 ring-warm-white" : "opacity-40 hover:opacity-80"}`}
                 >
                   <img src={src} alt="" loading="lazy" className="w-full h-full object-cover" />
                 </button>

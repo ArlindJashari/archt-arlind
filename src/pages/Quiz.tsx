@@ -55,10 +55,10 @@ const QuizPage = () => {
             </div>
 
             <div className="mt-16 flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to="/explore" className="bg-primary text-primary-foreground px-8 py-4 text-label hover:opacity-90 transition-opacity">
+              <Link to="/explore" className="bg-primary text-primary-foreground px-7 py-3.5 rounded-xl text-sm font-semibold hover:opacity-90 transition-opacity">
                 Explore All Villas
               </Link>
-              <button onClick={() => { setStep(0); setAnswers({}); setResult(null); }} className="border border-border px-8 py-4 text-label hover:bg-secondary transition-colors">
+              <button onClick={() => { setStep(0); setAnswers({}); setResult(null); }} className="border border-border px-7 py-3.5 rounded-xl text-sm font-semibold hover:bg-secondary transition-colors">
                 Retake Quiz
               </button>
             </div>
@@ -90,7 +90,7 @@ const QuizPage = () => {
               <button
                 key={option.value}
                 onClick={() => handleAnswer(question.id, option.value)}
-                className={`text-left p-5 border transition-all duration-300 hover:border-foreground/30 hover:bg-secondary ${
+                className={`text-left p-5 border rounded-xl transition-all duration-300 hover:border-foreground/30 hover:bg-secondary ${
                   answers[question.id] === option.value ? "border-foreground bg-secondary" : "border-border"
                 }`}
               >

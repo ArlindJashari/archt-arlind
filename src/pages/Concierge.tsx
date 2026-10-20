@@ -45,7 +45,7 @@ const ConciergePage = () => (
           </div>
 
           <div className="mt-20 text-center">
-            <Link to="/contact" className="bg-primary text-primary-foreground px-8 py-4 text-label hover:opacity-90 transition-opacity">
+            <Link to="/contact" className="bg-primary text-primary-foreground px-7 py-3.5 rounded-xl text-sm font-semibold hover:opacity-90 transition-opacity">
               Plan My Stay
             </Link>
           </div>

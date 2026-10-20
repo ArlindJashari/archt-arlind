@@ -1,7 +1,8 @@
 import { useState, useMemo } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import VillaCard from "@/components/VillaCard";
 import FeelingIcon from "@/components/FeelingIcon";
 import { villas, tasteArchetypes, feelings, type TasteArchetype, type Feeling } from "@/data/villas";
 
@@ -51,7 +52,7 @@ const ExplorePage = () => {
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => setSelectedTaste(null)}
-                  className={`px-4 py-2 text-sm border transition-colors ${!selectedTaste ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-foreground/30"}`}
+                  className={`px-4 py-2 text-sm font-medium border rounded-full transition-colors ${!selectedTaste ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-foreground/30"}`}
                 >
                   All
                 </button>
@@ -59,7 +60,7 @@ const ExplorePage = () => {
                   <button
                     key={a.name}
                     onClick={() => setSelectedTaste(a.name)}
-                    className={`px-4 py-2 text-sm border transition-colors ${selectedTaste === a.name ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-foreground/30"}`}
+                    className={`px-4 py-2 text-sm font-medium border rounded-full transition-colors ${selectedTaste === a.name ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-foreground/30"}`}
                   >
                     {a.name}
                   </button>
@@ -72,7 +73,7 @@ const ExplorePage = () => {
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => setSelectedCountry(null)}
-                  className={`px-4 py-2 text-sm border transition-colors ${!selectedCountry ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-foreground/30"}`}
+                  className={`px-4 py-2 text-sm font-medium border rounded-full transition-colors ${!selectedCountry ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-foreground/30"}`}
                 >
                   All
                 </button>
@@ -80,7 +81,7 @@ const ExplorePage = () => {
                   <button
                     key={c}
                     onClick={() => setSelectedCountry(c)}
-                    className={`px-4 py-2 text-sm border transition-colors ${selectedCountry === c ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-foreground/30"}`}
+                    className={`px-4 py-2 text-sm font-medium border rounded-full transition-colors ${selectedCountry === c ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-foreground/30"}`}
                   >
                     {c}
                   </button>
@@ -93,7 +94,7 @@ const ExplorePage = () => {
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => setSelectedFeeling(null)}
-                  className={`px-4 py-2 text-sm border transition-colors ${!selectedFeeling ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-foreground/30"}`}
+                  className={`px-4 py-2 text-sm font-medium border rounded-full transition-colors ${!selectedFeeling ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-foreground/30"}`}
                 >
                   All
                 </button>
@@ -101,7 +102,7 @@ const ExplorePage = () => {
                   <button
                     key={f.id}
                     onClick={() => setSelectedFeeling(f.id)}
-                    className={`inline-flex items-center gap-2 px-4 py-2 text-sm border transition-colors ${selectedFeeling === f.id ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-foreground/30"}`}
+                    className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border rounded-full transition-colors ${selectedFeeling === f.id ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-foreground/30"}`}
                   >
                     <FeelingIcon id={f.id} className="w-4 h-4" />
                     {f.label.replace("I want to ", "").replace("I want ", "")}
@@ -128,18 +129,7 @@ const ExplorePage = () => {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {filtered.map((villa) => (
-                <Link key={villa.id} to={`/villa/${villa.id}`} className="group hover-lift">
-                  <div className="image-reveal aspect-[4/3] mb-5">
-                    <img src={villa.image} alt={villa.name} className="w-full h-full object-cover" loading="lazy" width={1200} height={700} />
-                  </div>
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-label">{villa.archetype}</span>
-                    <span className="text-xs text-muted-foreground">· {villa.location}</span>
-                  </div>
-                  <h3 className="font-serif text-xl mb-2 group-hover:opacity-70 transition-opacity">{villa.name}</h3>
-                  <p className="text-sm text-muted-foreground line-clamp-2 mb-2">{villa.shortDescription}</p>
-                  <p className="text-xs italic text-olive">{villa.matchTag}</p>
-                </Link>
+                <VillaCard key={villa.id} villa={villa} showDescription />
               ))}
             </div>
 
@@ -147,7 +137,7 @@ const ExplorePage = () => {
               <div className="text-center py-20">
                 <h3 className="font-serif text-2xl mb-4">No villas match this combination</h3>
                 <p className="text-muted-foreground mb-6">Try adjusting your filters to discover more options.</p>
-                <button onClick={() => { setSelectedTaste(null); setSelectedFeeling(null); setSelectedCountry(null); setMinGuests(null); }} className="text-label border border-border px-6 py-3 hover:bg-secondary transition-colors">
+                <button onClick={() => { setSelectedTaste(null); setSelectedFeeling(null); setSelectedCountry(null); setMinGuests(null); }} className="rounded-xl text-sm font-semibold border border-border px-6 py-3 hover:bg-secondary transition-colors">
                   Clear Filters
                 </button>
               </div>

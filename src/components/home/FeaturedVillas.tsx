@@ -1,38 +1,55 @@
+import { useRef } from "react";
 import { Link } from "react-router-dom";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { villas } from "@/data/villas";
+import VillaCard from "@/components/VillaCard";
 
-const FeaturedVillas = () => (
-  <section className="section-padding">
-    <div className="max-w-7xl mx-auto">
-      <p className="text-label mb-4">Featured Villas</p>
-      <h2 className="text-editorial-lg mb-16 max-w-2xl">Handpicked for architectural distinction</h2>
+const FeaturedVillas = () => {
+  const track = useRef<HTMLDivElement>(null);
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {villas.map((villa) => (
-          <Link key={villa.id} to={`/villa/${villa.id}`} className="group hover-lift">
-            <div className="image-reveal aspect-[4/3] mb-5">
-              <img
-                src={villa.image}
-                alt={villa.name}
-                className="w-full h-full object-cover"
-                loading="lazy"
-                width={1200}
-                height={700}
-              />
-            </div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-label">{villa.archetype}</span>
-              <span className="text-muted-foreground text-xs">·</span>
-              <span className="text-xs text-muted-foreground">{villa.location}, {villa.country}</span>
-            </div>
-            <h3 className="font-serif text-xl mb-2 group-hover:opacity-70 transition-opacity">{villa.name}</h3>
-            <p className="text-sm text-muted-foreground leading-relaxed mb-3 line-clamp-2">{villa.shortDescription}</p>
-            <p className="text-xs italic text-olive">{villa.matchTag}</p>
-          </Link>
-        ))}
+  const scroll = (dir: 1 | -1) => {
+    const el = track.current;
+    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
+  };
+
+  return (
+    <section className="section-padding">
+      <div className="max-w-7xl mx-auto">
+        <div className="flex items-end justify-between gap-6 mb-8">
+          <div>
+            <h2 className="section-title mb-1">New villas</h2>
+            <Link to="/explore" className="text-lg font-medium hover:opacity-70 transition-opacity">
+              See all villas →
+            </Link>
+          </div>
+          <div className="hidden md:flex gap-2">
+            <button
+              type="button"
+              onClick={() => scroll(-1)}
+              aria-label="Previous villas"
+              className="w-10 h-10 rounded-full border border-border flex items-center justify-center hover:bg-secondary transition-colors"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scroll(1)}
+              aria-label="Next villas"
+              className="w-10 h-10 rounded-full border border-border flex items-center justify-center hover:bg-secondary transition-colors"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+
+        <div ref={track} className="flex gap-5 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2">
+          {villas.map((villa) => (
+            <VillaCard key={villa.id} villa={villa} className="shrink-0 snap-start w-[78%] sm:w-[calc(50%-10px)] lg:w-[31%]" />
+          ))}
+        </div>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
 
 export default FeaturedVillas;

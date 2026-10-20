@@ -21,8 +21,7 @@ const steps = [
 const HowItWorks = () => (
   <section className="section-padding bg-secondary">
     <div className="max-w-5xl mx-auto text-center">
-      <p className="text-label mb-4">How It Works</p>
-      <h2 className="text-editorial-lg mb-16">A journey guided by taste,<br />not algorithms</h2>
+      <h2 className="section-title mb-12">A journey guided by taste, not algorithms</h2>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8">
         {steps.map((step, index) => (
@@ -31,7 +30,7 @@ const HowItWorks = () => (
               <step.icon className="w-6 h-6 text-foreground" />
             </div>
             <span className="text-label text-muted-foreground mb-3">Step {index + 1}</span>
-            <h3 className="font-serif text-xl mb-3">{step.title}</h3>
+            <h3 className="text-xl font-semibold mb-3">{step.title}</h3>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">{step.description}</p>
           </div>
         ))}

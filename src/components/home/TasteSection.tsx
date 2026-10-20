@@ -37,7 +37,7 @@ const TasteCard = ({ archetype }: { archetype: { name: string; descriptor: strin
     <div
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={handleLeave}
-      className="group relative overflow-hidden aspect-[3/4] hover-lift"
+      className="group relative overflow-hidden rounded-xl aspect-[3/4] hover-lift"
     >
       <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-105">
         <img
@@ -71,7 +71,7 @@ const TasteCard = ({ archetype }: { archetype: { name: string; descriptor: strin
       />
 
       <div className="absolute bottom-0 left-0 right-0 z-20 p-6 pointer-events-none [text-shadow:0_1px_10px_rgb(0_0_0/0.55)]">
-        <h3 className="font-serif text-xl text-warm-white mb-2">{archetype.name}</h3>
+        <h3 className="text-xl font-bold text-warm-white mb-2">{archetype.name}</h3>
 
         <div className={matches.length > 0 ? "group-hover:hidden" : ""}>
           <p className="text-sm text-warm-white/90 leading-relaxed line-clamp-2">{archetype.descriptor}</p>
@@ -108,9 +108,8 @@ const TasteCard = ({ archetype }: { archetype: { name: string; descriptor: strin
 const TasteSection = () => (
   <section className="section-padding">
     <div className="max-w-7xl mx-auto">
-      <p className="text-label mb-4">Discover by Taste</p>
-      <h2 className="text-editorial-lg mb-4 max-w-2xl">What kind of space are you drawn to?</h2>
-      <p className="text-body-refined text-muted-foreground mb-16 max-w-xl">
+      <h2 className="section-title mb-1 max-w-3xl">What kind of space are you drawn to?</h2>
+      <p className="text-lg font-medium text-muted-foreground mb-8 max-w-xl">
         Begin your journey through architectural character, not geography.
       </p>
 

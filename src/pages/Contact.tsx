@@ -39,7 +39,7 @@ const ContactPage = () => {
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full bg-transparent border-b border-border pb-3 text-body-refined focus:outline-none focus:border-foreground transition-colors"
+                  className="w-full bg-transparent border border-border rounded-xl px-4 py-3 text-body-refined focus:outline-none focus:border-foreground transition-colors"
                 />
               </div>
               <div>
@@ -49,7 +49,7 @@ const ContactPage = () => {
                   required
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full bg-transparent border-b border-border pb-3 text-body-refined focus:outline-none focus:border-foreground transition-colors"
+                  className="w-full bg-transparent border border-border rounded-xl px-4 py-3 text-body-refined focus:outline-none focus:border-foreground transition-colors"
                 />
               </div>
             </div>
@@ -62,7 +62,7 @@ const ContactPage = () => {
                   placeholder="e.g. July 15–22"
                   value={formData.dates}
                   onChange={(e) => setFormData({ ...formData, dates: e.target.value })}
-                  className="w-full bg-transparent border-b border-border pb-3 text-body-refined focus:outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground/40"
+                  className="w-full bg-transparent border border-border rounded-xl px-4 py-3 text-body-refined focus:outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground/40"
                 />
               </div>
               <div>
@@ -71,7 +71,7 @@ const ContactPage = () => {
                   type="text"
                   value={formData.guests}
                   onChange={(e) => setFormData({ ...formData, guests: e.target.value })}
-                  className="w-full bg-transparent border-b border-border pb-3 text-body-refined focus:outline-none focus:border-foreground transition-colors"
+                  className="w-full bg-transparent border border-border rounded-xl px-4 py-3 text-body-refined focus:outline-none focus:border-foreground transition-colors"
                 />
               </div>
             </div>
@@ -81,7 +81,7 @@ const ContactPage = () => {
               <select
                 value={formData.taste}
                 onChange={(e) => setFormData({ ...formData, taste: e.target.value })}
-                className="w-full bg-transparent border-b border-border pb-3 text-body-refined focus:outline-none focus:border-foreground transition-colors"
+                className="w-full bg-transparent border border-border rounded-xl px-4 py-3 text-body-refined focus:outline-none focus:border-foreground transition-colors"
               >
                 <option value="">Select a taste archetype</option>
                 <option value="Minimal Zen">Minimal Zen</option>
@@ -101,12 +101,12 @@ const ContactPage = () => {
                 rows={5}
                 value={formData.message}
                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                className="w-full bg-transparent border-b border-border pb-3 text-body-refined focus:outline-none focus:border-foreground transition-colors resize-none"
+                className="w-full bg-transparent border border-border rounded-xl px-4 py-3 text-body-refined focus:outline-none focus:border-foreground transition-colors resize-none"
                 placeholder="What matters most to you? Architecture, privacy, family, celebrations..."
               />
             </div>
 
-            <button type="submit" className="bg-primary text-primary-foreground px-8 py-4 text-label self-start hover:opacity-90 transition-opacity mt-4">
+            <button type="submit" className="bg-primary text-primary-foreground px-7 py-3.5 rounded-xl text-sm font-semibold self-start hover:opacity-90 transition-opacity mt-4">
               Send Inquiry
             </button>
           </form>

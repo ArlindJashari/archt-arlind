@@ -11,8 +11,8 @@ const CurationSection = () => (
     <div className="max-w-7xl mx-auto">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
         <div>
-          <p className="text-label mb-4">Our Curation Method</p>
-          <h2 className="text-editorial-lg mb-6">Only 40 villas.<br />Each one, unforgettable.</h2>
+          <h2 className="section-title mb-4">Our curation method</h2>
+          <p className="text-editorial-md mb-6">A curated few. Each one, unforgettable.</p>
           <p className="text-body-refined text-muted-foreground max-w-md">
             We don't list hundreds of properties. We curate a living portfolio of architectural excellence, personally visited and selected against five rigorous criteria.
           </p>
@@ -23,7 +23,7 @@ const CurationSection = () => (
             <div key={item.title} className="flex gap-6 items-start">
               <span className="text-label text-muted-foreground/40 mt-1">{String(index + 1).padStart(2, "0")}</span>
               <div>
-                <h3 className="font-serif text-lg mb-1">{item.title}</h3>
+                <h3 className="text-lg font-semibold mb-1">{item.title}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
               </div>
             </div>

@@ -14,7 +14,7 @@ const VillaDetail = () => {
         <Navbar />
         <div className="pt-32 text-center section-padding">
           <h1 className="text-editorial-lg mb-4">Villa not found</h1>
-          <Link to="/explore" className="text-label border-b border-foreground pb-1">Back to Explore</Link>
+          <Link to="/explore" className="text-sm font-semibold underline underline-offset-4">Back to Explore</Link>
         </div>
         <Footer />
       </div>
@@ -32,8 +32,8 @@ const VillaDetail = () => {
         {/* Header */}
         <div className="mb-16">
           <div className="flex flex-wrap gap-2 mb-4">
-            <span className="text-label bg-secondary px-3 py-1">{villa.archetype}</span>
-            {villa.secondaryArchetype && <span className="text-label bg-secondary px-3 py-1">{villa.secondaryArchetype}</span>}
+            <span className="text-label bg-secondary px-3 py-1.5 rounded-md">{villa.archetype}</span>
+            {villa.secondaryArchetype && <span className="text-label bg-secondary px-3 py-1.5 rounded-md">{villa.secondaryArchetype}</span>}
           </div>
           <h1 className="text-editorial-xl mb-4">{villa.name}</h1>
           <p className="text-label text-muted-foreground">{villa.location}, {villa.country}</p>
@@ -50,13 +50,13 @@ const VillaDetail = () => {
           <p className="text-body-refined text-muted-foreground max-w-2xl leading-[1.8]">{villa.longStory}</p>
           <div className="flex flex-wrap gap-2 mt-6">
             {villa.materials.map((m) => (
-              <span key={m} className="text-xs border border-border px-3 py-1 text-muted-foreground">{m}</span>
+              <span key={m} className="text-sm border border-border px-3.5 py-1.5 rounded-full text-muted-foreground">{m}</span>
             ))}
           </div>
         </div>
 
         {/* Feels Like */}
-        <div className="mb-16 bg-secondary p-8 md:p-12">
+        <div className="mb-16 bg-secondary p-8 md:p-12 rounded-xl">
           <p className="text-label mb-4">What This Villa Feels Like</p>
           <p className="text-editorial-sm italic">{villa.feelsLike}</p>
         </div>
@@ -85,7 +85,7 @@ const VillaDetail = () => {
           <p className="text-label mb-4">Experiences Available</p>
           <div className="flex flex-wrap gap-2">
             {villa.experienceTags.map((tag) => (
-              <span key={tag} className="text-sm border border-border px-4 py-2">{tag}</span>
+              <span key={tag} className="text-sm border border-border px-4 py-2 rounded-full">{tag}</span>
             ))}
           </div>
         </div>
@@ -117,7 +117,7 @@ const VillaDetail = () => {
             <p className="text-xs text-muted-foreground mb-2">Amenities</p>
             <div className="flex flex-wrap gap-2">
               {villa.amenities.map((a) => (
-                <span key={a} className="text-xs bg-secondary px-3 py-1">{a}</span>
+                <span key={a} className="text-sm bg-secondary px-3.5 py-1.5 rounded-full">{a}</span>
               ))}
             </div>
           </div>
@@ -125,10 +125,10 @@ const VillaDetail = () => {
 
         {/* CTAs */}
         <div className="flex flex-col sm:flex-row gap-4">
-          <Link to="/contact" className="bg-primary text-primary-foreground px-8 py-4 text-label text-center hover:opacity-90 transition-opacity">
+          <Link to="/contact" className="bg-primary text-primary-foreground px-7 py-3.5 rounded-xl text-sm font-semibold text-center hover:opacity-90 transition-opacity">
             Check Availability
           </Link>
-          <Link to="/contact" className="border border-border px-8 py-4 text-label text-center hover:bg-secondary transition-colors">
+          <Link to="/contact" className="border border-border px-7 py-3.5 rounded-xl text-sm font-semibold text-center hover:bg-secondary transition-colors">
             Speak with a Curator
           </Link>
         </div>
