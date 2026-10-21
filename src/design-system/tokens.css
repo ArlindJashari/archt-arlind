@@ -1,0 +1,83 @@
+/*
+ * Archtaste design tokens: the single source of truth for the visual language.
+ * Colour tokens are space-separated RGB channels so Tailwind can apply opacity (bg-ink/15).
+ * Never hard-code a hex value in a component: add or reuse a token here.
+ */
+:root {
+  /* Surfaces */
+  --ds-backdrop: 167 158 147; /* taupe behind framed stages */
+  --ds-canvas: 241 236 230; /* default page surface, warm cream */
+  --ds-canvas-sunk: 226 219 210; /* image placeholders, soft fills */
+  --ds-deep: 14 20 26; /* inverse surface: menu, dark sections */
+
+  /* Ink (text and strokes) */
+  --ds-ink: 29 27 25;
+  --ds-ink-soft: 143 137 131; /* secondary copy */
+  --ds-ink-subtle: 169 163 157; /* captions, meta */
+  --ds-ink-ghost: 183 177 171; /* display placeholder text */
+  --ds-on-deep: 241 236 230; /* text on the deep surface */
+  --ds-on-image: 255 255 255; /* text on photography */
+
+  /* Feedback (the only non-neutral colours; use sparingly) */
+  --ds-danger: 190 52 45;
+
+  /* Radius */
+  --ds-radius-frame: clamp(18px, 2.4vw, 32px); /* framed stage corners */
+  --ds-radius-tile: clamp(10px, 1.2vw, 18px); /* images and media tiles */
+  --ds-radius-card: 14px; /* floating and content cards */
+  --ds-radius-control: 12px; /* buttons, inputs, pills inside menus */
+  --ds-radius-chip: 8px;
+
+  /* Layout */
+  --ds-gutter: clamp(20px, 4vw, 60px); /* page side padding */
+  --ds-section-y: clamp(64px, 9vw, 140px); /* vertical rhythm between sections */
+  --ds-container: 1440px;
+
+  /* Type scale (fluid) */
+  --ds-text-display-xl: clamp(2.75rem, 0.8rem + 5.4vw, 6.25rem);
+  --ds-text-display: clamp(1.75rem, 0.6rem + 3.4vw, 3.75rem);
+  --ds-text-headline: clamp(1.75rem, 1rem + 2.2vw, 3rem);
+  --ds-text-menu: clamp(2rem, 1rem + 3.4vw, 4rem);
+  --ds-text-title: 1.25rem;
+  --ds-text-body: 1rem;
+  --ds-text-small: 0.875rem;
+  --ds-text-caption: 0.75rem;
+  --ds-text-label: 0.6875rem;
+
+  /* Elevation: flat by default, only floating cards lift */
+  --ds-shadow-float: 0 24px 60px -24px rgb(0 0 0 / 0.45);
+
+  /* Motion */
+  --ds-dur-fast: 150ms;
+  --ds-dur-base: 300ms;
+  --ds-dur-slow: 500ms;
+  --ds-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ds-ease-in: cubic-bezier(0.64, 0, 0.78, 0);
+
+  /* Layers */
+  --ds-z-nav: 50;
+  --ds-z-overlay: 60;
+  --ds-z-toast: 100;
+}
+
+.dark {
+  --ds-backdrop: 43 40 36;
+  --ds-canvas: 27 25 23;
+  --ds-canvas-sunk: 43 40 36;
+  --ds-deep: 8 11 15;
+
+  --ds-ink: 241 236 230;
+  --ds-ink-soft: 143 137 131;
+  --ds-ink-subtle: 125 119 113;
+  --ds-ink-ghost: 111 106 101;
+
+  --ds-danger: 240 120 110;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ds-dur-fast: 1ms;
+    --ds-dur-base: 1ms;
+    --ds-dur-slow: 1ms;
+  }
+}

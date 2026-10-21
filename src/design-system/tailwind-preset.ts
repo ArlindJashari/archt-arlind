@@ -1,0 +1,79 @@
+import type { Config } from "tailwindcss";
+
+const channel = (name: string) => `rgb(var(--ds-${name}) / <alpha-value>)`;
+
+/**
+ * Maps the CSS tokens in tokens.css onto Tailwind. Registered in tailwind.config.ts.
+ * Names are semantic (what it is for), never literal (what it looks like).
+ */
+const preset: Partial<Config> = {
+  theme: {
+    extend: {
+      colors: {
+        backdrop: channel("backdrop"),
+        canvas: { DEFAULT: channel("canvas"), sunk: channel("canvas-sunk") },
+        deep: channel("deep"),
+        ink: {
+          DEFAULT: channel("ink"),
+          soft: channel("ink-soft"),
+          subtle: channel("ink-subtle"),
+          ghost: channel("ink-ghost"),
+        },
+        "on-deep": channel("on-deep"),
+        "on-image": channel("on-image"),
+        danger: channel("danger"),
+      },
+      borderRadius: {
+        frame: "var(--ds-radius-frame)",
+        tile: "var(--ds-radius-tile)",
+        card: "var(--ds-radius-card)",
+        control: "var(--ds-radius-control)",
+        chip: "var(--ds-radius-chip)",
+      },
+      fontSize: {
+        "display-xl": ["var(--ds-text-display-xl)", { lineHeight: "0.95", letterSpacing: "-0.045em", fontWeight: "500" }],
+        display: ["var(--ds-text-display)", { lineHeight: "1", letterSpacing: "-0.035em", fontWeight: "300" }],
+        headline: ["var(--ds-text-headline)", { lineHeight: "1.05", letterSpacing: "-0.035em", fontWeight: "500" }],
+        menu: ["var(--ds-text-menu)", { lineHeight: "1.15", letterSpacing: "-0.035em", fontWeight: "600" }],
+        title: ["var(--ds-text-title)", { lineHeight: "1.25", letterSpacing: "-0.02em", fontWeight: "600" }],
+        body: ["var(--ds-text-body)", { lineHeight: "1.55", letterSpacing: "0", fontWeight: "400" }],
+        small: ["var(--ds-text-small)", { lineHeight: "1.5", letterSpacing: "0", fontWeight: "400" }],
+        caption: ["var(--ds-text-caption)", { lineHeight: "1.45", letterSpacing: "0", fontWeight: "400" }],
+        label: ["var(--ds-text-label)", { lineHeight: "1.2", letterSpacing: "0.02em", fontWeight: "600" }],
+      },
+      spacing: {
+        gutter: "var(--ds-gutter)",
+        section: "var(--ds-section-y)",
+      },
+      maxWidth: { container: "var(--ds-container)" },
+      boxShadow: { float: "var(--ds-shadow-float)" },
+      transitionDuration: {
+        fast: "var(--ds-dur-fast)",
+        base: "var(--ds-dur-base)",
+        slow: "var(--ds-dur-slow)",
+      },
+      transitionTimingFunction: {
+        "ds-out": "var(--ds-ease-out)",
+        "ds-in": "var(--ds-ease-in)",
+      },
+      zIndex: {
+        nav: "var(--ds-z-nav)",
+        overlay: "var(--ds-z-overlay)",
+        toast: "var(--ds-z-toast)",
+      },
+      keyframes: {
+        "ds-caret": { "50%": { opacity: "0" } },
+        "ds-rise": {
+          "0%": { opacity: "0", transform: "translateY(12px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+      },
+      animation: {
+        "ds-caret": "ds-caret 1.1s steps(1) infinite",
+        "ds-rise": "ds-rise var(--ds-dur-slow) var(--ds-ease-out) both",
+      },
+    },
+  },
+};
+
+export default preset;
