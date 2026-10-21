@@ -1,36 +1,38 @@
-import { Link } from "react-router-dom";
 import type { Villa } from "@/data/villas";
+import { Chip, MediaTile, Text } from "@/design-system";
 
 interface VillaCardProps {
   villa: Villa;
   className?: string;
   showDescription?: boolean;
+  /** Width / height of the image. Vary it across a row. */
+  ratio?: number;
 }
 
-const VillaCard = ({ villa, className = "", showDescription = false }: VillaCardProps) => (
-  <Link to={`/villa/${villa.id}`} className={`group block ${className}`}>
-    <div className="relative aspect-[4/3] rounded-xl overflow-hidden mb-3">
-      <img
-        src={villa.image}
-        alt={villa.name}
-        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-        loading="lazy"
-        width={1200}
-        height={900}
-      />
-      <span className="absolute top-3 right-3 bg-white text-neutral-900 text-sm font-semibold px-3 py-1.5 rounded-lg">
+/** A villa as a design-system media tile: image, archetype chip, name, place, price. */
+const VillaCard = ({ villa, className, showDescription = false, ratio = 4 / 3 }: VillaCardProps) => (
+  <MediaTile
+    to={`/villa/${villa.id}`}
+    src={villa.image}
+    alt={villa.name}
+    title={villa.name}
+    meta={`${villa.location}, ${villa.country}`}
+    detail={villa.priceFrom ? `From €${villa.priceFrom.toLocaleString()} / week` : "Price on request"}
+    ratio={ratio}
+    className={className}
+    overlay={
+      <Chip variant="inverse" size="sm" className="absolute left-3 top-3">
         {villa.archetype}
-      </span>
-      <span className="absolute bottom-3 left-3 bg-accent text-accent-foreground text-sm font-semibold px-3 py-1.5 rounded-lg">
-        {villa.priceFrom ? `From €${villa.priceFrom.toLocaleString()} / week` : "Price on request"}
-      </span>
-    </div>
-    <h3 className="text-lg font-bold uppercase leading-tight tracking-tight">{villa.name}</h3>
-    <p className="text-base text-muted-foreground">
-      {villa.location}, {villa.country}
-    </p>
-    {showDescription && <p className="text-sm text-muted-foreground line-clamp-2 mt-2">{villa.shortDescription}</p>}
-  </Link>
+      </Chip>
+    }
+    footer={
+      showDescription ? (
+        <Text variant="caption" tone="soft" className="mt-2 line-clamp-2">
+          {villa.shortDescription}
+        </Text>
+      ) : undefined
+    }
+  />
 );
 
 export default VillaCard;

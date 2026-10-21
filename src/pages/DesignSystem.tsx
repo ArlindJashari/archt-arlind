@@ -5,7 +5,7 @@ import { tasteArchetypes } from "@/data/villas";
 import { getTasteImage } from "@/lib/taste";
 import {
   Body, Button, Caption, Chip, Container, Display, DisplayInput, DisplayXL, Dots, FeatureCard, Field, Headline, IconBadge, InlineField, Label, LinkCard, LinkList,
-  Logo, MediaTile, MenuButton, MenuOverlay, Section, SectionHeader, SplitHero, Text, TextArea, TextField, Title, cn,
+  Logo, MediaTile, MenuButton, MenuOverlay, NumberedList, PageHeader, Section, SectionHeader, SplitHero, Stat, StepBar, Text, TextArea, TextField, Title, ToggleChip, ChoiceCard, SelectField, cn,
 } from "@/design-system";
 
 const images = tasteArchetypes.map((a) => ({ name: a.name, src: getTasteImage(a.name) }));
@@ -272,6 +272,30 @@ const DesignSystem = () => {
                 <Caption>IconBadge, circle / lg / canvas</Caption>
               </div>
             </div>
+          </Specimen>
+          <Specimen label="Toggle chips (filters)">
+            <div className="flex flex-wrap gap-2">
+              <ToggleChip pressed={slide === 1} onClick={() => setSlide(1)}>All</ToggleChip>
+              <ToggleChip pressed={slide === 2} onClick={() => setSlide(2)}>Minimal Zen</ToggleChip>
+              <ToggleChip pressed={slide === 3} onClick={() => setSlide(3)}>Nature Immersion</ToggleChip>
+            </div>
+          </Specimen>
+          <Specimen label="Choice card + step bar (quiz)" className="space-y-4">
+            <StepBar total={5} current={Math.min(slide, 4)} />
+            <ChoiceCard selected={slide % 2 === 0} onClick={() => setSlide(2)}>Raw textures</ChoiceCard>
+            <ChoiceCard selected={slide % 2 === 1} onClick={() => setSlide(1)}>Refined finishes</ChoiceCard>
+          </Specimen>
+          <Specimen label="Stat, select, page header" className="space-y-6">
+            <div className="grid grid-cols-3 gap-6">
+              <Stat label="Guests" value="Up to 8" />
+              <Stat label="Bedrooms" value={4} />
+              <Stat label="From" value="€13,375 / week" />
+            </div>
+            <SelectField defaultValue=""><option value="">Select a taste archetype</option><option>Minimal Zen</option></SelectField>
+            <PageHeader eyebrow="Explore" title="Discover by architectural taste" lead="Begin with the kind of space that speaks to you." className="mb-0 md:mb-0" />
+          </Specimen>
+          <Specimen label="Numbered list">
+            <NumberedList items={[{ title: "Architectural Integrity", description: "Selected for design merit." }, { title: "Design Language", description: "A clear point of view." }]} />
           </Specimen>
           <Specimen label="Display input (type to replace the prompt; Enter or the arrow submits)">
             <DisplayInput

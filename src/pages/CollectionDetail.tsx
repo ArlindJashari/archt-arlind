@@ -1,8 +1,10 @@
 import { Link, useParams } from "react-router-dom";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import PageLayout from "@/components/PageLayout";
 import VillaCard from "@/components/VillaCard";
 import { collections, villas } from "@/data/villas";
+import { Button, Container, PageHeader, Section, Text } from "@/design-system";
+
+const ratios = [1.3, 1.05, 1.3, 1.05];
 
 const CollectionDetail = () => {
   const { id } = useParams();
@@ -10,40 +12,44 @@ const CollectionDetail = () => {
 
   if (!collection) {
     return (
-      <div className="min-h-screen">
-        <Navbar />
-        <div className="pt-32 text-center section-padding">
-          <h1 className="text-editorial-lg mb-4">Collection not found</h1>
-          <Link to="/collections" className="text-sm font-semibold underline underline-offset-4">Back to Collections</Link>
-        </div>
-        <Footer />
-      </div>
+      <PageLayout>
+        <Section>
+          <Container className="text-center">
+            <PageHeader align="center" title="Collection not found" className="mb-8" />
+            <Button asChild variant="outline">
+              <Link to="/collections">Back to collections</Link>
+            </Button>
+          </Container>
+        </Section>
+      </PageLayout>
     );
   }
 
   const collectionVillas = villas.filter((v) => collection.villaIds.includes(v.id));
 
   return (
-    <div className="min-h-screen">
-      <Navbar />
-      <div className="pt-20 md:pt-24 section-padding">
-        <div className="max-w-7xl mx-auto">
-          <Link to="/collections" className="text-label hover:text-foreground transition-colors">← All Collections</Link>
-          <h1 className="text-editorial-lg mt-6 mb-6 max-w-2xl">{collection.name}</h1>
-          <p className="text-body-refined text-muted-foreground max-w-xl mb-4">{collection.description}</p>
-          <p className="text-label mb-16">
-            {collectionVillas.length} villa{collectionVillas.length !== 1 ? "s" : ""}
-          </p>
+    <PageLayout>
+      <Section>
+        <Container>
+          <PageHeader
+            back={{ label: "All collections", to: "/collections" }}
+            title={collection.name}
+            lead={collection.description}
+            meta={
+              <Text variant="small" weight="semibold">
+                {collectionVillas.length} villa{collectionVillas.length !== 1 ? "s" : ""}
+              </Text>
+            }
+          />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {collectionVillas.map((villa) => (
-                <VillaCard key={villa.id} villa={villa} showDescription />
-              ))}
+          <div className="grid grid-cols-1 items-start gap-x-6 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+            {collectionVillas.map((villa, i) => (
+              <VillaCard key={villa.id} villa={villa} showDescription ratio={ratios[i % ratios.length]} className="w-full" />
+            ))}
           </div>
-        </div>
-      </div>
-      <Footer />
-    </div>
+        </Container>
+      </Section>
+    </PageLayout>
   );
 };
 

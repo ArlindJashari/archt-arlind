@@ -66,7 +66,7 @@ const AIConcierge = () => {
       {/* Floating trigger */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg hover:opacity-90 transition-all duration-300 ${
+        className={`fixed bottom-6 right-6 z-nav w-14 h-14 rounded-full bg-ink text-canvas flex items-center justify-center shadow-float hover:opacity-90 transition-all duration-base ${
           isOpen ? "scale-0 opacity-0" : "scale-100 opacity-100"
         }`}
         aria-label="Open AI Concierge"
@@ -76,19 +76,19 @@ const AIConcierge = () => {
 
       {/* Chat panel */}
       <div
-        className={`fixed bottom-6 right-6 z-50 w-[380px] max-w-[calc(100vw-2rem)] h-[560px] max-h-[calc(100vh-3rem)] bg-background border border-border rounded-lg shadow-2xl flex flex-col transition-all duration-300 origin-bottom-right ${
+        className={`fixed bottom-6 right-6 z-nav w-[380px] max-w-[calc(100vw-2rem)] h-[560px] max-h-[calc(100vh-3rem)] bg-canvas border border-ink/10 rounded-card shadow-float flex flex-col transition-all duration-base origin-bottom-right ${
           isOpen
             ? "scale-100 opacity-100 pointer-events-auto"
             : "scale-95 opacity-0 pointer-events-none"
         }`}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-ink/10">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-primary" />
-            <span className="text-label">AI Concierge</span>
+            <Sparkles className="w-4 h-4 text-ink" />
+            <span className="text-micro uppercase text-ink-subtle">AI Concierge</span>
           </div>
-          <button onClick={() => setIsOpen(false)} className="text-muted-foreground hover:text-foreground transition-colors">
+          <button onClick={() => setIsOpen(false)} className="text-ink-soft hover:text-ink transition-colors" aria-label="Close AI Concierge">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -97,7 +97,7 @@ const AIConcierge = () => {
         <div ref={scrollRef} className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
           {messages.length === 0 && (
             <div className="space-y-4">
-              <p className="text-sm text-muted-foreground leading-relaxed">
+              <p className="text-small text-ink-soft">
                 Welcome. I'm your AI concierge — tell me how you want to feel, and I'll find the architecture to match.
               </p>
               <div className="space-y-2">
@@ -105,7 +105,7 @@ const AIConcierge = () => {
                   <button
                     key={s}
                     onClick={() => send(s)}
-                    className="block w-full text-left text-xs px-3 py-2.5 border border-border rounded hover:bg-secondary hover:border-foreground/20 transition-colors text-muted-foreground"
+                    className="block w-full text-left text-caption px-3 py-2.5 border border-ink/15 rounded-control hover:bg-canvas-sunk hover:border-ink/40 transition-colors text-ink-soft"
                   >
                     {s}
                   </button>
@@ -116,10 +116,10 @@ const AIConcierge = () => {
           {messages.map((msg, i) => (
             <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
               <div
-                className={`max-w-[85%] text-sm leading-relaxed ${
+                className={`max-w-[85%] text-small ${
                   msg.role === "user"
-                    ? "bg-primary text-primary-foreground px-4 py-2.5 rounded-2xl rounded-br-sm"
-                    : "text-foreground"
+                    ? "bg-ink text-canvas px-4 py-2.5 rounded-card rounded-br-sm"
+                    : "text-ink"
                 }`}
               >
                 {msg.role === "assistant" ? (
@@ -134,9 +134,9 @@ const AIConcierge = () => {
           ))}
           {isLoading && messages[messages.length - 1]?.role !== "assistant" && (
             <div className="flex gap-1 py-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/40 animate-bounce [animation-delay:0ms]" />
-              <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/40 animate-bounce [animation-delay:150ms]" />
-              <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/40 animate-bounce [animation-delay:300ms]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-ink-subtle animate-bounce [animation-delay:0ms]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-ink-subtle animate-bounce [animation-delay:150ms]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-ink-subtle animate-bounce [animation-delay:300ms]" />
             </div>
           )}
         </div>
@@ -147,19 +147,20 @@ const AIConcierge = () => {
             e.preventDefault();
             send(input);
           }}
-          className="px-4 py-3 border-t border-border flex gap-2"
+          className="px-4 py-3 border-t border-ink/10 flex gap-2"
         >
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="How do you want to feel?"
-            className="flex-1 bg-transparent text-sm focus:outline-none placeholder:text-muted-foreground/50"
+            className="flex-1 bg-transparent text-small text-ink focus:outline-none placeholder:text-ink-soft"
             disabled={isLoading}
           />
           <button
             type="submit"
             disabled={!input.trim() || isLoading}
-            className="text-primary disabled:opacity-30 hover:opacity-70 transition-opacity"
+            className="text-ink disabled:opacity-30 hover:opacity-70 transition-opacity"
+            aria-label="Send message"
           >
             <Send className="w-4 h-4" />
           </button>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Grid2x2, Pause, Play, X } from "lucide-react";
+import { Button } from "@/design-system";
 
 const SLIDE_MS = 2000;
 
@@ -118,31 +119,27 @@ const PhotoGallery = ({ photos, name, note }: PhotoGalleryProps) => {
             width={1920}
             height={1080}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-charcoal/50 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-deep/50 to-transparent" />
         </button>
 
         {count > 1 && (
-          <p className="absolute bottom-6 left-6 md:bottom-8 md:left-12 text-label text-warm-white/80 pointer-events-none">
+          <p className="pointer-events-none absolute bottom-6 left-gutter text-micro uppercase text-on-image/80 md:bottom-8">
             {String(heroIndex + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
           </p>
         )}
 
-        <button
-          type="button"
-          onClick={() => openAt(heroIndex)}
-          className="absolute bottom-6 right-6 md:bottom-8 md:right-12 flex items-center gap-2 bg-warm-white text-charcoal px-5 py-3 rounded-xl text-sm font-semibold hover:bg-warm-white/90 transition-colors"
-        >
-          <Grid2x2 className="w-4 h-4" />
+        <Button variant="inverse" onClick={() => openAt(heroIndex)} className="absolute bottom-6 right-gutter md:bottom-8">
+          <Grid2x2 className="size-4" />
           {count > 1 ? `View all ${count} photos` : "View photo"}
-        </button>
+        </Button>
       </div>
 
       {note && (
-        <p className="max-w-5xl mx-auto px-6 md:px-12 lg:px-20 pt-4 text-xs text-muted-foreground">{note}</p>
+        <p className="mx-auto w-full max-w-5xl px-gutter pt-4 text-caption text-ink-subtle">{note}</p>
       )}
 
       {count > 1 && (
-        <div className="max-w-5xl mx-auto px-6 md:px-12 lg:px-20 pt-10">
+        <div className="mx-auto w-full max-w-5xl px-gutter pt-10">
           <div ref={stripRef} className="relative flex gap-2 overflow-x-auto no-scrollbar">
             {photos.map((src, i) => (
               <button
@@ -150,7 +147,7 @@ const PhotoGallery = ({ photos, name, note }: PhotoGalleryProps) => {
                 type="button"
                 onClick={() => goHero(i)}
                 aria-label={`Show photo ${i + 1}`}
-                className={`relative shrink-0 w-24 h-16 md:w-32 md:h-20 overflow-hidden rounded-lg transition-opacity duration-500 ${i === heroIndex ? "opacity-100 ring-1 ring-foreground" : "opacity-50 hover:opacity-90"}`}
+                className={`relative shrink-0 w-24 h-16 md:w-32 md:h-20 overflow-hidden rounded-chip transition-opacity duration-slow ${i === heroIndex ? "opacity-100 ring-1 ring-ink" : "opacity-50 hover:opacity-90"}`}
               >
                 <img src={src} alt="" loading="lazy" className="w-full h-full object-cover" />
               </button>
@@ -160,9 +157,9 @@ const PhotoGallery = ({ photos, name, note }: PhotoGalleryProps) => {
       )}
 
       {isOpen && (
-        <div className="fixed inset-0 z-[100] bg-charcoal/95 flex flex-col" role="dialog" aria-modal="true" aria-label={`${name} photos`}>
-          <div className="flex items-center justify-between px-6 md:px-10 h-16 shrink-0 text-warm-white">
-            <p className="text-label text-warm-white/70">
+        <div className="fixed inset-0 z-toast flex flex-col bg-deep/95" role="dialog" aria-modal="true" aria-label={`${name} photos`}>
+          <div className="flex items-center justify-between px-gutter h-16 shrink-0 text-on-deep">
+            <p className="text-micro uppercase text-on-deep/70">
               {name} · {openIndex + 1} / {count}
             </p>
             <div className="flex items-center gap-2">
@@ -171,7 +168,7 @@ const PhotoGallery = ({ photos, name, note }: PhotoGalleryProps) => {
                   type="button"
                   onClick={() => setPlaying((p) => !p)}
                   aria-label={playing ? "Pause slideshow" : "Play slideshow"}
-                  className="flex items-center gap-2 px-3 py-2 text-label text-warm-white/80 hover:text-warm-white transition-colors"
+                  className="flex items-center gap-2 px-3 py-2 text-micro uppercase text-on-deep/80 transition-colors hover:text-on-deep"
                 >
                   {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                   {playing ? "Pause" : "Play"}
@@ -197,7 +194,7 @@ const PhotoGallery = ({ photos, name, note }: PhotoGalleryProps) => {
                   type="button"
                   onClick={(e) => { e.stopPropagation(); step(-1); }}
                   aria-label="Previous photo"
-                  className="absolute left-2 md:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-warm-white/10 hover:bg-warm-white/20 text-warm-white flex items-center justify-center transition-colors"
+                  className="absolute left-2 md:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-on-deep/10 text-on-deep hover:bg-on-deep/20 flex items-center justify-center transition-colors"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -205,7 +202,7 @@ const PhotoGallery = ({ photos, name, note }: PhotoGalleryProps) => {
                   type="button"
                   onClick={(e) => { e.stopPropagation(); step(1); }}
                   aria-label="Next photo"
-                  className="absolute right-2 md:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-warm-white/10 hover:bg-warm-white/20 text-warm-white flex items-center justify-center transition-colors"
+                  className="absolute right-2 md:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-on-deep/10 text-on-deep hover:bg-on-deep/20 flex items-center justify-center transition-colors"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -222,7 +219,7 @@ const PhotoGallery = ({ photos, name, note }: PhotoGalleryProps) => {
                   onClick={() => setOpenIndex(i)}
                   aria-label={`Go to photo ${i + 1}`}
                   ref={i === openIndex ? (el) => el?.scrollIntoView({ inline: "center", block: "nearest" }) : undefined}
-                  className={`shrink-0 w-20 h-full overflow-hidden rounded-md transition-opacity ${i === openIndex ? "opacity-100 ring-1 ring-warm-white" : "opacity-40 hover:opacity-80"}`}
+                  className={`shrink-0 w-20 h-full overflow-hidden rounded-chip transition-opacity ${i === openIndex ? "opacity-100 ring-1 ring-on-deep" : "opacity-40 hover:opacity-80"}`}
                 >
                   <img src={src} alt="" loading="lazy" className="w-full h-full object-cover" />
                 </button>

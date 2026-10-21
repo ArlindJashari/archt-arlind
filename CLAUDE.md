@@ -9,7 +9,7 @@ All new pages and components must be built with `@/design-system` (tokens, Tailw
 - No raw hex, arbitrary sizes, or ad-hoc shadows/radii: use tokens (`bg-canvas`, `text-ink`, `rounded-tile`, `text-headline`, ...).
 - Set type with `Text` (or its presets); build pages from `Section` + `Container`.
 - Need something new? Add the token/variant to the design system and document it on `/design-system` rather than styling locally.
-- Existing pages still use the older shadcn tokens; migrate them to the design system only when asked.
+- Every page is already on the design system. Wrap new pages in `PageLayout` (`src/components/PageLayout.tsx`). The shadcn primitives in `src/components/ui` still use the old tokens; restyle one only when you need it.
 
 ## Dev
 

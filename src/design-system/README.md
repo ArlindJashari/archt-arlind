@@ -38,9 +38,15 @@ The shadcn components in `src/components/ui` and their tokens (`bg-background`, 
 | `MediaTile` | Image with name, meta and optional detail line | `ratio`, `width`, `to`, `overlay` (badges, slideshows), `footer` (extra copy) |
 | `FeatureCard` | Thumbnail, title, copy, action | `variant` floating / flat |
 | `Dots` | Carousel pagination | `tone` image / ink |
-| `TextField`, `TextArea`, `Field`, `InlineField` | Forms | `Field` wires label, hint, error and aria |
+| `TextField`, `TextArea`, `SelectField`, `Field`, `InlineField` | Forms | `Field` wires label, hint, error and aria |
 | `DisplayInput` | The signature prompt line | `prefix`, `words`, `onSubmit` |
 | `Container`, `Section`, `Stage` | Layout | `Section tone` canvas / sunk / deep; `Stage framed` |
+| `PageHeader` | Opening block of an inner page: back link, eyebrow, title, lead, meta | `size` default / xl, `align` start / center |
+| `ToggleChip` | Filters. Exposes `aria-pressed` | `pressed` |
+| `ChoiceCard` | Full-width selectable answer (quiz) | `selected` |
+| `Stat` | Caption over value: practical details | |
+| `NumberedList` | Hairline numbered rows | `layout` stacked / columns |
+| `StepBar` | Segmented progress | `total`, `current` |
 | `SectionHeader` | Title, lead, quiet link, optional controls: opens every section | `align` start / center, `tone` ink / inverse, `action`, `aside` |
 | `IconBadge` | Holder for one line icon | `shape` circle / square, `size` md / lg, `tone` canvas / outline |
 | `LinkCard` | Whole-card link with icon, title, hint | |
@@ -57,12 +63,14 @@ The shadcn components in `src/components/ui` and their tokens (`bg-background`, 
 6. **Vary media in a row.** Change `ratio` across tiles; avoid a uniform grid of identical crops.
 7. **Calm motion.** 300 to 500ms, ease-out, fade and rise. Text never bounces; when a word swaps, reserve the widest word's width.
 8. **Accessible by default.** Labelled inputs, `aria-label` on icon buttons, visible focus, reduced-motion respected. Do not remove focus outlines.
-9. **Do not mix in legacy classes.** `index.css` still defines old component classes (`.text-label`, `.section-title`, `.text-editorial-*`, `.section-padding`, `.hover-lift`). They are for pages not yet migrated. Do not use them in design-system code, and never name a new token after one (that is why the small-type role is `micro`, not `label`).
+9. **No arbitrary background utilities on controls.** `tailwind-merge` can mistake `bg-[right_1rem_center]` for a colour and drop `bg-transparent`. Use inline style for background size, position and image.
 10. **Compose, do not fork.** Need a variant? Add it to the component with `cva`, document it on `/design-system`, then use it.
 
 ## Migrated so far
 
-The home page: every section below the hero, plus `Navbar` and `Footer` (shared by all pages, so other pages inherit them). The hero is intentionally still its own implementation.
+Every page: Home (below the hero), Explore, Quiz, Villa detail, Collections, Collection detail, Concierge, Journal, About, Contact, 404, plus `Navbar`, `Footer`, `PhotoGallery`, `AIConcierge` and `VillaCard`. Inner pages use `PageLayout` (navbar, main, footer) and stacks of `Section` + `Container`.
+
+Still on the older shadcn tokens: the primitives in `src/components/ui` (dialog, sheet, tabs, ...), which nothing in the app renders yet. The home hero is intentionally its own implementation. The old helper classes (`.text-label`, `.section-title`, ...) have been deleted from `index.css`.
 
 ## Building a page
 

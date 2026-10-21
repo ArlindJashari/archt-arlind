@@ -1,4 +1,4 @@
-import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
+import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { cn } from "../cn";
 import { Button } from "./Button";
 
@@ -15,6 +15,14 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
   <textarea ref={ref} className={cn(control, "min-h-28 py-3", className)} {...props} />
 ));
 TextArea.displayName = "TextArea";
+
+/** Native select with the same hairline as TextField (keeps mobile pickers and accessibility). */
+export const SelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(({ className, children, ...props }, ref) => (
+  <select ref={ref} className={cn(control, "h-11 appearance-none pr-10", className)} style={{ backgroundRepeat: "no-repeat", backgroundPosition: "right 1rem center", backgroundSize: "1rem", backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238f8983' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }} {...props}>
+    {children}
+  </select>
+));
+SelectField.displayName = "SelectField";
 
 export interface FieldProps {
   label: string;

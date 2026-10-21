@@ -1,4 +1,4 @@
-import { Body, Container, Section, SectionHeader, Text, Title } from "@/design-system";
+import { Body, Container, NumberedList, Section, SectionHeader } from "@/design-system";
 
 const criteria = [
   { title: "Architectural Integrity", description: "Every villa is selected for its design merit — from material choices to spatial composition." },
@@ -19,19 +19,7 @@ const CurationSection = () => (
           </Body>
         </div>
 
-        <ol className="divide-y divide-ink/10 border-y border-ink/10">
-          {criteria.map((item, index) => (
-            <li key={item.title} className="flex items-start gap-6 py-6">
-              <Text variant="micro" tone="subtle" className="mt-1.5 w-6 shrink-0 tabular-nums">
-                {String(index + 1).padStart(2, "0")}
-              </Text>
-              <div>
-                <Title>{item.title}</Title>
-                <Body className="mt-1 text-small">{item.description}</Body>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <NumberedList items={criteria} />
       </div>
     </Container>
   </Section>

@@ -1,10 +1,21 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import PageLayout from "@/components/PageLayout";
 import VillaCard from "@/components/VillaCard";
 import FeelingIcon from "@/components/FeelingIcon";
 import { villas, tasteArchetypes, feelings, type TasteArchetype, type Feeling } from "@/data/villas";
+import { Button, Container, PageHeader, Section, Text, ToggleChip } from "@/design-system";
+
+const ratios = [1.3, 1.05, 1.3, 1.05, 1.2, 1.3];
+
+const FilterGroup = ({ label, children }: { label: string; children: ReactNode }) => (
+  <div>
+    <Text variant="small" weight="semibold" className="mb-3">
+      {label}
+    </Text>
+    <div className="flex flex-wrap gap-2">{children}</div>
+  </div>
+);
 
 const ExplorePage = () => {
   const [searchParams] = useSearchParams();
@@ -18,135 +29,106 @@ const ExplorePage = () => {
 
   const filtered = useMemo(() => {
     let result = villas;
-    if (selectedCountry) {
-      result = result.filter((v) => v.country === selectedCountry);
-    }
-    if (minGuests) {
-      result = result.filter((v) => v.guests >= minGuests);
-    }
-    if (selectedTaste) {
-      result = result.filter((v) => v.archetype === selectedTaste || v.secondaryArchetype === selectedTaste);
-    }
-    if (selectedFeeling) {
-      result = result.filter((v) => v.feelings.includes(selectedFeeling));
-    }
+    if (selectedCountry) result = result.filter((v) => v.country === selectedCountry);
+    if (minGuests) result = result.filter((v) => v.guests >= minGuests);
+    if (selectedTaste) result = result.filter((v) => v.archetype === selectedTaste || v.secondaryArchetype === selectedTaste);
+    if (selectedFeeling) result = result.filter((v) => v.feelings.includes(selectedFeeling));
     return result;
   }, [selectedTaste, selectedFeeling, selectedCountry, minGuests]);
 
   const countries = useMemo(() => [...new Set(villas.map((v) => v.country))].sort(), []);
 
+  const clearAll = () => {
+    setSelectedTaste(null);
+    setSelectedFeeling(null);
+    setSelectedCountry(null);
+    setMinGuests(null);
+  };
+
   return (
-    <div className="min-h-screen">
-      <Navbar />
-      <div className="pt-20 md:pt-24">
-        <div className="section-padding pb-0">
-          <div className="max-w-7xl mx-auto">
-            <p className="text-label mb-4">Explore</p>
-            <h1 className="text-editorial-lg mb-6">Discover by architectural taste</h1>
-            <p className="text-body-refined text-muted-foreground max-w-xl mb-12">
-              Begin with the kind of space that speaks to you. Refine by feeling, then by practicalities.
-            </p>
+    <PageLayout>
+      <Section className="pb-10 md:pb-12">
+        <Container>
+          <PageHeader
+            eyebrow="Explore"
+            title="Discover by architectural taste"
+            lead="Begin with the kind of space that speaks to you. Refine by feeling, then by practicalities."
+            className="mb-10 md:mb-12"
+          />
 
-            <div className="mb-8">
-              <p className="text-label mb-4">Taste Archetype</p>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  onClick={() => setSelectedTaste(null)}
-                  className={`px-4 py-2 text-sm font-medium border rounded-full transition-colors ${!selectedTaste ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-foreground/30"}`}
-                >
-                  All
-                </button>
-                {tasteArchetypes.map((a) => (
-                  <button
-                    key={a.name}
-                    onClick={() => setSelectedTaste(a.name)}
-                    className={`px-4 py-2 text-sm font-medium border rounded-full transition-colors ${selectedTaste === a.name ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-foreground/30"}`}
-                  >
-                    {a.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="mb-8">
-              <p className="text-label mb-4">Country</p>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  onClick={() => setSelectedCountry(null)}
-                  className={`px-4 py-2 text-sm font-medium border rounded-full transition-colors ${!selectedCountry ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-foreground/30"}`}
-                >
-                  All
-                </button>
-                {countries.map((c) => (
-                  <button
-                    key={c}
-                    onClick={() => setSelectedCountry(c)}
-                    className={`px-4 py-2 text-sm font-medium border rounded-full transition-colors ${selectedCountry === c ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-foreground/30"}`}
-                  >
-                    {c}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="mb-12">
-              <p className="text-label mb-4">Experience</p>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  onClick={() => setSelectedFeeling(null)}
-                  className={`px-4 py-2 text-sm font-medium border rounded-full transition-colors ${!selectedFeeling ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-foreground/30"}`}
-                >
-                  All
-                </button>
-                {feelings.map((f) => (
-                  <button
-                    key={f.id}
-                    onClick={() => setSelectedFeeling(f.id)}
-                    className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border rounded-full transition-colors ${selectedFeeling === f.id ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-foreground/30"}`}
-                  >
-                    <FeelingIcon id={f.id} className="w-4 h-4" />
-                    {f.label.replace("I want to ", "").replace("I want ", "")}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="section-padding pt-0">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex flex-wrap items-center gap-4 mb-8">
-              <p className="text-sm text-muted-foreground">{filtered.length} villa{filtered.length !== 1 ? "s" : ""} found</p>
-              {minGuests && (
-                <button
-                  onClick={() => setMinGuests(null)}
-                  className="text-xs border border-border px-3 py-1 hover:bg-secondary transition-colors"
-                  aria-label="Remove guest filter"
-                >
-                  Sleeps {minGuests}+ guests ✕
-                </button>
-              )}
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filtered.map((villa) => (
-                <VillaCard key={villa.id} villa={villa} showDescription />
+          <div className="flex flex-col gap-7">
+            <FilterGroup label="Taste archetype">
+              <ToggleChip pressed={!selectedTaste} onClick={() => setSelectedTaste(null)}>
+                All
+              </ToggleChip>
+              {tasteArchetypes.map((a) => (
+                <ToggleChip key={a.name} pressed={selectedTaste === a.name} onClick={() => setSelectedTaste(a.name)}>
+                  {a.name}
+                </ToggleChip>
               ))}
-            </div>
+            </FilterGroup>
 
-            {filtered.length === 0 && (
-              <div className="text-center py-20">
-                <h3 className="font-serif text-2xl mb-4">No villas match this combination</h3>
-                <p className="text-muted-foreground mb-6">Try adjusting your filters to discover more options.</p>
-                <button onClick={() => { setSelectedTaste(null); setSelectedFeeling(null); setSelectedCountry(null); setMinGuests(null); }} className="rounded-xl text-sm font-semibold border border-border px-6 py-3 hover:bg-secondary transition-colors">
-                  Clear Filters
-                </button>
-              </div>
+            <FilterGroup label="Country">
+              <ToggleChip pressed={!selectedCountry} onClick={() => setSelectedCountry(null)}>
+                All
+              </ToggleChip>
+              {countries.map((c) => (
+                <ToggleChip key={c} pressed={selectedCountry === c} onClick={() => setSelectedCountry(c)}>
+                  {c}
+                </ToggleChip>
+              ))}
+            </FilterGroup>
+
+            <FilterGroup label="Experience">
+              <ToggleChip pressed={!selectedFeeling} onClick={() => setSelectedFeeling(null)}>
+                All
+              </ToggleChip>
+              {feelings.map((f) => (
+                <ToggleChip key={f.id} pressed={selectedFeeling === f.id} onClick={() => setSelectedFeeling(f.id)}>
+                  <FeelingIcon id={f.id} className="size-4" />
+                  {f.label.replace("I want to ", "").replace("I want ", "")}
+                </ToggleChip>
+              ))}
+            </FilterGroup>
+          </div>
+        </Container>
+      </Section>
+
+      <Section className="pt-0 md:pt-0">
+        <Container>
+          <div className="mb-8 flex flex-wrap items-center gap-4 border-t border-ink/10 pt-8">
+            <Text variant="small" tone="soft" aria-live="polite">
+              {filtered.length} villa{filtered.length !== 1 ? "s" : ""} found
+            </Text>
+            {minGuests && (
+              <ToggleChip pressed onClick={() => setMinGuests(null)} aria-label="Remove guest filter" className="h-8 text-caption">
+                Sleeps {minGuests}+ guests ✕
+              </ToggleChip>
             )}
           </div>
-        </div>
-      </div>
-      <Footer />
-    </div>
+
+          <div className="grid grid-cols-1 items-start gap-x-6 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((villa, i) => (
+              <VillaCard key={villa.id} villa={villa} showDescription ratio={ratios[i % ratios.length]} className="w-full" />
+            ))}
+          </div>
+
+          {filtered.length === 0 && (
+            <div className="py-20 text-center">
+              <Text variant="headline" as="h2" className="mb-4">
+                No villas match this combination
+              </Text>
+              <Text variant="body" tone="soft" className="mb-8">
+                Try adjusting your filters to discover more options.
+              </Text>
+              <Button variant="outline" onClick={clearAll}>
+                Clear filters
+              </Button>
+            </div>
+          )}
+        </Container>
+      </Section>
+    </PageLayout>
   );
 };
 

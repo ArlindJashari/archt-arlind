@@ -1,44 +1,46 @@
 import { Link } from "react-router-dom";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import PageLayout from "@/components/PageLayout";
 import { collections, villas } from "@/data/villas";
+import { Container, MediaTile, PageHeader, Section, Text } from "@/design-system";
+
+const ratios = [1.45, 1.2, 1.2, 1.45];
 
 const CollectionsPage = () => (
-  <div className="min-h-screen">
-    <Navbar />
-    <div className="pt-20 md:pt-24 section-padding">
-      <div className="max-w-7xl mx-auto">
-        <p className="text-label mb-4">Collections</p>
-        <h1 className="text-editorial-lg mb-6 max-w-2xl">Curated portfolios of architectural excellence</h1>
-        <p className="text-body-refined text-muted-foreground max-w-xl mb-16">
-          Each collection tells a story — a shared sensibility, a common thread of design, atmosphere, or way of living.
-        </p>
+  <PageLayout>
+    <Section>
+      <Container>
+        <PageHeader
+          eyebrow="Collections"
+          title="Curated portfolios of architectural excellence"
+          lead="Each collection tells a story — a shared sensibility, a common thread of design, atmosphere, or way of living."
+        />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {collections.map((collection) => {
+        <div className="grid grid-cols-1 items-start gap-x-6 gap-y-14 md:grid-cols-2">
+          {collections.map((collection, i) => {
             const collectionVillas = villas.filter((v) => collection.villaIds.includes(v.id));
             const coverImage = collectionVillas[0]?.image;
+            const count = `${collectionVillas.length} villa${collectionVillas.length !== 1 ? "s" : ""}`;
 
             return (
-              <div key={collection.id} className="group hover-lift">
-                <Link to={`/collections/${collection.id}`} className="block">
-                  <div className="image-reveal aspect-[16/9] mb-5">
-                    {coverImage && (
-                      <img src={coverImage} alt={collection.name} className="w-full h-full object-cover" loading="lazy" width={1200} height={700} />
-                    )}
-                  </div>
-                  <h3 className="font-serif text-2xl mb-2 group-hover:opacity-70 transition-opacity">{collection.name}</h3>
-                  <p className="text-body-refined text-muted-foreground mb-3">{collection.description}</p>
-                  <p className="text-label text-muted-foreground group-hover:text-foreground transition-colors">
-                    View all {collectionVillas.length} villa{collectionVillas.length !== 1 ? "s" : ""} →
-                  </p>
-                </Link>
-
-                <div className="mt-4 flex gap-3 overflow-x-auto">
+              <div key={collection.id}>
+                <MediaTile
+                  to={`/collections/${collection.id}`}
+                  src={coverImage}
+                  alt={collection.name}
+                  title={collection.name}
+                  meta={count}
+                  ratio={ratios[i % ratios.length]}
+                  priority={i < 2}
+                  className="w-full"
+                />
+                <Text variant="small" tone="soft" className="mt-1.5">
+                  {collection.description}
+                </Text>
+                <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto">
                   {collectionVillas.map((v) => (
-                    <Link key={v.id} to={`/villa/${v.id}`} className="flex-shrink-0 w-24">
-                      <img src={v.image} alt={v.name} className="w-24 h-16 object-cover" loading="lazy" width={96} height={64} />
-                      <p className="text-xs mt-1 truncate">{v.name}</p>
+                    <Link key={v.id} to={`/villa/${v.id}`} className="group w-24 shrink-0">
+                      <img src={v.image} alt={v.name} className="aspect-[3/2] w-full rounded-chip object-cover transition-opacity duration-base group-hover:opacity-80" loading="lazy" />
+                      <p className="mt-1 truncate text-caption text-ink-soft">{v.name}</p>
                     </Link>
                   ))}
                 </div>
@@ -46,10 +48,9 @@ const CollectionsPage = () => (
             );
           })}
         </div>
-      </div>
-    </div>
-    <Footer />
-  </div>
+      </Container>
+    </Section>
+  </PageLayout>
 );
 
 export default CollectionsPage;
