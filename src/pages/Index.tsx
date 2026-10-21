@@ -10,7 +10,7 @@ import ConciergeSection from "@/components/home/ConciergeSection";
 import EditorialSection from "@/components/home/EditorialSection";
 
 const Index = () => (
-  <div className="min-h-screen">
+  <div className="min-h-screen bg-canvas text-ink">
     <Navbar />
     <HeroSection />
     <FeaturedVillas />

@@ -42,7 +42,7 @@
   --ds-text-body: 1rem;
   --ds-text-small: 0.875rem;
   --ds-text-caption: 0.75rem;
-  --ds-text-label: 0.6875rem;
+  --ds-text-micro: 0.6875rem;
 
   /* Elevation: flat by default, only floating cards lift */
   --ds-shadow-float: 0 24px 60px -24px rgb(0 0 0 / 0.45);

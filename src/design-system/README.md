@@ -21,7 +21,7 @@ The shadcn components in `src/components/ui` and their tokens (`bg-background`, 
 
 **Radius**: `frame` (stage corners), `tile` (images), `card`, `control` (buttons, inputs), `chip`, `full`.
 
-**Type roles** (`text-*`): `display-xl`, `display`, `headline`, `menu`, `title`, `body`, `small`, `caption`, `label`. Each bundles size, leading, tracking and default weight.
+**Type roles** (`text-*`): `display-xl`, `display`, `headline`, `menu`, `title`, `body`, `small`, `caption`, `micro`. Each bundles size, leading, tracking and default weight.
 
 **Layout**: `px-gutter`, `py-section`, `max-w-container`. **Elevation**: `shadow-float` only. **Motion**: `duration-fast|base|slow`, `ease-ds-out|ease-ds-in`, `animate-ds-rise`, `animate-ds-caret`. **Layers**: `z-nav`, `z-overlay`, `z-toast`.
 
@@ -35,12 +35,15 @@ The shadcn components in `src/components/ui` and their tokens (`bg-background`, 
 | `Logo`, `LogoMark` | Brand | `wordmark` |
 | `MenuButton` | Hamburger and close | `open` |
 | `LinkList` | Quiet stacked links, "/" on the active one | `tone` ink / inverse / image |
-| `MediaTile` | Image with name and meta | `ratio`, `width`, `to` |
+| `MediaTile` | Image with name, meta and optional detail line | `ratio`, `width`, `to`, `overlay` (badges, slideshows), `footer` (extra copy) |
 | `FeatureCard` | Thumbnail, title, copy, action | `variant` floating / flat |
 | `Dots` | Carousel pagination | `tone` image / ink |
 | `TextField`, `TextArea`, `Field`, `InlineField` | Forms | `Field` wires label, hint, error and aria |
 | `DisplayInput` | The signature prompt line | `prefix`, `words`, `onSubmit` |
 | `Container`, `Section`, `Stage` | Layout | `Section tone` canvas / sunk / deep; `Stage framed` |
+| `SectionHeader` | Title, lead, quiet link, optional controls: opens every section | `align` start / center, `tone` ink / inverse, `action`, `aside` |
+| `IconBadge` | Holder for one line icon | `shape` circle / square, `size` md / lg, `tone` canvas / outline |
+| `LinkCard` | Whole-card link with icon, title, hint | |
 | `MenuOverlay` | Full-surface navigation | `placement` fixed / absolute, `tiles`, `activeKey` |
 | `SplitHero`, `SplitContrast` | Hero variant B with the colour-flipping headline | |
 
@@ -54,7 +57,12 @@ The shadcn components in `src/components/ui` and their tokens (`bg-background`, 
 6. **Vary media in a row.** Change `ratio` across tiles; avoid a uniform grid of identical crops.
 7. **Calm motion.** 300 to 500ms, ease-out, fade and rise. Text never bounces; when a word swaps, reserve the widest word's width.
 8. **Accessible by default.** Labelled inputs, `aria-label` on icon buttons, visible focus, reduced-motion respected. Do not remove focus outlines.
-9. **Compose, do not fork.** Need a variant? Add it to the component with `cva`, document it on `/design-system`, then use it.
+9. **Do not mix in legacy classes.** `index.css` still defines old component classes (`.text-label`, `.section-title`, `.text-editorial-*`, `.section-padding`, `.hover-lift`). They are for pages not yet migrated. Do not use them in design-system code, and never name a new token after one (that is why the small-type role is `micro`, not `label`).
+10. **Compose, do not fork.** Need a variant? Add it to the component with `cva`, document it on `/design-system`, then use it.
+
+## Migrated so far
+
+The home page: every section below the hero, plus `Navbar` and `Footer` (shared by all pages, so other pages inherit them). The hero is intentionally still its own implementation.
 
 ## Building a page
 

@@ -11,5 +11,8 @@ export { Dots, type DotsProps } from "./components/Dots";
 export { TextField, TextArea, Field, InlineField, type FieldProps, type InlineFieldProps } from "./components/Field";
 export { DisplayInput, type DisplayInputProps } from "./components/DisplayInput";
 export { Container, Section, Stage, type SectionProps, type StageProps } from "./components/Layout";
+export { SectionHeader, type SectionHeaderProps } from "./components/SectionHeader";
+export { IconBadge, type IconBadgeProps } from "./components/IconBadge";
+export { LinkCard, type LinkCardProps } from "./components/LinkCard";
 export { MenuOverlay, type MenuOverlayItem, type MenuOverlayProps } from "./components/MenuOverlay";
 export { SplitHero, SplitContrast, type SplitHeroProps } from "./components/SplitHero";

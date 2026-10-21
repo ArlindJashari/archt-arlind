@@ -11,7 +11,7 @@ const chip = cva("inline-flex items-center gap-1.5 whitespace-nowrap font-semibo
       /** On photography. */
       inverse: "bg-canvas text-ink",
     },
-    size: { sm: "px-2 py-0.5 text-label", md: "px-3 py-1.5 text-caption" },
+    size: { sm: "px-2 py-0.5 text-micro", md: "px-3 py-1.5 text-caption" },
   },
   defaultVariants: { variant: "soft", size: "md" },
 });

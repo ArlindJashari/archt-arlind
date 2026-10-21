@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { tasteArchetypes } from "@/data/villas";
 import { getTasteImage, getTasteVillas } from "@/lib/taste";
+import { Container, MediaTile, Section, SectionHeader, Text } from "@/design-system";
 
 const SLIDE_MS = 1800;
+const rhythm = [0.86, 1.12, 0.77, 1.22];
 
-const TasteCard = ({ archetype }: { archetype: { name: string; descriptor: string } }) => {
+const TasteCard = ({ archetype, ratio }: { archetype: { name: string; descriptor: string }; ratio: number }) => {
   const { matches, cover } = getTasteVillas(archetype.name);
   const [hovered, setHovered] = useState(false);
   const [index, setIndex] = useState(0);
@@ -34,92 +36,70 @@ const TasteCard = ({ archetype }: { archetype: { name: string; descriptor: strin
   };
 
   return (
-    <div
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={handleLeave}
-      className="group relative overflow-hidden rounded-xl aspect-[3/4] hover-lift"
-    >
-      <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-105">
-        <img
-          src={getTasteImage(archetype.name)}
-          alt={cover ? `${cover.name}, ${archetype.name}` : archetype.name}
-          className="w-full h-full object-cover"
-          loading="lazy"
-          width={800}
-          height={1000}
-        />
-        {current && (
-          <img
-            key={current.id}
-            src={current.image}
-            alt={`${current.name}, ${current.location}`}
-            className="absolute inset-0 w-full h-full object-cover animate-fade-in-slow"
-          />
-        )}
-      </div>
-
-      <div
-        className={`absolute inset-0 bg-gradient-to-t from-charcoal/95 via-charcoal/65 via-45% to-charcoal/5 transition-opacity duration-500 ${
-          matches.length > 0 ? "group-hover:opacity-70" : ""
-        }`}
-      />
-
-      <Link
-        to={current ? `/villa/${current.id}` : exploreHref}
-        aria-label={current ? current.name : `Discover ${archetype.name} villas`}
-        className="absolute inset-0 z-10"
-      />
-
-      <div className="absolute bottom-0 left-0 right-0 z-20 p-6 pointer-events-none [text-shadow:0_1px_10px_rgb(0_0_0/0.55)]">
-        <h3 className="text-xl font-bold text-warm-white mb-2">{archetype.name}</h3>
-
-        <div className={matches.length > 0 ? "group-hover:hidden" : ""}>
-          <p className="text-sm text-warm-white/90 leading-relaxed line-clamp-2">{archetype.descriptor}</p>
-          {matches.length > 0 && (
-            <p className="text-xs italic text-warm-white/90 mt-3 line-clamp-2">
-              {names}
-              {more > 0 && ` +${more}`}
-            </p>
-          )}
-        </div>
-
-        {matches.length > 1 && (
-          <div className="hidden group-hover:flex items-center gap-1.5" aria-hidden="true">
-            {matches.map((v, i) => (
-              <span
-                key={v.id}
-                className={`h-0.5 flex-1 max-w-6 rounded-full transition-colors duration-300 ${i === index ? "bg-warm-white" : "bg-warm-white/35"}`}
+    <div onMouseEnter={() => setHovered(true)} onMouseLeave={handleLeave}>
+      <MediaTile
+        src={getTasteImage(archetype.name)}
+        alt={cover ? `${cover.name}, ${archetype.name}` : archetype.name}
+        title={archetype.name}
+        meta={current ? current.name : matches.length > 0 ? `${matches.length} ${matches.length === 1 ? "villa" : "villas"}` : undefined}
+        ratio={ratio}
+        overlay={
+          <>
+            {current && (
+              <img
+                key={current.id}
+                src={current.image}
+                alt={`${current.name}, ${current.location}`}
+                className="absolute inset-0 size-full animate-fade-in-slow object-cover"
               />
-            ))}
+            )}
+            <Link
+              to={current ? `/villa/${current.id}` : exploreHref}
+              aria-label={current ? current.name : `Discover ${archetype.name} villas`}
+              className="absolute inset-0 z-10"
+            />
+            {sliding && matches.length > 1 && (
+              <div className="pointer-events-none absolute inset-x-4 bottom-4 z-20 flex items-center gap-1.5" aria-hidden="true">
+                {matches.map((v, i) => (
+                  <span key={v.id} className={`h-0.5 max-w-6 flex-1 rounded-full transition-colors duration-base ${i === index ? "bg-on-image" : "bg-on-image/40"}`} />
+                ))}
+              </div>
+            )}
+          </>
+        }
+        footer={
+          <div className="mt-1.5">
+            <Text variant="caption" tone="soft" className="line-clamp-2">
+              {archetype.descriptor}
+            </Text>
+            {matches.length > 0 && (
+              <Text variant="caption" tone="subtle" className="mt-1 line-clamp-1 italic">
+                {names}
+                {more > 0 && ` +${more}`}
+              </Text>
+            )}
+            <Link to={exploreHref} className="mt-2 inline-block text-caption font-semibold transition-opacity duration-base hover:opacity-60">
+              Discover villas →
+            </Link>
           </div>
-        )}
-
-        <Link
-          to={exploreHref}
-          className="inline-block pointer-events-auto text-label text-warm-white/75 mt-3 hover:text-warm-white transition-colors"
-        >
-          Discover villas →
-        </Link>
-      </div>
+        }
+      />
     </div>
   );
 };
 
 const TasteSection = () => (
-  <section className="section-padding">
-    <div className="max-w-7xl mx-auto">
-      <h2 className="section-title mb-1 max-w-3xl">What kind of space are you drawn to?</h2>
-      <p className="text-lg font-medium text-muted-foreground mb-8 max-w-xl">
-        Begin your journey through architectural character, not geography.
-      </p>
+  <Section>
+    <Container>
+      <SectionHeader title="What kind of space are you drawn to?" lead="Begin your journey through architectural character, not geography." />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {tasteArchetypes.map((archetype) => (
-          <TasteCard key={archetype.name} archetype={archetype} />
+      <div className="grid grid-cols-2 items-start gap-x-4 gap-y-10 md:gap-x-5 lg:grid-cols-4">
+        {tasteArchetypes.map((archetype, i) => (
+          <TasteCard key={archetype.name} archetype={archetype} ratio={rhythm[i % rhythm.length]} />
         ))}
       </div>
-    </div>
-  </section>
+    </Container>
+  </Section>
 );
 
 export default TasteSection;

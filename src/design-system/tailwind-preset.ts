@@ -39,7 +39,7 @@ const preset: Partial<Config> = {
         body: ["var(--ds-text-body)", { lineHeight: "1.55", letterSpacing: "0", fontWeight: "400" }],
         small: ["var(--ds-text-small)", { lineHeight: "1.5", letterSpacing: "0", fontWeight: "400" }],
         caption: ["var(--ds-text-caption)", { lineHeight: "1.45", letterSpacing: "0", fontWeight: "400" }],
-        label: ["var(--ds-text-label)", { lineHeight: "1.2", letterSpacing: "0.02em", fontWeight: "600" }],
+        micro: ["var(--ds-text-micro)", { lineHeight: "1.2", letterSpacing: "0.02em", fontWeight: "600" }],
       },
       spacing: {
         gutter: "var(--ds-gutter)",

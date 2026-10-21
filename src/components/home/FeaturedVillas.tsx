@@ -1,8 +1,15 @@
 import { useRef } from "react";
-import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { villas } from "@/data/villas";
-import VillaCard from "@/components/VillaCard";
+import { Button, Chip, Container, MediaTile, Section, SectionHeader } from "@/design-system";
+
+// Tiles in a row deliberately change shape and size (design-system rule: vary the row).
+const rhythm = [
+  { ratio: 0.86, scale: 1 },
+  { ratio: 1.12, scale: 1.3 },
+  { ratio: 0.77, scale: 1.1 },
+  { ratio: 1.22, scale: 1.25 },
+];
 
 const FeaturedVillas = () => {
   const track = useRef<HTMLDivElement>(null);
@@ -13,42 +20,54 @@ const FeaturedVillas = () => {
   };
 
   return (
-    <section className="section-padding">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex items-end justify-between gap-6 mb-8">
-          <div>
-            <h2 className="section-title mb-1">New villas</h2>
-            <Link to="/explore" className="text-lg font-medium hover:opacity-70 transition-opacity">
-              See all villas →
-            </Link>
-          </div>
-          <div className="hidden md:flex gap-2">
-            <button
-              type="button"
-              onClick={() => scroll(-1)}
-              aria-label="Previous villas"
-              className="w-10 h-10 rounded-full border border-border flex items-center justify-center hover:bg-secondary transition-colors"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => scroll(1)}
-              aria-label="Next villas"
-              className="w-10 h-10 rounded-full border border-border flex items-center justify-center hover:bg-secondary transition-colors"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
+    <Section>
+      <Container>
+        <SectionHeader
+          title="New villas"
+          action={{ label: "See all villas →", to: "/explore" }}
+          aside={
+            <div className="hidden gap-2 md:flex">
+              <Button variant="outline" shape="pill" size="icon" onClick={() => scroll(-1)} aria-label="Previous villas">
+                <ChevronLeft className="size-5" />
+              </Button>
+              <Button variant="outline" shape="pill" size="icon" onClick={() => scroll(1)} aria-label="Next villas">
+                <ChevronRight className="size-5" />
+              </Button>
+            </div>
+          }
+        />
 
-        <div ref={track} className="flex gap-5 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2">
-          {villas.map((villa) => (
-            <VillaCard key={villa.id} villa={villa} className="shrink-0 snap-start w-[78%] sm:w-[calc(50%-10px)] lg:w-[31%]" />
-          ))}
+        <div
+          ref={track}
+          className="no-scrollbar -mx-gutter flex scroll-px-gutter snap-x snap-mandatory items-start gap-4 overflow-x-auto px-gutter pb-2 md:gap-5"
+          style={{ "--tile": "clamp(220px, 22vw, 340px)" } as React.CSSProperties}
+        >
+          {villas.map((villa, i) => {
+            const { ratio, scale } = rhythm[i % rhythm.length];
+            return (
+              <MediaTile
+                key={villa.id}
+                to={`/villa/${villa.id}`}
+                src={villa.image}
+                alt={villa.name}
+                title={villa.name}
+                meta={`${villa.location}, ${villa.country}`}
+                detail={villa.priceFrom ? `From €${villa.priceFrom.toLocaleString()} / week` : "Price on request"}
+                ratio={ratio}
+                width={`calc(var(--tile) * ${scale})`}
+                priority={i < 3}
+                className="snap-start"
+                overlay={
+                  <Chip variant="inverse" size="sm" className="absolute left-3 top-3">
+                    {villa.archetype}
+                  </Chip>
+                }
+              />
+            );
+          })}
         </div>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 };
 

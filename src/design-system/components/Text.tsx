@@ -13,7 +13,7 @@ const text = cva("", {
       body: "text-body",
       small: "text-small",
       caption: "text-caption",
-      label: "text-label",
+      micro: "text-micro",
     },
     tone: {
       ink: "text-ink",
@@ -46,7 +46,7 @@ const defaultTag: Record<NonNullable<VariantProps<typeof text>["variant"]>, Elem
   body: "p",
   small: "p",
   caption: "p",
-  label: "p",
+  micro: "p",
 };
 
 export interface TextProps extends HTMLAttributes<HTMLElement>, VariantProps<typeof text> {

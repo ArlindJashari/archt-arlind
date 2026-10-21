@@ -1,4 +1,5 @@
 import { Compass, Sparkles, Phone } from "lucide-react";
+import { Body, Container, IconBadge, Section, SectionHeader, Text, Title } from "@/design-system";
 
 const steps = [
   {
@@ -19,24 +20,26 @@ const steps = [
 ];
 
 const HowItWorks = () => (
-  <section className="section-padding bg-secondary">
-    <div className="max-w-5xl mx-auto text-center">
-      <h2 className="section-title mb-12">A journey guided by taste, not algorithms</h2>
+  <Section tone="sunk">
+    <Container className="max-w-5xl">
+      <SectionHeader align="center" title="A journey guided by taste, not algorithms" className="mb-14 md:mb-16" />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8">
+      <ol className="grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-8">
         {steps.map((step, index) => (
-          <div key={step.title} className="flex flex-col items-center">
-            <div className="w-16 h-16 rounded-full bg-background flex items-center justify-center mb-6">
-              <step.icon className="w-6 h-6 text-foreground" />
-            </div>
-            <span className="text-label text-muted-foreground mb-3">Step {index + 1}</span>
-            <h3 className="text-xl font-semibold mb-3">{step.title}</h3>
-            <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">{step.description}</p>
-          </div>
+          <li key={step.title} className="flex flex-col items-center text-center">
+            <IconBadge shape="circle" size="lg" tone="canvas">
+              <step.icon strokeWidth={1.5} />
+            </IconBadge>
+            <Text variant="micro" tone="subtle" className="mb-2 mt-6 uppercase">
+              Step {index + 1}
+            </Text>
+            <Title>{step.title}</Title>
+            <Body className="mt-3 max-w-xs text-small">{step.description}</Body>
+          </li>
         ))}
-      </div>
-    </div>
-  </section>
+      </ol>
+    </Container>
+  </Section>
 );
 
 export default HowItWorks;

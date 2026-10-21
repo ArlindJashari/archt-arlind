@@ -1,10 +1,11 @@
+import { Compass } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { tasteArchetypes } from "@/data/villas";
 import { getTasteImage } from "@/lib/taste";
 import {
-  Body, Button, Caption, Chip, Container, Display, DisplayInput, DisplayXL, Dots, FeatureCard, Field, Headline, InlineField, Label, LinkList,
-  Logo, MediaTile, MenuButton, MenuOverlay, Section, SplitHero, Text, TextArea, TextField, Title, cn,
+  Body, Button, Caption, Chip, Container, Display, DisplayInput, DisplayXL, Dots, FeatureCard, Field, Headline, IconBadge, InlineField, Label, LinkCard, LinkList,
+  Logo, MediaTile, MenuButton, MenuOverlay, Section, SectionHeader, SplitHero, Text, TextArea, TextField, Title, cn,
 } from "@/design-system";
 
 const images = tasteArchetypes.map((a) => ({ name: a.name, src: getTasteImage(a.name) }));
@@ -50,7 +51,7 @@ const typeScale = [
   { variant: "body", sample: "A curated collection of exclusive villas, selected for their design and atmosphere.", note: "Running copy.", tone: "soft" },
   { variant: "small", sample: "Explore by taste", note: "Links, controls, labels. 14px." },
   { variant: "caption", sample: "2 villas · From €4,200 / week", note: "Meta and captions. 12px.", tone: "subtle" },
-  { variant: "label", sample: "SECTION LABEL", note: "Overlines. 11px semibold, +0.02em." },
+  { variant: "micro", sample: "STEP 1 · CONCIERGE", note: "Overlines and chip text. 11px semibold, +0.02em. Add uppercase yourself." },
 ] as const;
 
 const Block = ({ id, title, lead, children }: { id: string; title: string; lead?: string; children: ReactNode }) => (
@@ -262,6 +263,16 @@ const DesignSystem = () => {
               <FeatureCard variant="flat" image={images[3].src} title="Hidden Gems" description="Explore our handpicked collection of authentic stays and secluded retreats." action={{ label: "Explore More", to: "/explore" }} />
             </Specimen>
           </div>
+          <Specimen label="Section header + link card + icon badge" className="space-y-8">
+            <SectionHeader title="How do you want to feel?" lead="Experiences by feeling" action={{ label: "See all →", to: "/explore" }} className="mb-0 md:mb-0" />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <LinkCard to="/explore" title="I want to disconnect" icon={<Compass strokeWidth={1.5} />} />
+              <div className="flex items-center gap-4 rounded-card bg-canvas-sunk p-5">
+                <IconBadge shape="circle" size="lg" tone="canvas"><Compass strokeWidth={1.5} /></IconBadge>
+                <Caption>IconBadge, circle / lg / canvas</Caption>
+              </div>
+            </div>
+          </Specimen>
           <Specimen label="Display input (type to replace the prompt; Enter or the arrow submits)">
             <DisplayInput
               prefix="Today my soul is longing to"
