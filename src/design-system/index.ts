@@ -22,3 +22,5 @@ export { ChoiceCard, type ChoiceCardProps } from "./components/ChoiceCard";
 export { Stat, type StatProps } from "./components/Stat";
 export { NumberedList, type NumberedListItem, type NumberedListProps } from "./components/NumberedList";
 export { StepBar, type StepBarProps } from "./components/StepBar";
+export { Eyebrow } from "./components/Eyebrow";
+export { ArchFrame } from "./components/ArchFrame";

@@ -41,6 +41,7 @@ const preset: Partial<Config> = {
         caption: ["var(--ds-text-caption)", { lineHeight: "1.45", letterSpacing: "0", fontWeight: "400" }],
         micro: ["var(--ds-text-micro)", { lineHeight: "1.2", letterSpacing: "0.02em", fontWeight: "600" }],
       },
+      letterSpacing: { eyebrow: "0.12em" },
       spacing: {
         gutter: "var(--ds-gutter)",
         section: "var(--ds-section-y)",

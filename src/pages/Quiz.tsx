@@ -1,121 +1,181 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import PageLayout from "@/components/PageLayout";
-import { quizQuestions, calculateResults } from "@/data/quiz";
-import { villas } from "@/data/villas";
-import { Button, ChoiceCard, Container, MediaTile, PageHeader, Section, StepBar, Text } from "@/design-system";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Check, ChevronLeft, X } from "lucide-react";
+import { Button, Logo, StepBar, Text, cn } from "@/design-system";
+import { TastePhoto } from "@/components/taste/TastePhoto";
+import { questions } from "@/data/taste/questions";
+import { photos } from "@/data/taste/imagery";
+import type { Answers } from "@/lib/taste-engine";
+import { clearProgress, loadProgress, saveProgress, saveResult } from "@/lib/taste-store";
+import { track } from "@/lib/analytics";
 
-const ratios = [1.3, 1.05, 1.05, 1.3];
+const ADVANCE_MS = 340;
 
 const QuizPage = () => {
-  const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [result, setResult] = useState<ReturnType<typeof calculateResults> | null>(null);
+  const navigate = useNavigate();
+  const [answers, setAnswers] = useState<Answers>(() => loadProgress()?.answers ?? {});
+  const [step, setStep] = useState(() => {
+    const saved = loadProgress()?.step ?? 0;
+    return Math.min(Math.max(saved, 0), questions.length - 1);
+  });
+  const [leaving, setLeaving] = useState(false);
+  const timer = useRef<number>();
 
-  const handleAnswer = (questionId: string, value: string) => {
-    const newAnswers = { ...answers, [questionId]: value };
-    setAnswers(newAnswers);
+  const q = questions[step];
+  const picked = answers[q.id] ?? [];
+  const isLast = step === questions.length - 1;
 
-    if (step < quizQuestions.length - 1) {
-      setTimeout(() => setStep(step + 1), 300);
-    } else {
-      setTimeout(() => setResult(calculateResults(newAnswers)), 500);
+  useEffect(() => {
+    track("quiz_start", { resumed: Object.keys(loadProgress()?.answers ?? {}).length > 0 });
+    return () => window.clearTimeout(timer.current);
+  }, []);
+
+  useEffect(() => saveProgress(answers, step), [answers, step]);
+
+  // Warm the next screen's images so the transition never shows empty frames.
+  useEffect(() => {
+    const next = questions[step + 1];
+    next?.options.forEach((o) => {
+      const img = new Image();
+      img.src = photos[o.photo].src;
+    });
+  }, [step]);
+
+  const finish = useCallback(
+    (final: Answers) => {
+      saveResult(final);
+      clearProgress();
+      track("quiz_complete", { questions: questions.length });
+      navigate("/result");
+    },
+    [navigate]
+  );
+
+  const goTo = useCallback((next: number) => {
+    setLeaving(true);
+    timer.current = window.setTimeout(() => {
+      setStep(next);
+      setLeaving(false);
+    }, ADVANCE_MS);
+  }, []);
+
+  const choose = (optionId: string) => {
+    if (leaving) return;
+    if (q.max === 1) {
+      const next = { ...answers, [q.id]: [optionId] };
+      setAnswers(next);
+      track("quiz_answer", { question: q.id, step: step + 1 });
+      if (isLast) finish(next);
+      else goTo(step + 1);
+      return;
     }
+    const current = answers[q.id] ?? [];
+    const next = current.includes(optionId) ? current.filter((id) => id !== optionId) : [...current, optionId].slice(-q.max);
+    setAnswers({ ...answers, [q.id]: next });
   };
 
-  const matchedVillas = result
-    ? villas.filter((v) => v.archetype === result.primary || v.secondaryArchetype === result.primary || v.archetype === result.secondary)
-    : [];
+  const advanceMulti = () => {
+    track("quiz_answer", { question: q.id, step: step + 1 });
+    if (isLast) finish(answers);
+    else goTo(step + 1);
+  };
 
-  if (result) {
-    return (
-      <PageLayout>
-        <Section>
-          <Container className="max-w-4xl animate-fade-in">
-            <PageHeader
-              align="center"
-              eyebrow="Your taste profile"
-              title={
-                <>
-                  {result.primary}
-                  {result.secondary && <span className="text-ink-ghost"> with {result.secondary}</span>}
-                </>
-              }
-              lead={`“${result.description}”`}
-            />
-
-            <Text variant="title" as="h2" className="mb-6">
-              Your recommended villas
-            </Text>
-            <div className="grid grid-cols-1 items-start gap-x-6 gap-y-10 md:grid-cols-2">
-              {matchedVillas.slice(0, 4).map((villa, i) => (
-                <MediaTile
-                  key={villa.id}
-                  to={`/villa/${villa.id}`}
-                  src={villa.image}
-                  alt={villa.name}
-                  title={villa.name}
-                  meta={`${villa.location}, ${villa.country}`}
-                  detail={villa.archetype}
-                  ratio={ratios[i % ratios.length]}
-                  className="w-full"
-                />
-              ))}
-            </div>
-
-            <div className="mt-16 flex flex-col justify-center gap-3 sm:flex-row">
-              <Button asChild size="lg">
-                <Link to="/explore">Explore all villas</Link>
-              </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                onClick={() => {
-                  setStep(0);
-                  setAnswers({});
-                  setResult(null);
-                }}
-              >
-                Retake quiz
-              </Button>
-            </div>
-          </Container>
-        </Section>
-      </PageLayout>
-    );
-  }
-
-  const question = quizQuestions[step];
+  const count = q.options.length;
 
   return (
-    <PageLayout>
-      <Section className="flex min-h-[calc(100svh-5rem)] flex-col justify-center">
-        <Container className="max-w-2xl">
-          <StepBar total={quizQuestions.length} current={step} className="mb-12" />
-
-          <Text variant="micro" tone="subtle" className="mb-4 uppercase">
-            Question {step + 1} of {quizQuestions.length}
-          </Text>
-          <Text variant="headline" as="h1" balance className="mb-10 animate-fade-in" key={question.id}>
-            {question.question}
-          </Text>
-
-          <div className="flex animate-fade-in flex-col gap-3" key={`opts-${question.id}`}>
-            {question.options.map((option) => (
-              <ChoiceCard key={option.value} selected={answers[question.id] === option.value} onClick={() => handleAnswer(question.id, option.value)}>
-                {option.label}
-              </ChoiceCard>
-            ))}
-          </div>
-
-          {step > 0 && (
-            <Button variant="ghost" size="sm" className="-ml-3.5 mt-8" onClick={() => setStep(step - 1)}>
-              ← Previous
+    <div className="flex h-[100dvh] flex-col bg-canvas text-ink">
+      <header className="mx-auto w-full max-w-5xl px-gutter pt-4">
+        <div className="flex h-10 items-center justify-between">
+          {step > 0 ? (
+            <Button variant="ghost" size="icon" shape="pill" aria-label="Previous question" onClick={() => !leaving && goTo(step - 1)}>
+              <ChevronLeft className="size-5" />
+            </Button>
+          ) : (
+            <Button asChild variant="ghost" size="icon" shape="pill" aria-label="Leave the quiz">
+              <Link to="/quiz">
+                <X className="size-5" />
+              </Link>
             </Button>
           )}
-        </Container>
-      </Section>
-    </PageLayout>
+          <Link to="/" aria-label="archtaste home">
+            <Logo />
+          </Link>
+          <Text variant="small" tone="soft" className="w-10 text-right tabular-nums" aria-live="polite">
+            {String(step + 1).padStart(2, "0")}/{questions.length}
+          </Text>
+        </div>
+        <StepBar total={questions.length} current={step} className="mt-3" />
+      </header>
+
+      <main
+        key={q.id}
+        className={cn(
+          "mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col px-gutter pb-5 pt-6 transition-[opacity,transform] duration-base ease-ds-out md:pb-8 md:pt-10",
+          leaving ? "translate-y-2 opacity-0" : "animate-ds-rise"
+        )}
+      >
+        <Text as="h1" variant="headline" balance className="max-w-xl">
+          {q.prompt}
+        </Text>
+
+        <div
+          role="group"
+          aria-label={q.prompt}
+          className={cn(
+            "mt-5 grid min-h-0 flex-1 gap-2 md:gap-3",
+            count === 5 ? "grid-cols-2 grid-rows-3 md:grid-cols-5 md:grid-rows-1" : "grid-cols-2 grid-rows-2 md:grid-cols-4 md:grid-rows-1"
+          )}
+        >
+          {q.options.map((o, i) => {
+            const selected = picked.includes(o.id);
+            return (
+              <button
+                key={o.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => choose(o.id)}
+                className={cn(
+                  "group relative min-h-0 overflow-hidden rounded-tile text-left outline-none transition-[transform,box-shadow] duration-base ease-ds-out",
+                  "focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
+                  selected && "ring-2 ring-ink ring-offset-2 ring-offset-canvas",
+                  count === 5 && i === 4 && "col-span-2 md:col-span-1"
+                )}
+              >
+                <TastePhoto
+                  id={o.photo}
+                  eager={step === 0}
+                  className="absolute inset-0"
+                  imgClassName="transition-transform duration-slow ease-ds-out group-hover:scale-[1.04] group-active:scale-[1.02]"
+                />
+                <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-deep/80 to-transparent" />
+                <span className="absolute inset-x-0 bottom-0 p-3 text-small font-semibold leading-snug text-on-image md:p-4">{o.label}</span>
+                <span
+                  aria-hidden
+                  className={cn(
+                    "absolute right-2.5 top-2.5 flex size-6 items-center justify-center rounded-full bg-canvas text-ink transition-[opacity,transform] duration-base ease-ds-out",
+                    selected ? "scale-100 opacity-100" : "scale-75 opacity-0"
+                  )}
+                >
+                  <Check className="size-3.5" strokeWidth={3} />
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-4 flex h-12 items-center justify-center">
+          {q.max === 2 ? (
+            <Button size="lg" className="w-full md:w-auto md:min-w-64" disabled={picked.length === 0 || leaving} onClick={advanceMulti}>
+              {isLast ? "Reveal my taste" : "Continue"}
+            </Button>
+          ) : (
+            <Text variant="caption" tone="subtle">
+              Tap the one that draws you in.
+            </Text>
+          )}
+        </div>
+      </main>
+    </div>
   );
 };
 

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../cn";
+import { Eyebrow } from "./Eyebrow";
 import { Text } from "./Text";
 
 const title = cva("", {
@@ -37,9 +38,7 @@ export const PageHeader = ({ title: heading, eyebrow, lead, back, meta, size, al
       </Link>
     )}
     {eyebrow && (
-      <Text variant="micro" tone="subtle" className="mb-4 uppercase">
-        {eyebrow}
-      </Text>
+      <Eyebrow className="mb-4">{eyebrow}</Eyebrow>
     )}
     <Text variant={size === "xl" ? "display-xl" : "headline"} as="h1" balance className={cn(title({ size }), align === "center" && "mx-auto")}>
       {heading}

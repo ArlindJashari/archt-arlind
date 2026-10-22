@@ -7,6 +7,7 @@ const columns = [
     links: [
       { to: "/explore", label: "Explore by Taste" },
       { to: "/quiz", label: "Taste Quiz" },
+      { to: "/profiles", label: "The Nine Tastes" },
       { to: "/collections", label: "Collections" },
       { to: "/journal", label: "Journal" },
     ],

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { MessageCircle, X, Send, Sparkles } from "lucide-react";
 import { streamChat, type ChatMessage } from "@/lib/ai-chat";
 import ReactMarkdown from "react-markdown";
@@ -11,6 +12,7 @@ const SUGGESTIONS = [
 ];
 
 const AIConcierge = () => {
+  const { pathname } = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -60,6 +62,9 @@ const AIConcierge = () => {
       },
     });
   };
+
+  // The fullscreen quiz needs the whole screen for its answers.
+  if (pathname === "/quiz/play") return null;
 
   return (
     <>

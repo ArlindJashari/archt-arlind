@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
@@ -5,7 +6,11 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Index from "./pages/Index";
 import Explore from "./pages/Explore";
+import QuizIntro from "./pages/QuizIntro";
 import Quiz from "./pages/Quiz";
+import Result from "./pages/Result";
+import Profiles from "./pages/Profiles";
+import PublicProfile from "./pages/PublicProfile";
 import VillaDetail from "./pages/VillaDetail";
 import Collections from "./pages/Collections";
 import CollectionDetail from "./pages/CollectionDetail";
@@ -16,10 +21,14 @@ import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 import AIConcierge from "./components/AIConcierge";
 import DesignSystem from "./pages/DesignSystem";
+import { captureAttribution } from "./lib/analytics";
 
 const queryClient = new QueryClient();
 
-const App = () => (
+const App = () => {
+  // First-touch attribution (utm_source, ref) is captured on whichever page a visitor lands.
+  useEffect(() => captureAttribution(), []);
+  return (
   <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="archtaste-theme">
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -28,7 +37,11 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/explore" element={<Explore />} />
-          <Route path="/quiz" element={<Quiz />} />
+          <Route path="/quiz" element={<QuizIntro />} />
+          <Route path="/quiz/play" element={<Quiz />} />
+          <Route path="/result" element={<Result />} />
+          <Route path="/profiles" element={<Profiles />} />
+          <Route path="/p/:id" element={<PublicProfile />} />
           <Route path="/villa/:id" element={<VillaDetail />} />
           <Route path="/collections" element={<Collections />} />
           <Route path="/collections/:id" element={<CollectionDetail />} />
@@ -44,6 +57,7 @@ const App = () => (
     </TooltipProvider>
   </QueryClientProvider>
   </ThemeProvider>
-);
+  );
+};
 
 export default App;

@@ -47,6 +47,8 @@ The shadcn components in `src/components/ui` and their tokens (`bg-background`, 
 | `Stat` | Caption over value: practical details | |
 | `NumberedList` | Hairline numbered rows | `layout` stacked / columns |
 | `StepBar` | Segmented progress | `total`, `current` |
+| `Eyebrow` | Small uppercase overline | `tone` |
+| `ArchFrame` | The doorway image frame (brand shape for profile imagery) | give it an aspect ratio, 3/4 standard |
 | `SectionHeader` | Title, lead, quiet link, optional controls: opens every section | `align` start / center, `tone` ink / inverse, `action`, `aside` |
 | `IconBadge` | Holder for one line icon | `shape` circle / square, `size` md / lg, `tone` canvas / outline |
 | `LinkCard` | Whole-card link with icon, title, hint | |
@@ -59,7 +61,7 @@ The shadcn components in `src/components/ui` and their tokens (`bg-background`, 
 2. **Type goes through `Text`.** Pick a role and tone; do not size or colour by hand. Light weight (300) is for the display prompt only.
 3. **Monochrome UI.** Colour comes from photography. `danger` is for errors only.
 4. **One radius family.** Choose by role: frame, tile, card, control, chip, full.
-5. **Flat surfaces.** Only a card floating over a photo gets `shadow-float`. No gradients on surfaces.
+5. **Flat surfaces.** Only a card floating over a photo gets `shadow-float`. No gradients on surfaces; the one exception is a scrim over photography (`from-deep/80 to-transparent`) so text on a photo stays legible.
 6. **Vary media in a row.** Change `ratio` across tiles; avoid a uniform grid of identical crops.
 7. **Calm motion.** 300 to 500ms, ease-out, fade and rise. Text never bounces; when a word swaps, reserve the widest word's width.
 8. **Accessible by default.** Labelled inputs, `aria-label` on icon buttons, visible focus, reduced-motion respected. Do not remove focus outlines.
@@ -68,7 +70,7 @@ The shadcn components in `src/components/ui` and their tokens (`bg-background`, 
 
 ## Migrated so far
 
-Every page: Home (below the hero), Explore, Quiz, Villa detail, Collections, Collection detail, Concierge, Journal, About, Contact, 404, plus `Navbar`, `Footer`, `PhotoGallery`, `AIConcierge` and `VillaCard`. Inner pages use `PageLayout` (navbar, main, footer) and stacks of `Section` + `Container`.
+Every page, including the quiz funnel (`/quiz`, `/quiz/play`, `/result`, `/profiles`, `/p/:id`): Home (below the hero), Explore, Quiz, Villa detail, Collections, Collection detail, Concierge, Journal, About, Contact, 404, plus `Navbar`, `Footer`, `PhotoGallery`, `AIConcierge` and `VillaCard`. Inner pages use `PageLayout` (navbar, main, footer) and stacks of `Section` + `Container`.
 
 Still on the older shadcn tokens: the primitives in `src/components/ui` (dialog, sheet, tabs, ...), which nothing in the app renders yet. The home hero is intentionally its own implementation. The old helper classes (`.text-label`, `.section-title`, ...) have been deleted from `index.css`.
 
