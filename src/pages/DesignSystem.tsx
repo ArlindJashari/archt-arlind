@@ -4,7 +4,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import { tasteArchetypes } from "@/data/villas";
 import { getTasteImage } from "@/lib/taste";
 import {
-  ArchFrame, Eyebrow, Body, Button, Caption, Chip, Container, Display, DisplayInput, DisplayXL, Dots, FeatureCard, Field, Headline, IconBadge, InlineField, Label, LinkCard, LinkList,
+  ImageFrame, Eyebrow, Body, Button, Caption, Chip, Container, Display, DisplayInput, DisplayXL, Dots, FeatureCard, Field, Headline, IconBadge, InlineField, Label, LinkCard, LinkList,
   Logo, MediaTile, MenuButton, MenuOverlay, NumberedList, PageHeader, Section, SectionHeader, SplitHero, Stat, StepBar, Text, TextArea, TextField, Title, ToggleChip, ChoiceCard, SelectField, cn,
 } from "@/design-system";
 
@@ -273,11 +273,11 @@ const DesignSystem = () => {
               </div>
             </div>
           </Specimen>
-          <Specimen label="Eyebrow + ArchFrame (the doorway)">
+          <Specimen label="Eyebrow + ImageFrame">
             <Eyebrow className="mb-4">The nine tastes</Eyebrow>
-            <ArchFrame className="aspect-[3/4] w-40">
+            <ImageFrame className="aspect-[3/4] w-40">
               <img src={images[1].src} alt="" className="size-full object-cover" />
-            </ArchFrame>
+            </ImageFrame>
           </Specimen>
           <Specimen label="Toggle chips (filters)">
             <div className="flex flex-wrap gap-2">

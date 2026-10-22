@@ -48,7 +48,7 @@ The shadcn components in `src/components/ui` and their tokens (`bg-background`, 
 | `NumberedList` | Hairline numbered rows | `layout` stacked / columns |
 | `StepBar` | Segmented progress | `total`, `current` |
 | `Eyebrow` | Small uppercase overline | `tone` |
-| `ArchFrame` | The doorway image frame (brand shape for profile imagery) | give it an aspect ratio, 3/4 standard |
+| `ImageFrame` | Rounded photo container (`rounded-tile`) | give it an aspect ratio |
 | `SectionHeader` | Title, lead, quiet link, optional controls: opens every section | `align` start / center, `tone` ink / inverse, `action`, `aside` |
 | `IconBadge` | Holder for one line icon | `shape` circle / square, `size` md / lg, `tone` canvas / outline |
 | `LinkCard` | Whole-card link with icon, title, hint | |

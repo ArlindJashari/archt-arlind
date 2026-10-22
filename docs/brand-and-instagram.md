@@ -14,8 +14,8 @@ Voice: calm, specific, a little wry. Short sentences. Name materials and moments
 | --- | --- |
 | Colour | Cream canvas, near-black ink, deep blue-black for inverse sections. Photography supplies all colour. (Tokens in `tokens.css`.) |
 | Type | Figtree: large, tightly tracked display; quiet small text. Recommendation for later: add one editorial serif for profile names and pull quotes only, to make the wordmark more distinctive on Instagram. |
-| Mark | The keyhole arch (`LogoMark`): a doorway with an opening. It echoes the arch frame used for imagery. |
-| Signature device | **The arch frame** (`ArchFrame`): profile photography is always cropped as a doorway. It is the recognisable shape on the site, on cards and in the Instagram grid. |
+| Mark | The keyhole mark (`LogoMark`): a doorway with an opening. |
+| Signature device | **Rounded photography** (`ImageFrame`, the `tile` radius): every image sits in the same softly rounded frame, on the site, on cards and in the Instagram grid. |
 | Layout | Full-bleed photography, generous whitespace, hairline rules, numbered lists. |
 | Motion | Slow image crossfades on the hero, a short rise on screen change, a gentle zoom on hover. Reduced-motion is respected. |
 | Image direction | Architecture with atmosphere: golden or storm light, natural materials, evidence of life (a lit window, a laid table). No people posing, no staged pool selfies, no stock-hotel interiors. Alternate wide scene, close material detail and interior. |
@@ -28,7 +28,7 @@ Voice: calm, specific, a little wry. Short sentences. Name materials and moments
 
 **Content pillars (weekly rhythm)**
 
-1. **The nine tastes** (the core series). One carousel per profile: slide 1 the name in an arch crop, 2 to 4 materials and atmosphere, 5 "Is this you?" with the quiz link sticker. Nine weeks, then repeat with new angles.
+1. **The nine tastes** (the core series). One carousel per profile: slide 1 the name over the profile photo, 2 to 4 materials and atmosphere, 5 "Is this you?" with the quiz link sticker. Nine weeks, then repeat with new angles.
 2. **This or that.** Story polls using quiz questions ("Which surface would you touch first?"). Cheap, high-engagement, and doubles as pre-testing for new questions.
 3. **Material and detail.** Single-image posts of a surface, doorway or window, captioned with the profile it belongs to.
 4. **Your results.** Resharing followers' cards (with permission). This is the loop the share card is built for.

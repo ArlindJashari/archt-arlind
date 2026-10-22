@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import PageLayout from "@/components/PageLayout";
 import { TastePhoto } from "@/components/taste/TastePhoto";
 import { TakeQuizCta } from "@/components/taste/ProfileSections";
-import { ArchFrame, Container, PageHeader, Section, Text } from "@/design-system";
+import { ImageFrame, Container, PageHeader, Section, Text } from "@/design-system";
 import { profiles } from "@/data/taste/profiles";
 import { usePageTitle } from "@/hooks/use-page-title";
 
@@ -17,9 +17,9 @@ const ProfilesPage = () => {
             {profiles.map((p) => (
               <li key={p.id}>
                 <Link to={`/p/${p.id}`} className="group block">
-                  <ArchFrame className="aspect-[3/4]">
+                  <ImageFrame className="aspect-[3/4]">
                     <TastePhoto id={p.hero} className="h-full w-full" imgClassName="transition-transform duration-slow ease-ds-out group-hover:scale-105" />
-                  </ArchFrame>
+                  </ImageFrame>
                   <Text variant="title" className="mt-4">
                     {p.name}
                   </Text>

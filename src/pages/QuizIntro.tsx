@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import PageLayout from "@/components/PageLayout";
 import { TastePhoto } from "@/components/taste/TastePhoto";
-import { ArchFrame, Body, Button, Caption, Container, Dots, DisplayXL, Eyebrow, NumberedList, Section, SectionHeader, Text, cn } from "@/design-system";
+import { ImageFrame, Body, Button, Caption, Container, Dots, DisplayXL, Eyebrow, NumberedList, Section, SectionHeader, Text, cn } from "@/design-system";
 import { profiles } from "@/data/taste/profiles";
 import type { PhotoId } from "@/data/taste/imagery";
 import { track } from "@/lib/analytics";
@@ -50,7 +50,7 @@ const QuizIntro = () => {
           </div>
 
           <div className="mx-auto w-full max-w-sm md:mr-0">
-            <ArchFrame className="aspect-[3/4]">
+            <ImageFrame className="aspect-[3/4]">
               {scenes.map((id, i) => (
                 <TastePhoto
                   key={id}
@@ -59,7 +59,7 @@ const QuizIntro = () => {
                   className={cn("absolute inset-0 transition-opacity duration-slow ease-ds-out", i === active ? "opacity-100" : "opacity-0")}
                 />
               ))}
-            </ArchFrame>
+            </ImageFrame>
             <Dots shape="round" tone="ink" count={scenes.length} active={active} onSelect={setActive} label="Scene" className="mt-5 justify-center text-[5px]" />
           </div>
         </Container>
@@ -84,9 +84,9 @@ const QuizIntro = () => {
           {profiles.map((p) => (
             <li key={p.id} className="w-[58vw] max-w-72 shrink-0 snap-start">
               <Link to={`/p/${p.id}`} className="group block">
-                <ArchFrame className="aspect-[3/4]">
+                <ImageFrame className="aspect-[3/4]">
                   <TastePhoto id={p.hero} className="size-full" imgClassName="transition-transform duration-slow ease-ds-out group-hover:scale-105" />
-                </ArchFrame>
+                </ImageFrame>
                 <Text variant="title" className="mt-3">
                   {p.name}
                 </Text>

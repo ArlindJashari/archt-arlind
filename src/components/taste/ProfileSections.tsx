@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArchFrame, Button, Chip, Container, Eyebrow, Section, Text, cn } from "@/design-system";
+import { ImageFrame, Button, Chip, Container, Eyebrow, Section, Text, cn } from "@/design-system";
 import { TastePhoto } from "./TastePhoto";
 import type { TasteProfile } from "@/data/taste/profiles";
 import { dimensions, traitLabels } from "@/data/taste/traits";
@@ -72,9 +72,9 @@ export const ProfileGallery = ({ profile }: { profile: TasteProfile }) => (
       </Eyebrow>
       <div className="grid grid-cols-3 items-end gap-3 md:gap-6">
         {profile.gallery.map((id, i) => (
-          <ArchFrame key={id} className={cn("aspect-[3/4]", i === 1 && "md:aspect-[3/4.4]")}>
+          <ImageFrame key={id} className={cn("aspect-[3/4]", i === 1 && "md:aspect-[3/4.4]")}>
             <TastePhoto id={id} className="h-full w-full" />
-          </ArchFrame>
+          </ImageFrame>
         ))}
       </div>
     </Container>
