@@ -1,105 +1,118 @@
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { tasteArchetypes } from "@/data/villas";
-import { getTasteImage, getTasteVillas } from "@/lib/taste";
-import { Container, MediaTile, Section, SectionHeader, Text } from "@/design-system";
+import { feelings, tasteArchetypes, type Feeling, type TasteArchetype } from "@/data/villas";
+import { photos, type PhotoId } from "@/data/taste/imagery";
+import { getTasteVillas } from "@/lib/taste";
+import FeelingIcon from "@/components/FeelingIcon";
+import { Button, Container, PinGrid, PinTile, Section, SectionHeader, Text, ToggleChip } from "@/design-system";
 
-const SLIDE_MS = 1800;
-const rhythm = [0.86, 1.12, 0.77, 1.22];
+// Each space is shown through a mood photograph rather than one listing, so the tile stands for the whole taste.
+const moodFor: Record<TasteArchetype, PhotoId> = {
+  "Mediterranean Soul": "rivieraPool",
+  "Secluded Luxury": "desertNight",
+  "Nature Immersion": "safariTent",
+  "Minimal Zen": "aerialPool",
+  "Sculptural Escape": "rockPool",
+  "Family Sanctuary": "earthCourtyard",
+  "Modern Statement": "gardenLounge",
+  "Art House Living": "slowAfternoon",
+};
 
-const TasteCard = ({ archetype, ratio }: { archetype: { name: string; descriptor: string }; ratio: number }) => {
-  const { matches, cover } = getTasteVillas(archetype.name);
-  const [hovered, setHovered] = useState(false);
-  const [index, setIndex] = useState(0);
+// Tile heights cycle through this rhythm so the masonry never lines up into rows.
+const rhythm = [0.72, 1.02, 0.66, 0.86, 1.1, 0.78, 0.7, 0.95];
 
-  const sliding = hovered && matches.length > 0;
-  const current = sliding ? matches[index] : null;
-  const names = matches.slice(0, 2).map((v) => v.name).join(" · ");
-  const more = matches.length - 2;
-  const exploreHref = `/explore?taste=${encodeURIComponent(archetype.name)}`;
+// "I want to disconnect" -> "Disconnect"
+const feelingLabel = (label: string) => {
+  const short = label.replace(/^I want (to )?/, "");
+  return short.charAt(0).toUpperCase() + short.slice(1);
+};
 
-  useEffect(() => {
-    if (!hovered || matches.length < 2) return;
-    const timer = setTimeout(() => setIndex((i) => (i + 1) % matches.length), SLIDE_MS);
-    return () => clearTimeout(timer);
-  }, [hovered, index, matches.length]);
+const TasteSection = () => {
+  const [feeling, setFeeling] = useState<Feeling | null>(null);
 
-  useEffect(() => {
-    if (!hovered || matches.length < 2) return;
-    const preload = new Image();
-    preload.src = matches[(index + 1) % matches.length].image;
-  }, [hovered, index, matches]);
+  // Each taste with the villas behind it; a feeling narrows them and hides tastes with none left.
+  const spaces = useMemo(
+    () =>
+      tasteArchetypes
+        .map((archetype) => ({ archetype, villas: getTasteVillas(archetype.name).matches.filter((v) => !feeling || v.feelings.includes(feeling)) }))
+        .filter(({ villas }) => villas.length > 0),
+    [feeling]
+  );
 
-  const handleLeave = () => {
-    setHovered(false);
-    setIndex(0);
+  const total = new Set(spaces.flatMap(({ villas }) => villas.map((v) => v.id))).size;
+
+  const exploreHref = (taste?: string) => {
+    const params = new URLSearchParams();
+    if (taste) params.set("taste", taste);
+    if (feeling) params.set("feeling", feeling);
+    const qs = params.toString();
+    return qs ? `/explore?${qs}` : "/explore";
   };
 
   return (
-    <div onMouseEnter={() => setHovered(true)} onMouseLeave={handleLeave}>
-      <MediaTile
-        src={getTasteImage(archetype.name)}
-        alt={cover ? `${cover.name}, ${archetype.name}` : archetype.name}
-        title={archetype.name}
-        meta={current ? current.name : matches.length > 0 ? `${matches.length} ${matches.length === 1 ? "villa" : "villas"}` : undefined}
-        ratio={ratio}
-        overlay={
-          <>
-            {current && (
-              <img
-                key={current.id}
-                src={current.image}
-                alt={`${current.name}, ${current.location}`}
-                className="absolute inset-0 size-full animate-fade-in-slow object-cover"
-              />
-            )}
-            <Link
-              to={current ? `/villa/${current.id}` : exploreHref}
-              aria-label={current ? current.name : `Discover ${archetype.name} villas`}
-              className="absolute inset-0 z-10"
-            />
-            {sliding && matches.length > 1 && (
-              <div className="pointer-events-none absolute inset-x-4 bottom-4 z-20 flex items-center gap-1.5" aria-hidden="true">
-                {matches.map((v, i) => (
-                  <span key={v.id} className={`h-0.5 max-w-6 flex-1 rounded-full transition-colors duration-base ${i === index ? "bg-on-image" : "bg-on-image/40"}`} />
-                ))}
+    <Section>
+      <Container>
+        <SectionHeader title="What kind of space are you drawn to?" lead="Begin your journey through architectural character, not geography. Filter by how you want to feel." />
+
+        <div role="group" aria-label="Filter by feeling" className="mb-8 flex flex-wrap gap-2 md:mb-10">
+          <ToggleChip size="lg" pressed={!feeling} onClick={() => setFeeling(null)}>
+            All
+          </ToggleChip>
+          {feelings.map((f) => (
+            <ToggleChip key={f.id} size="lg" pressed={feeling === f.id} onClick={() => setFeeling(feeling === f.id ? null : f.id)}>
+              <FeelingIcon id={f.id} className="size-4" />
+              {feelingLabel(f.label)}
+            </ToggleChip>
+          ))}
+        </div>
+
+        <div aria-live="polite">
+          <PinGrid
+            end={
+              <div className="flex w-full flex-col items-center justify-center gap-4 rounded-tile bg-canvas-sunk/60 p-6 text-center md:p-8">
+                <Text variant="micro" tone="subtle" className="uppercase tracking-eyebrow">
+                  {total} {total === 1 ? "villa" : "villas"} · {spaces.length} {spaces.length === 1 ? "taste" : "tastes"}
+                </Text>
+                <Text variant="title" className="max-w-xs text-balance">
+                  {feeling ? "Every villa for this feeling, in one place." : "Every villa, chosen in person."}
+                </Text>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <Button asChild shape="pill">
+                    <Link to={exploreHref()}>Explore all villas</Link>
+                  </Button>
+                  <Button asChild shape="pill" variant="outline">
+                    <Link to="/quiz">Take the taste quiz</Link>
+                  </Button>
+                </div>
               </div>
-            )}
-          </>
-        }
-        footer={
-          <div className="mt-1.5">
-            <Text variant="caption" tone="soft" className="line-clamp-2">
-              {archetype.descriptor}
-            </Text>
-            {matches.length > 0 && (
-              <Text variant="caption" tone="subtle" className="mt-1 line-clamp-1 italic">
-                {names}
-                {more > 0 && ` +${more}`}
-              </Text>
-            )}
-            <Link to={exploreHref} className="mt-2 inline-block text-caption font-semibold transition-opacity duration-base hover:opacity-60">
-              Discover villas →
-            </Link>
-          </div>
-        }
-      />
-    </div>
+            }
+          >
+            {spaces.map(({ archetype, villas }, i) => {
+              const photo = photos[moodFor[archetype.name]];
+              const beds = villas.map((v) => v.bedrooms);
+              const [minBeds, maxBeds] = [Math.min(...beds), Math.max(...beds)];
+              const prices = villas.flatMap((v) => (v.priceFrom ? [v.priceFrom] : []));
+              return (
+                <PinTile
+                  key={archetype.name}
+                  to={exploreHref(archetype.name)}
+                  src={photo.src}
+                  alt={photo.alt}
+                  title={archetype.name}
+                  meta={archetype.descriptor}
+                  facts={[`Sleeps up to ${Math.max(...villas.map((v) => v.guests))}`, minBeds === maxBeds ? `${minBeds} bedrooms` : `${minBeds}–${maxBeds} bedrooms`]}
+                  price={prices.length ? `From €${Math.min(...prices).toLocaleString()} / week` : "Price on request"}
+                  tag={`${villas.length} ${villas.length === 1 ? "villa" : "villas"}`}
+                  ratio={rhythm[i % rhythm.length]}
+                />
+              );
+            })}
+          </PinGrid>
+        </div>
+
+      </Container>
+    </Section>
   );
 };
-
-const TasteSection = () => (
-  <Section>
-    <Container>
-      <SectionHeader title="What kind of space are you drawn to?" lead="Begin your journey through architectural character, not geography." />
-
-      <div className="grid grid-cols-2 items-start gap-x-4 gap-y-10 md:gap-x-5 lg:grid-cols-4">
-        {tasteArchetypes.map((archetype, i) => (
-          <TasteCard key={archetype.name} archetype={archetype} ratio={rhythm[i % rhythm.length]} />
-        ))}
-      </div>
-    </Container>
-  </Section>
-);
 
 export default TasteSection;

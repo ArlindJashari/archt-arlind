@@ -13,6 +13,14 @@ import jungle from "@/assets/villa-featured-4.jpg";
 import whitewash from "@/assets/villa-featured-5.jpg";
 import brutalist from "@/assets/villa-featured-6.jpg";
 import bougainvillea from "@/assets/taste-mediterranean.jpg";
+import earthCourtyard from "@/assets/mood-earth-courtyard.jpg";
+import desertNight from "@/assets/mood-desert-night.jpg";
+import slowAfternoon from "@/assets/mood-slow-afternoon.jpg";
+import safariTent from "@/assets/mood-safari-tent.jpg";
+import gardenLounge from "@/assets/mood-garden-lounge.jpg";
+import rockPool from "@/assets/mood-rock-pool.jpg";
+import aerialPool from "@/assets/mood-aerial-pool.jpg";
+import rivieraPool from "@/assets/mood-riviera-pool.jpg";
 
 export interface Photo {
   src: string;
@@ -45,6 +53,16 @@ export const photos = {
   whitewashTerrace: { src: whitewash, alt: "Whitewashed terrace with blue accents above the sea", pos: "50% 50%" },
   rockBrutalist: { src: brutalist, alt: "Concrete house on a rock in rough sea", pos: "50% 45%" },
   archway: { src: bougainvillea, alt: "Whitewashed house with an arched door and bougainvillea", pos: "50% 55%" },
+
+  // Mood photography (the site's editorial look: warm sun, natural materials, slow living)
+  earthCourtyard: { src: earthCourtyard, alt: "Earthen courtyard with clay pots and a wood fire under a tree", pos: "50% 60%" },
+  desertNight: { src: desertNight, alt: "Lantern-lit adobe house in the dunes under a starry sky", pos: "50% 62%" },
+  slowAfternoon: { src: slowAfternoon, alt: "Hands doing a crossword in the sun, an ice lolly melting", pos: "50% 60%" },
+  safariTent: { src: safariTent, alt: "Elephants grazing outside an open safari tent, seen from the bed", pos: "50% 74%" },
+  gardenLounge: { src: gardenLounge, alt: "Curved linen sofa in a sunlit succulent garden", pos: "50% 40%" },
+  rockPool: { src: rockPool, alt: "Natural stone pool among boulders and olive trees", pos: "50% 60%" },
+  aerialPool: { src: aerialPool, alt: "A swimmer in a pale-green pool, seen from above", pos: "50% 50%" },
+  rivieraPool: { src: rivieraPool, alt: "Red-striped loungers and scalloped parasols by a pool under olive trees", pos: "60% 50%" },
 
   // Material and detail crops (zoomed from the scenes above)
   stoneWall: { src: olivePool, alt: "Honey-coloured limestone wall", pos: "8% 60%", zoom: 2.8 },

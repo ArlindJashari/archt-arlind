@@ -1,78 +1,105 @@
 import { Link } from "react-router-dom";
-import { Container, Logo, Section, Text } from "@/design-system";
+import { Container, Logo, Text } from "@/design-system";
+import meadow from "@/assets/footer-meadow.jpg";
 
-const columns = [
+const columns: { title: string; links: { to?: string; label: string }[] }[] = [
   {
     title: "Discover",
     links: [
-      { to: "/explore", label: "Explore by Taste" },
-      { to: "/quiz", label: "Taste Quiz" },
-      { to: "/profiles", label: "The Nine Tastes" },
+      { to: "/explore", label: "Explore by taste" },
+      { to: "/quiz", label: "Taste quiz" },
+      { to: "/profiles", label: "The tastes" },
       { to: "/collections", label: "Collections" },
-      { to: "/journal", label: "Journal" },
     ],
   },
   {
     title: "Services",
     links: [
       { to: "/concierge", label: "Concierge" },
-      { to: "/about", label: "Our Curation Method" },
-      { to: "/contact", label: "Plan My Stay" },
+      { to: "/contact", label: "Plan my stay" },
+      { to: "/contact?topic=property", label: "List your villa" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { to: "/about", label: "About" },
+      { to: "/journal", label: "Journal" },
+      { to: "/contact", label: "Contact" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      // No legal pages yet: listed, not linked.
+      { label: "Privacy" },
+      { label: "Terms" },
+      { label: "Cookies" },
     ],
   },
 ];
 
-const linkClass = "w-fit text-small opacity-70 transition-opacity duration-base hover:opacity-100";
+const linkClass = "w-fit text-small opacity-80 transition-opacity duration-base hover:opacity-100";
 
 const Footer = () => (
-  <Section as="footer" tone="deep" className="py-16 md:py-24">
+  <footer className="relative isolate overflow-hidden bg-canvas text-on-image">
+    {/* The meadow dissolves into the page colour towards the top, like distance, so the paper's edge
+        meets a soft field rather than a hard line. */}
+    <img
+      data-parallax="0.14"
+      style={{
+        objectPosition: "50% 0%",
+        maskImage: "linear-gradient(to bottom, rgb(0 0 0 / 0.15) 0%, rgb(0 0 0 / 0.55) 22%, rgb(0 0 0 / 0.9) 42%, black 60%)",
+        WebkitMaskImage: "linear-gradient(to bottom, rgb(0 0 0 / 0.15) 0%, rgb(0 0 0 / 0.55) 22%, rgb(0 0 0 / 0.9) 42%, black 60%)",
+      }}
+      src={meadow}
+      alt=""
+      aria-hidden
+      loading="lazy"
+      className="absolute inset-0 -z-10 size-full object-cover"
+    />
+    {/* Keeps white type legible over the pale grass. */}
+    <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-transparent via-deep/20 to-deep/45" />
+
+    {/* Room for the page's torn edge (TornEdge), which hangs over the top of the footer. */}
+    <div aria-hidden className="h-28 md:h-40 lg:h-48" />
+
     <Container>
-      <div className="grid grid-cols-1 gap-12 md:grid-cols-4 md:gap-8">
+      <div className="grid gap-12 pb-10 pt-16 md:grid-cols-[1fr_auto] md:gap-16 md:pt-20 lg:pt-24">
         <div>
           <Logo />
-          <Text variant="small" tone="inverse" className="mt-4 max-w-xs opacity-70">
-            A curated collection of 40 exclusive villas, selected for their architecture, atmosphere, and unforgettable experiences.
+          <Text variant="small" tone="inherit" className="mt-4 max-w-xs opacity-90">
+            Villas chosen in person for their architecture, their atmosphere and the way they make you feel.
           </Text>
         </div>
 
-        {columns.map((col) => (
-          <div key={col.title}>
-            <Text variant="micro" tone="inverse" className="mb-4 uppercase opacity-50">
-              {col.title}
-            </Text>
-            <div className="flex flex-col gap-3">
-              {col.links.map((l) => (
-                <Link key={l.to} to={l.to} className={linkClass}>
-                  {l.label}
-                </Link>
-              ))}
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-12 gap-y-10 sm:grid-cols-4 lg:gap-x-16">
+          {columns.map((col) => (
+            <div key={col.title}>
+              <p className="mb-3 text-small font-semibold">{col.title}</p>
+              <ul className="flex flex-col gap-2">
+                {col.links.map((l) => (
+                  <li key={l.label}>
+                    {l.to ? (
+                      <Link to={l.to} className={linkClass}>
+                        {l.label}
+                      </Link>
+                    ) : (
+                      <span className="text-small opacity-80">{l.label}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
-        ))}
-
-        <div>
-          <Text variant="micro" tone="inverse" className="mb-4 uppercase opacity-50">
-            Connect
-          </Text>
-          <div className="flex flex-col gap-3 text-small opacity-70">
-            <span>hello@archtaste.com</span>
-            <span>+33 1 42 86 00 00</span>
-            <span>Instagram</span>
-          </div>
-        </div>
+          ))}
+        </nav>
       </div>
 
-      <div className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-on-deep/10 pt-8 md:flex-row">
-        <Text variant="caption" tone="inverse" className="opacity-40">
-          © 2026 archtaste. All rights reserved.
-        </Text>
-        <div className="flex gap-6 text-caption opacity-40">
-          <span>Privacy</span>
-          <span>Terms</span>
-        </div>
-      </div>
+      <Text variant="caption" tone="inherit" className="pb-8 pt-16 text-center opacity-75 md:pt-24 lg:pt-32">
+        © 2026 archtaste. All rights reserved.
+      </Text>
     </Container>
-  </Section>
+  </footer>
 );
 
 export default Footer;

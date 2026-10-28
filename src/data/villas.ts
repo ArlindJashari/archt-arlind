@@ -4,6 +4,7 @@ import villaFeatured3 from "@/assets/villa-featured-3.jpg";
 import villaFeatured4 from "@/assets/villa-featured-4.jpg";
 import villaFeatured5 from "@/assets/villa-featured-5.jpg";
 import villaFeatured6 from "@/assets/villa-featured-6.jpg";
+import { photos } from "@/data/taste/imagery";
 
 export type TasteArchetype =
   | "Minimal Zen"
@@ -1150,8 +1151,8 @@ export const collections = [
 
 export const editorialArticles = [
   { title: "Villas for Architecture Lovers", subtitle: "Where design becomes the destination", image: villaFeatured2 },
-  { title: "Retreats for Silence and Light", subtitle: "Spaces that still the mind", image: villaFeatured1 },
+  { title: "Retreats for Silence and Light", subtitle: "Spaces that still the mind", image: photos.aerialPool.src },
   { title: "Brutalist Escapes by the Sea", subtitle: "Raw concrete meets raw nature", image: villaFeatured6 },
-  { title: "Design-Led Family Stays", subtitle: "Where children run and adults dream", image: villaFeatured3 },
-  { title: "Mediterranean Homes with Soul", subtitle: "The enduring allure of stone and sea", image: villaFeatured5 },
+  { title: "Design-Led Family Stays", subtitle: "Where children run and adults dream", image: photos.gardenLounge.src },
+  { title: "Mediterranean Homes with Soul", subtitle: "The enduring allure of stone and sea", image: photos.rivieraPool.src },
 ];

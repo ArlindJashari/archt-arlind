@@ -5,7 +5,7 @@ import { tasteArchetypes } from "@/data/villas";
 import { getTasteImage } from "@/lib/taste";
 import {
   ImageFrame, Eyebrow, Body, Button, Caption, Chip, Container, Display, DisplayInput, DisplayXL, Dots, FeatureCard, Field, Headline, IconBadge, InlineField, Label, LinkCard, LinkList,
-  Logo, MediaTile, MenuButton, MenuOverlay, NumberedList, PageHeader, Section, SectionHeader, SplitHero, Stat, StepBar, Text, TextArea, TextField, Title, ToggleChip, ChoiceCard, SelectField, cn,
+  Logo, MediaTile, PinGrid, PinTile, MenuButton, MenuOverlay, NumberedList, PageHeader, Section, SectionHeader, SplitHero, Stat, StepBar, Text, TextArea, TextField, Title, ToggleChip, ChoiceCard, SelectField, cn,
 } from "@/design-system";
 
 const images = tasteArchetypes.map((a) => ({ name: a.name, src: getTasteImage(a.name) }));
@@ -253,6 +253,13 @@ const DesignSystem = () => {
                 <MediaTile key={img.name} src={img.src} title={img.name} meta={`${i + 2} villas`} ratio={[0.86, 1.12, 0.77, 1.22, 0.9][i]} width={[190, 260, 220, 250, 200][i]} />
               ))}
             </div>
+          </Specimen>
+          <Specimen label="Pin grid · masonry of image-only tiles; hover a tile for its caption">
+            <PinGrid>
+              {images.slice(0, 5).map((img, i) => (
+                <PinTile key={img.name} src={img.src} title={img.name} meta="Location, Country" facts={["8 guests", "4 bedrooms", "Infinity pool"]} price="From €9,500 / week" tag="Taste" to="/design-system" ratio={[0.7, 1.1, 0.8, 0.66, 1][i]} />
+              ))}
+            </PinGrid>
           </Specimen>
           <div className="grid gap-8 md:grid-cols-2">
             <Specimen label="Feature card · floating (over photography)" className="relative overflow-hidden p-0">

@@ -34,20 +34,20 @@ const Navbar = () => {
             <Logo />
           </Link>
 
-          <div className="hidden items-center gap-8 md:flex">
+          <div className="hidden items-center gap-8 lg:flex">
             {links.map((l) => (
               <Link
                 key={l.to}
                 to={l.to}
                 aria-current={active?.to === l.to ? "page" : undefined}
-                className="line-reveal py-1 text-small font-medium"
+                className="line-reveal whitespace-nowrap py-1 text-small font-medium"
               >
                 {l.label}
               </Link>
             ))}
           </div>
 
-          <div className="hidden items-center gap-2 md:flex">
+          <div className="hidden items-center gap-2 lg:flex">
             <ThemeToggle />
             <Button asChild variant="ghost" size="icon-sm" shape="pill" aria-label="Favourites">
               <Link to="/favorites">
@@ -59,7 +59,7 @@ const Navbar = () => {
             </Button>
           </div>
 
-          <div className="flex items-center gap-1 md:hidden">
+          <div className="flex items-center gap-1 lg:hidden">
             <ThemeToggle />
             <MenuButton open={isOpen} onClick={() => setIsOpen(true)} />
           </div>

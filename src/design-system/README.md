@@ -23,7 +23,7 @@ The shadcn components in `src/components/ui` and their tokens (`bg-background`, 
 
 **Type roles** (`text-*`): `display-xl`, `display`, `headline`, `menu`, `title`, `body`, `small`, `caption`, `micro`. Each bundles size, leading, tracking and default weight.
 
-**Layout**: `px-gutter`, `py-section`, `max-w-container`. **Elevation**: `shadow-float` only. **Motion**: `duration-fast|base|slow`, `ease-ds-out|ease-ds-in`, `animate-ds-rise`, `animate-ds-caret`. **Layers**: `z-nav`, `z-overlay`, `z-toast`.
+**Layout**: `px-gutter`, `py-section`, `max-w-container`. **Elevation**: `shadow-float` only. **Motion**: `duration-fast|base|slow`, `ease-ds-out|ease-ds-in`, `animate-ds-rise`, `animate-ds-caret`, `animate-ds-pop` (a message popping in; set the transform origin), `animate-ds-typing` (typing-indicator dot; stagger with `animation-delay`). **Layers**: `z-nav`, `z-overlay`, `z-toast`.
 
 ## Components
 
@@ -36,13 +36,16 @@ The shadcn components in `src/components/ui` and their tokens (`bg-background`, 
 | `MenuButton` | Hamburger and close | `open` |
 | `LinkList` | Quiet stacked links, "/" on the active one | `tone` ink / inverse / image |
 | `MediaTile` | Image with name, meta and optional detail line | `ratio`, `width`, `to`, `overlay` (badges, slideshows), `footer` (extra copy) |
+| `PinTile` / `PinGrid` | Pinterest-style masonry: image-only tiles whose caption and tag appear on hover or focus; tiles go to the shortest column, and each column scrolls at its own speed (`shifts`). Pass `end` (a closing card) to make the grid end flush: it fills the shortest column and the other columns' last photos grow to match | `ratio` (vary per tile), `title`, `meta`, `facts`, `price`, `tag`, `to` |
+| `ScrollMotion` | Site-wide motion, mounted once in `App`: eased wheel scrolling (Lenis) and scroll reveal. Every Section's blocks rise in as they enter the viewport; items of `grid`, `columns-*` and `flex-wrap` rows stagger. No markup needed | Parallax: `data-parallax` (or `="0.14"`) on an image inside a clipped frame drifts it inside the frame; `data-parallax-shift="40"` (px, negative = slower), `data-parallax-x` (px) and `data-parallax-rotate` (deg) move a layer relative to its parent, at rest when the parent is centred. Opt out of reveal with `data-reveal="off"`; native scrolling inside `[data-lenis-prevent]`, dialogs and `overflow-*-auto`; off under reduced motion |
+| `TornEdge` | Torn-paper bottom edge for page content; hang it at `absolute inset-x-0 top-full` (content `relative z-10`) so it overlaps the footer's meadow | Already in `PageLayout` and `Index` |
 | `FeatureCard` | Thumbnail, title, copy, action | `variant` floating / flat |
 | `Dots` | Carousel pagination | `tone` image / ink |
 | `TextField`, `TextArea`, `SelectField`, `Field`, `InlineField` | Forms | `Field` wires label, hint, error and aria |
 | `DisplayInput` | The signature prompt line | `prefix`, `words`, `onSubmit` |
 | `Container`, `Section`, `Stage` | Layout | `Section tone` canvas / sunk / deep; `Stage framed` |
 | `PageHeader` | Opening block of an inner page: back link, eyebrow, title, lead, meta | `size` default / xl, `align` start / center |
-| `ToggleChip` | Filters. Exposes `aria-pressed` | `pressed` |
+| `ToggleChip` | Filters. Exposes `aria-pressed` | `pressed`, `size` md (filter rows) / lg (bold category pills with an icon) |
 | `ChoiceCard` | Full-width selectable answer (quiz) | `selected` |
 | `Stat` | Caption over value: practical details | |
 | `NumberedList` | Hairline numbered rows | `layout` stacked / columns |
@@ -53,7 +56,7 @@ The shadcn components in `src/components/ui` and their tokens (`bg-background`, 
 | `IconBadge` | Holder for one line icon | `shape` circle / square, `size` md / lg, `tone` canvas / outline |
 | `LinkCard` | Whole-card link with icon, title, hint | |
 | `MenuOverlay` | Full-surface navigation | `placement` fixed / absolute, `tiles`, `activeKey` |
-| `SplitHero`, `SplitContrast` | Hero variant B with the colour-flipping headline | |
+| `SplitHero`, `SplitContrast` | Hero variant B with the colour-flipping headline. The home page "about" card is a custom two-column composition instead (see `AboutSplit`) | `chrome` (logo and menu button), `framed`, `leftTone`, `eyebrow`, `stats`, `lightHeadline`, `headingAs` |
 
 ## Rules
 

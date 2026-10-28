@@ -68,10 +68,22 @@ const preset: Partial<Config> = {
           "0%": { opacity: "0", transform: "translateY(12px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
+        // A message popping in: rises and grows from its corner (set transform-origin on the element).
+        "ds-pop": {
+          "0%": { opacity: "0", transform: "translateY(8px) scale(0.92)" },
+          "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
+        },
+        // One dot of a typing indicator; stagger three dots with animation-delay.
+        "ds-typing": {
+          "0%, 60%, 100%": { opacity: "0.35", transform: "translateY(0)" },
+          "30%": { opacity: "1", transform: "translateY(-25%)" },
+        },
       },
       animation: {
         "ds-caret": "ds-caret 1.1s steps(1) infinite",
         "ds-rise": "ds-rise var(--ds-dur-slow) var(--ds-ease-out) both",
+        "ds-pop": "ds-pop var(--ds-dur-base) var(--ds-ease-out) both",
+        "ds-typing": "ds-typing 1.2s ease-in-out infinite",
       },
     },
   },

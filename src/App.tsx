@@ -22,6 +22,7 @@ import NotFound from "./pages/NotFound";
 import AIConcierge from "./components/AIConcierge";
 import DesignSystem from "./pages/DesignSystem";
 import { captureAttribution } from "./lib/analytics";
+import { ScrollMotion } from "@/design-system";
 
 const queryClient = new QueryClient();
 
@@ -34,6 +35,7 @@ const App = () => {
     <TooltipProvider>
       <Sonner />
       <BrowserRouter>
+        <ScrollMotion />
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/explore" element={<Explore />} />
