@@ -5,7 +5,7 @@ import { tasteArchetypes } from "@/data/villas";
 import { getTasteImage } from "@/lib/taste";
 import {
   ImageFrame, Eyebrow, Body, Button, Caption, Chip, Container, Display, DisplayInput, DisplayXL, Dots, FeatureCard, Field, Headline, IconBadge, InlineField, Label, LinkCard, LinkList,
-  Logo, MediaTile, PinGrid, PinTile, MenuButton, MenuOverlay, NumberedList, PageHeader, Section, SectionHeader, SplitHero, Stat, StepBar, Text, TextArea, TextField, Title, ToggleChip, ChoiceCard, SelectField, cn,
+  Logo, MediaTile, PinGrid, PinTile, MenuButton, MenuOverlay, NumberedList, PageHeader, Section, SectionHeader, SplitHero, Stat, StepBar, Stepper, Drawer, Lightbox, Text, TextArea, TextField, Title, ToggleChip, ChoiceCard, SelectField, cn,
 } from "@/design-system";
 
 const images = tasteArchetypes.map((a) => ({ name: a.name, src: getTasteImage(a.name) }));
@@ -86,6 +86,8 @@ const navItems = [
 const DesignSystem = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [slide, setSlide] = useState(1);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [lightbox, setLightbox] = useState<number | null>(null);
   const [prompt, setPrompt] = useState("");
   const [lastSubmit, setLastSubmit] = useState("");
 
@@ -264,16 +266,16 @@ const DesignSystem = () => {
           <div className="grid gap-8 md:grid-cols-2">
             <Specimen label="Feature card · floating (over photography)" className="relative overflow-hidden p-0">
               <img src={images[2].src} alt="" className="h-72 w-full object-cover" />
-              <FeatureCard className="absolute bottom-5 right-5 w-[min(26rem,90%)]" image={images[1].src} title="Hidden Gems" description="Explore our handpicked collection of authentic stays and secluded retreats." action={{ label: "Explore More", to: "/explore" }} />
+              <FeatureCard className="absolute bottom-5 right-5 w-[min(26rem,90%)]" image={images[1].src} title="Hidden Gems" description="Explore our handpicked collection of authentic stays and secluded retreats." action={{ label: "Explore More", to: "/collections" }} />
             </Specimen>
             <Specimen label="Feature card · flat (on a page)">
-              <FeatureCard variant="flat" image={images[3].src} title="Hidden Gems" description="Explore our handpicked collection of authentic stays and secluded retreats." action={{ label: "Explore More", to: "/explore" }} />
+              <FeatureCard variant="flat" image={images[3].src} title="Hidden Gems" description="Explore our handpicked collection of authentic stays and secluded retreats." action={{ label: "Explore More", to: "/collections" }} />
             </Specimen>
           </div>
           <Specimen label="Section header + link card + icon badge" className="space-y-8">
-            <SectionHeader title="How do you want to feel?" lead="Experiences by feeling" action={{ label: "See all →", to: "/explore" }} className="mb-0 md:mb-0" />
+            <SectionHeader title="How do you want to feel?" lead="Experiences by feeling" action={{ label: "See all →", to: "/collections" }} className="mb-0 md:mb-0" />
             <div className="grid gap-3 sm:grid-cols-2">
-              <LinkCard to="/explore" title="I want to disconnect" icon={<Compass strokeWidth={1.5} />} />
+              <LinkCard to="/collections" title="I want to disconnect" icon={<Compass strokeWidth={1.5} />} />
               <div className="flex items-center gap-4 rounded-card bg-canvas-sunk p-5">
                 <IconBadge shape="circle" size="lg" tone="canvas"><Compass strokeWidth={1.5} /></IconBadge>
                 <Caption>IconBadge, circle / lg / canvas</Caption>
@@ -291,7 +293,22 @@ const DesignSystem = () => {
               <ToggleChip pressed={slide === 1} onClick={() => setSlide(1)}>All</ToggleChip>
               <ToggleChip pressed={slide === 2} onClick={() => setSlide(2)}>Minimal Zen</ToggleChip>
               <ToggleChip pressed={slide === 3} onClick={() => setSlide(3)}>Nature Immersion</ToggleChip>
+              <ToggleChip disabled>No villas left</ToggleChip>
             </div>
+          </Specimen>
+          <Specimen label="Drawer (side panel)">
+            <Button variant="outline" shape="pill" onClick={() => setDrawerOpen(true)}>Open drawer</Button>
+            <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} title="Filters" footer={<><Button variant="ghost" shape="pill" onClick={() => setDrawerOpen(false)}>Clear all</Button><Button shape="pill" onClick={() => setDrawerOpen(false)}>Show 12 villas</Button></>}>
+              <Text variant="body" tone="soft">Body content scrolls; the footer stays pinned.</Text>
+            </Drawer>
+          </Specimen>
+          <Specimen label="Lightbox (photo viewer)">
+            <Button variant="outline" shape="pill" onClick={() => setLightbox(0)}>Open photos</Button>
+            <Lightbox photos={images.map((img) => ({ src: img.src, caption: img.name }))} index={lightbox} onIndex={setLightbox} label="Specimen" />
+          </Specimen>
+          <Specimen label="Stepper (guests, rooms)" className="max-w-sm space-y-4">
+            <Stepper label="Adults" hint="Ages 13 or above" value={slide} min={1} max={4} onChange={setSlide} />
+            <Stepper label="Children" hint="Ages 2–12" value={slide - 1} max={3} onChange={(n) => setSlide(n + 1)} />
           </Specimen>
           <Specimen label="Choice card + step bar (quiz)" className="space-y-4">
             <StepBar total={5} current={Math.min(slide, 4)} />
@@ -336,7 +353,7 @@ const DesignSystem = () => {
                 headline="Discover the beauty of the world around"
                 description="Escape the ordinary and find inspiration in the most breathtaking corners of the globe."
                 links={[{ label: "About", to: "#", active: true }, { label: "Destinations", to: "#" }, { label: "Booking", to: "#" }, { label: "FAQ", to: "#" }, { label: "Account", to: "#" }]}
-                feature={{ image: images[1].src, title: "Hidden Gems", description: "Explore our handpicked collection of authentic stays and secluded retreats, where nature meets comfort.", action: { label: "Explore More", to: "/explore" } }}
+                feature={{ image: images[1].src, title: "Hidden Gems", description: "Explore our handpicked collection of authentic stays and secluded retreats, where nature meets comfort.", action: { label: "Explore More", to: "/collections" } }}
                 slides={{ count: 5, active: slide, onSelect: setSlide }}
               />
             </div>

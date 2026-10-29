@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import PageLayout from "@/components/PageLayout";
-import { photos } from "@/data/taste/imagery";
+import loneField from "@/assets/concierge-lone-field.jpg";
 import { Button, Container, PageHeader, Section, Text } from "@/design-system";
 
 const services = [
@@ -23,7 +23,8 @@ const ConciergePage = () => (
           title="From the perfect villa to the perfect stay"
           lead="Every archtaste stay comes with a dedicated concierge who knows the villa, the region, and the art of tailoring. We don't just arrange — we design your experience."
         />
-        <img src={photos.gardenLounge.src} alt={photos.gardenLounge.alt} className="aspect-[21/9] w-full rounded-tile object-cover" style={{ objectPosition: photos.gardenLounge.pos }} width={1920} height={800} />
+        {/* Cropped low enough to keep the figure and the horizon in the wide frame. */}
+        <img src={loneField} alt="A lone figure standing in a vast field of grass under a pale sky" className="aspect-[21/9] w-full rounded-tile object-cover" style={{ objectPosition: "50% 62%" }} width={1920} height={800} />
       </Container>
     </Section>
 

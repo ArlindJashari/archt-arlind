@@ -1,12 +1,8 @@
 import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { photos } from "@/data/taste/imagery";
-import { cn } from "@/design-system";
-import { Board, SectionIntro, r } from "./board";
-
-// Warm, golden-hour photography, matching the mood of the rest of the page.
-const photo = photos.safariTent;
+import { Button, Text, cn } from "@/design-system";
+import { Board, r } from "./board";
 
 const faqs = [
   {
@@ -58,39 +54,37 @@ const FaqRow = ({ q, a, open, onToggle }: { q: string; a: string; open: boolean;
   );
 };
 
-/** FAQ: accordion and a photo card inviting a direct question. Matches the reference at both its tablet and desktop layouts. */
+/** FAQ: one centred column, the statement, the accordion and a line inviting a direct question. */
 const FaqSection = () => {
   const [open, setOpen] = useState<number | null>(null);
 
   return (
     <Board>
-      <SectionIntro label="FAQ">
-        Everything you need to know before you book — <span className="text-ink/70">from our villas to your arrival.</span>
-      </SectionIntro>
+      <div className="mx-auto flex flex-col items-center text-center" style={{ maxWidth: r(860) }}>
+        <span className="inline-flex items-center rounded-full bg-canvas-sunk/60 font-medium" style={{ height: r(34), padding: `0 ${r(16)}`, fontSize: r(14), letterSpacing: "-0.03em" }}>
+          FAQ
+        </span>
+        <h2 className="mt-[calc(24*var(--r))] text-balance text-[length:calc(34*var(--r))] font-medium min-[1200px]:text-[length:calc(42*var(--r))]" style={{ lineHeight: 1.1, letterSpacing: "-0.06em" }}>
+          Everything you need to know before you book — <span className="text-ink/70">from our villas to your arrival.</span>
+        </h2>
 
-      {/* Questions then the help card below 1200px; help card left and questions right above. */}
-      <div className="mt-[calc(42*var(--r))] flex flex-col gap-[calc(12*var(--r))] min-[1200px]:grid min-[1200px]:grid-cols-[452fr_904fr]">
-        <div className="flex flex-col min-[1200px]:order-2" style={{ gap: r(8) }}>
+        <div className="flex w-full flex-col text-left" style={{ gap: r(8), marginTop: r(42) }}>
           {faqs.map((f, i) => (
             <FaqRow key={f.q} q={f.q} a={f.a} open={open === i} onToggle={() => setOpen(open === i ? null : i)} />
           ))}
         </div>
 
-        <Link to="/contact" className="group relative block overflow-hidden min-[1200px]:order-1" style={{ height: r(389), borderRadius: r(24) }}>
-          <img data-parallax src={photo.src} alt={photo.alt} loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-slow ease-ds-out group-hover:scale-105" />
-          <div aria-hidden className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-deep/85 to-transparent" style={{ height: r(225) }} />
-          <span className="absolute right-[calc(24*var(--r))] top-[calc(24*var(--r))] grid place-items-center rounded-full bg-canvas text-ink min-[1200px]:bottom-[calc(24*var(--r))] min-[1200px]:top-auto" style={{ width: r(42), height: r(42) }}>
-            <ArrowUpRight style={{ width: r(16), height: r(16) }} />
-          </span>
-          <div className="absolute text-on-image min-[1200px]:max-w-[calc(290*var(--r))]" style={{ left: r(24), bottom: r(24) }}>
-            <p className="text-[length:calc(22*var(--r))] font-medium min-[1200px]:text-[length:calc(20*var(--r))] min-[1200px]:font-normal" style={{ lineHeight: 1.2, letterSpacing: "-0.03em" }}>
-              Didn't find your answer?
-            </p>
-            <p className="font-medium opacity-90" style={{ marginTop: r(8), fontSize: r(16), lineHeight: 1.3 }}>
-              Our team is here to help. Write to us and we'll reply shortly.
-            </p>
-          </div>
-        </Link>
+        <div className="flex flex-col items-center sm:flex-row" style={{ marginTop: r(32), gap: r(16) }}>
+          <Text variant="body" tone="soft">
+            Didn't find your answer? Our team replies within 24 hours.
+          </Text>
+          <Button asChild shape="pill" variant="outline">
+            <Link to="/contact">
+              Ask us
+              <ArrowUpRight className="size-4" />
+            </Link>
+          </Button>
+        </div>
       </div>
     </Board>
   );

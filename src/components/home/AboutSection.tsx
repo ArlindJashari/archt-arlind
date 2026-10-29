@@ -69,7 +69,7 @@ const AboutSection = () => (
                   <Link to="/contact?topic=property">Onboard your property</Link>
                 </Button>
                 <Button asChild shape="pill" size="icon">
-                  <Link to="/about" aria-label="How we curate">
+                  <Link to="/philosophy" aria-label="Our philosophy">
                     <ArrowUpRight className="size-4" />
                   </Link>
                 </Button>
@@ -77,7 +77,7 @@ const AboutSection = () => (
             </div>
 
             {/* 2. One taste, full bleed, with its name in light type */}
-            <Link to={`/explore?taste=${encodeURIComponent("Mediterranean Soul")}`} className={cn(card, "group block")} style={{ borderRadius: r(15), minHeight: r(272) }}>
+            <Link to={`/collections?taste=${encodeURIComponent("Mediterranean Soul")}`} className={cn(card, "group block")} style={{ borderRadius: r(15), minHeight: r(272) }}>
               <img data-parallax src={featured.src} alt={featured.alt} loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-slow ease-ds-out group-hover:scale-105" style={{ objectPosition: featured.pos }} />
               <div aria-hidden className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-deep/35 to-transparent" />
               <p className="absolute font-light text-on-image" style={{ left: r(18), top: r(20), fontSize: r(20), lineHeight: 1.2, letterSpacing: "-0.02em" }}>

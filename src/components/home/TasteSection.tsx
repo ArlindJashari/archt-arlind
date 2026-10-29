@@ -41,12 +41,12 @@ const TasteSection = () => {
 
   const total = new Set(spaces.flatMap(({ villas }) => villas.map((v) => v.id))).size;
 
-  const exploreHref = (taste?: string) => {
+  const collectionsHref = (taste?: string) => {
     const params = new URLSearchParams();
     if (taste) params.set("taste", taste);
     if (feeling) params.set("feeling", feeling);
     const qs = params.toString();
-    return qs ? `/explore?${qs}` : "/explore";
+    return qs ? `/collections?${qs}` : "/collections";
   };
 
   return (
@@ -78,7 +78,7 @@ const TasteSection = () => {
                 </Text>
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   <Button asChild shape="pill">
-                    <Link to={exploreHref()}>Explore all villas</Link>
+                    <Link to={collectionsHref()}>Explore all villas</Link>
                   </Button>
                   <Button asChild shape="pill" variant="outline">
                     <Link to="/quiz">Take the taste quiz</Link>
@@ -95,7 +95,7 @@ const TasteSection = () => {
               return (
                 <PinTile
                   key={archetype.name}
-                  to={exploreHref(archetype.name)}
+                  to={collectionsHref(archetype.name)}
                   src={photo.src}
                   alt={photo.alt}
                   title={archetype.name}

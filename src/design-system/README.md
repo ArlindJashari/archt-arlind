@@ -36,7 +36,7 @@ The shadcn components in `src/components/ui` and their tokens (`bg-background`, 
 | `MenuButton` | Hamburger and close | `open` |
 | `LinkList` | Quiet stacked links, "/" on the active one | `tone` ink / inverse / image |
 | `MediaTile` | Image with name, meta and optional detail line | `ratio`, `width`, `to`, `overlay` (badges, slideshows), `footer` (extra copy) |
-| `PinTile` / `PinGrid` | Pinterest-style masonry: image-only tiles whose caption and tag appear on hover or focus; tiles go to the shortest column, and each column scrolls at its own speed (`shifts`). Pass `end` (a closing card) to make the grid end flush: it fills the shortest column and the other columns' last photos grow to match | `ratio` (vary per tile), `title`, `meta`, `facts`, `price`, `tag`, `to` |
+| `PinTile` / `PinGrid` | Pinterest-style masonry: image-only tiles whose caption and tag appear on hover or focus; tiles go to the shortest column, and each column scrolls at its own speed (`shifts`). Pass `end` (a closing card) to make the grid end flush: it fills the shortest column and the other columns' last photos grow to match | `ratio` (vary per tile), `title`, `meta`, `facts`, `price`, `tag`, `to`; `captionBelow` for straight grids (name and place always under the photo, details on hover; the Collections page) |
 | `ScrollMotion` | Site-wide motion, mounted once in `App`: eased wheel scrolling (Lenis) and scroll reveal. Every Section's blocks rise in as they enter the viewport; items of `grid`, `columns-*` and `flex-wrap` rows stagger. No markup needed | Parallax: `data-parallax` (or `="0.14"`) on an image inside a clipped frame drifts it inside the frame; `data-parallax-shift="40"` (px, negative = slower), `data-parallax-x` (px) and `data-parallax-rotate` (deg) move a layer relative to its parent, at rest when the parent is centred. Opt out of reveal with `data-reveal="off"`; native scrolling inside `[data-lenis-prevent]`, dialogs and `overflow-*-auto`; off under reduced motion |
 | `TornEdge` | Torn-paper bottom edge for page content; hang it at `absolute inset-x-0 top-full` (content `relative z-10`) so it overlaps the footer's meadow | Already in `PageLayout` and `Index` |
 | `FeatureCard` | Thumbnail, title, copy, action | `variant` floating / flat |
@@ -45,7 +45,10 @@ The shadcn components in `src/components/ui` and their tokens (`bg-background`, 
 | `DisplayInput` | The signature prompt line | `prefix`, `words`, `onSubmit` |
 | `Container`, `Section`, `Stage` | Layout | `Section tone` canvas / sunk / deep; `Stage framed` |
 | `PageHeader` | Opening block of an inner page: back link, eyebrow, title, lead, meta | `size` default / xl, `align` start / center |
-| `ToggleChip` | Filters. Exposes `aria-pressed` | `pressed`, `size` md (filter rows) / lg (bold category pills with an icon) |
+| `ToggleChip` | Filters. Exposes `aria-pressed`; `disabled` fades an option that would leave nothing to show | `pressed`, `size` md (filter rows) / lg (bold category pills with an icon) |
+| `Drawer` | Side panel sliding in from the right over a scrim (the Collections filters). Escape, scrim and close button dismiss it; focus moves in and back | `title`, `footer` (pinned actions) |
+| `Lightbox` | Full-screen photo viewer on the deep surface (villa profile). Arrows and keys step through, Escape closes | `photos` (src, caption), `index` (null closes), `onIndex` |
+| `Stepper` | A counted quantity (guests, rooms): label and hint, minus, value, plus | `min`, `max`, `hint` |
 | `ChoiceCard` | Full-width selectable answer (quiz) | `selected` |
 | `Stat` | Caption over value: practical details | |
 | `NumberedList` | Hairline numbered rows | `layout` stacked / columns |
@@ -73,7 +76,7 @@ The shadcn components in `src/components/ui` and their tokens (`bg-background`, 
 
 ## Migrated so far
 
-Every page, including the quiz funnel (`/quiz`, `/quiz/play`, `/result`, `/profiles`, `/p/:id`): Home (below the hero), Explore, Quiz, Villa detail, Collections, Collection detail, Concierge, Journal, About, Contact, 404, plus `Navbar`, `Footer`, `PhotoGallery`, `AIConcierge` and `VillaCard`. Inner pages use `PageLayout` (navbar, main, footer) and stacks of `Section` + `Container`.
+Every page, including the quiz funnel (`/quiz`, `/quiz/play`, `/result`, `/profiles`, `/p/:id`): Home (below the hero), Collections (the villa finder), Quiz, Villa detail, Concierge, Journal, About, Contact, 404, plus `Navbar`, `Footer`, `PhotoGallery`, `AIConcierge` and `VillaCard`. Inner pages use `PageLayout` (navbar, main, footer) and stacks of `Section` + `Container`.
 
 Still on the older shadcn tokens: the primitives in `src/components/ui` (dialog, sheet, tabs, ...), which nothing in the app renders yet. The home hero is intentionally its own implementation. The old helper classes (`.text-label`, `.section-title`, ...) have been deleted from `index.css`.
 
@@ -86,7 +89,7 @@ import { Section, Container, Headline, Body, Button, MediaTile } from "@/design-
   <Container>
     <Headline>Villas shaped by their landscape</Headline>
     <Body className="mt-3 max-w-xl">...</Body>
-    <Button asChild className="mt-6"><Link to="/explore">Explore</Link></Button>
+    <Button asChild className="mt-6"><Link to="/collections">Collections</Link></Button>
   </Container>
 </Section>
 ```

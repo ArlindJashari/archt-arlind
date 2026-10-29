@@ -18,14 +18,33 @@ export interface PinTileProps {
   /** Width / height. Vary it between tiles to get the masonry rhythm: 0.66 (tall) to 1.2 (wide). */
   ratio?: number;
   priority?: boolean;
+  /** Title and meta sit under the photo, always visible; the hover keeps the facts, price and tag. For straight grids. */
+  captionBelow?: boolean;
   className?: string;
 }
 
+const hoverOnly = "opacity-0 transition-opacity duration-base ease-ds-out group-hover:opacity-100 group-focus-visible:opacity-100";
+
 /**
  * Image-only tile for masonry grids (`PinGrid`). Its caption stays hidden until hover or keyboard focus,
- * so the grid reads as pure photography.
+ * so the grid reads as pure photography. With `captionBelow` the name and place sit under the photo instead.
  */
-export const PinTile = ({ src, alt = "", title, meta, facts, price, tag, to, ratio = 0.8, priority, className }: PinTileProps) => (
+export const PinTile = ({ src, alt = "", title, meta, facts, price, tag, to, ratio = 0.8, priority, captionBelow, className }: PinTileProps) =>
+  captionBelow ? (
+    <Link to={to} className={cn("group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink", className)}>
+      <div className="relative overflow-hidden rounded-tile bg-canvas-sunk text-on-image" style={{ aspectRatio: String(ratio) }}>
+        <img src={src} alt={alt} loading={priority ? "eager" : "lazy"} className="size-full object-cover transition-transform duration-slow ease-ds-out group-hover:scale-105" />
+        <div className={cn("absolute inset-0 bg-gradient-to-t from-deep/70 via-deep/10 to-transparent", hoverOnly)} />
+        {tag && <span className={cn("absolute left-3 top-3 rounded-full bg-canvas/90 px-2.5 py-1 text-micro font-semibold text-ink", hoverOnly)}>{tag}</span>}
+        <div className="absolute inset-x-4 bottom-4 translate-y-2 opacity-0 transition-[opacity,transform] duration-base ease-ds-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+          {facts && facts.length > 0 && <p className="line-clamp-2 text-caption leading-snug text-on-image/85">{facts.join(" · ")}</p>}
+          {price && <p className="mt-1 truncate text-small font-semibold leading-snug">{price}</p>}
+        </div>
+      </div>
+      <p className="mt-4 truncate text-title font-semibold">{title}</p>
+      {meta && <p className="mt-0.5 truncate text-small text-ink-soft">{meta}</p>}
+    </Link>
+  ) : (
   <Link
     to={to}
     className={cn(
@@ -49,7 +68,7 @@ export const PinTile = ({ src, alt = "", title, meta, facts, price, tag, to, rat
       {price && <p className="mt-1.5 truncate text-small font-semibold leading-snug">{price}</p>}
     </div>
   </Link>
-);
+  );
 
 const columnCount = () => (window.matchMedia("(min-width: 1024px)").matches ? 4 : window.matchMedia("(min-width: 768px)").matches ? 3 : 2);
 

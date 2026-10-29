@@ -2,7 +2,10 @@ import { Link, useLocation } from "react-router-dom";
 import { Heart } from "lucide-react";
 import { useEffect, useState } from "react";
 import ThemeToggle from "@/components/ThemeToggle";
-import { navLinks as links } from "@/lib/nav";
+import { navLinks } from "@/lib/nav";
+
+// The taste quiz is the bar's call to action, so it is not repeated among the links.
+const links = navLinks.filter((l) => l.to !== "/quiz");
 import { Button, Container, Logo, MenuButton, MenuOverlay, cn } from "@/design-system";
 
 const Navbar = () => {
@@ -19,7 +22,7 @@ const Navbar = () => {
 
   // The home hero draws its own header, so the global bar only appears once the hero is scrolled past.
   const overHero = pathname === "/" && !scrolled && !isOpen;
-  const active = links.find((l) => pathname === l.to || pathname.startsWith(`${l.to}/`));
+  const active = navLinks.find((l) => pathname === l.to || pathname.startsWith(`${l.to}/`));
 
   return (
     <>
@@ -55,7 +58,7 @@ const Navbar = () => {
               </Link>
             </Button>
             <Button asChild size="sm">
-              <Link to="/contact">Plan My Stay</Link>
+              <Link to="/quiz">Discover your taste</Link>
             </Button>
           </div>
 
@@ -70,7 +73,7 @@ const Navbar = () => {
         open={isOpen}
         onClose={() => setIsOpen(false)}
         activeKey={active?.to}
-        items={[...links.map((l) => ({ key: l.to, label: l.label, to: l.to })), { key: "/contact", label: "Plan My Stay", to: "/contact" }]}
+        items={[...links.map((l) => ({ key: l.to, label: l.label, to: l.to })), { key: "/quiz", label: "Discover your taste", to: "/quiz" }]}
       />
     </>
   );

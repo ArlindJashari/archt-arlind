@@ -6,7 +6,6 @@ const columns: { title: string; links: { to?: string; label: string }[] }[] = [
   {
     title: "Discover",
     links: [
-      { to: "/explore", label: "Explore by taste" },
       { to: "/quiz", label: "Taste quiz" },
       { to: "/profiles", label: "The tastes" },
       { to: "/collections", label: "Collections" },
@@ -23,8 +22,7 @@ const columns: { title: string; links: { to?: string; label: string }[] }[] = [
   {
     title: "Company",
     links: [
-      { to: "/about", label: "About" },
-      { to: "/journal", label: "Journal" },
+      { to: "/philosophy", label: "Our philosophy" },
       { to: "/contact", label: "Contact" },
     ],
   },

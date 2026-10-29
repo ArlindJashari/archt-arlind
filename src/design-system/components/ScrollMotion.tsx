@@ -115,24 +115,38 @@ export const ScrollMotion = () => {
     else window.scrollTo(0, 0);
     if (reducedMotion()) return;
 
+    const reveal = (el: HTMLElement) => {
+      io.unobserve(el);
+      el.classList.add("ds-revealed");
+      // Hand transitions back to the element (hover states etc.) once it has arrived.
+      const delay = parseFloat(el.style.transitionDelay) || 0;
+      window.setTimeout(() => {
+        el.classList.remove("ds-reveal", "ds-revealed");
+        el.style.transitionDelay = "";
+      }, 900 + delay);
+    };
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           // Reveal on entry, and also anything a fast scroll carried straight past (it never "intersected").
           if (!entry.isIntersecting && entry.boundingClientRect.top > 0) continue;
-          const el = entry.target as HTMLElement;
-          io.unobserve(el);
-          el.classList.add("ds-revealed");
-          // Hand transitions back to the element (hover states etc.) once it has arrived.
-          const delay = parseFloat(el.style.transitionDelay) || 0;
-          window.setTimeout(() => {
-            el.classList.remove("ds-reveal", "ds-revealed");
-            el.style.transitionDelay = "";
-          }, 900 + delay);
+          reveal(entry.target as HTMLElement);
         }
       },
       { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
     );
+    // A long jump (an anchor, a flick, scrollIntoView) can leave blocks above or inside the viewport that
+    // never crossed the observer's edge; after each scroll, reveal whatever is no longer below the fold.
+    let catchUp = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(catchUp);
+      catchUp = requestAnimationFrame(() =>
+        document.querySelectorAll<HTMLElement>(".ds-reveal:not(.ds-revealed)").forEach((el) => {
+          if (el.getBoundingClientRect().top < window.innerHeight * 0.92) reveal(el);
+        })
+      );
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     const scan = () => {
       const roots = document.querySelectorAll<HTMLElement>("section:not([data-reveal-armed]), footer:not([data-reveal-armed]) > :last-child");
@@ -164,6 +178,8 @@ export const ScrollMotion = () => {
     return () => {
       cancelAnimationFrame(frame);
       cancelAnimationFrame(pending);
+      cancelAnimationFrame(catchUp);
+      window.removeEventListener("scroll", onScroll);
       mo.disconnect();
       io.disconnect();
       document.querySelectorAll("[data-reveal-armed]").forEach((el) => el.removeAttribute("data-reveal-armed"));

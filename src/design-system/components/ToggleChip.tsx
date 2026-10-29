@@ -16,6 +16,8 @@ export const ToggleChip = forwardRef<HTMLButtonElement, ToggleChipProps>(({ pres
     className={cn(
       "inline-flex items-center whitespace-nowrap rounded-full transition-colors duration-base ease-ds-out",
       "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+      // Disabled: an option that would leave nothing to show.
+      "disabled:pointer-events-none disabled:opacity-35",
       size === "md" && "h-9 gap-2 border px-4 text-small font-medium [&_svg]:size-4",
       size === "md" && (pressed ? "border-ink bg-ink text-canvas" : "border-ink/15 text-ink hover:border-ink/40"),
       size === "lg" && "h-10 gap-2 border px-4 text-small font-semibold [&_svg]:size-4",

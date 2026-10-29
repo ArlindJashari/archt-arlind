@@ -1,11 +1,10 @@
 import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Index from "./pages/Index";
-import Explore from "./pages/Explore";
 import QuizIntro from "./pages/QuizIntro";
 import Quiz from "./pages/Quiz";
 import Result from "./pages/Result";
@@ -13,10 +12,9 @@ import Profiles from "./pages/Profiles";
 import PublicProfile from "./pages/PublicProfile";
 import VillaDetail from "./pages/VillaDetail";
 import Collections from "./pages/Collections";
-import CollectionDetail from "./pages/CollectionDetail";
 import Concierge from "./pages/Concierge";
 import Journal from "./pages/Journal";
-import About from "./pages/About";
+import Philosophy from "./pages/Philosophy";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 import AIConcierge from "./components/AIConcierge";
@@ -25,6 +23,9 @@ import { captureAttribution } from "./lib/analytics";
 import { ScrollMotion } from "@/design-system";
 
 const queryClient = new QueryClient();
+
+// The villa finder used to live at /explore: old links (and their filters) land on /collections.
+const ExploreRedirect = () => <Navigate to={{ pathname: "/collections", search: useLocation().search }} replace />;
 
 const App = () => {
   // First-touch attribution (utm_source, ref) is captured on whichever page a visitor lands.
@@ -38,7 +39,6 @@ const App = () => {
         <ScrollMotion />
         <Routes>
           <Route path="/" element={<Index />} />
-          <Route path="/explore" element={<Explore />} />
           <Route path="/quiz" element={<QuizIntro />} />
           <Route path="/quiz/play" element={<Quiz />} />
           <Route path="/result" element={<Result />} />
@@ -46,10 +46,12 @@ const App = () => {
           <Route path="/p/:id" element={<PublicProfile />} />
           <Route path="/villa/:id" element={<VillaDetail />} />
           <Route path="/collections" element={<Collections />} />
-          <Route path="/collections/:id" element={<CollectionDetail />} />
+          <Route path="/explore" element={<ExploreRedirect />} />
+          <Route path="/collections/:id" element={<Navigate to="/collections" replace />} />
           <Route path="/concierge" element={<Concierge />} />
           <Route path="/journal" element={<Journal />} />
-          <Route path="/about" element={<About />} />
+          <Route path="/philosophy" element={<Philosophy />} />
+          <Route path="/about" element={<Navigate to="/philosophy" replace />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/design-system" element={<DesignSystem />} />
           <Route path="*" element={<NotFound />} />

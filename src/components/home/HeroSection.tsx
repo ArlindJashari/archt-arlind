@@ -1,11 +1,14 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
-import { villas, tasteArchetypes, type Feeling } from "@/data/villas";
+import { tasteArchetypes, type Feeling } from "@/data/villas";
 import { getTasteImage, getTasteVillas } from "@/lib/taste";
+import { collectionsHref } from "@/lib/search";
 import { navLinks } from "@/lib/nav";
 import { subscribe } from "@/lib/subscribe";
+import { cn } from "@/design-system";
+import { HeroSearchPanel, useHeroSearch, type SearchOption } from "./HeroSearch";
 
 // The line always reads "Today my soul is longing to ___": only the last word changes.
 const promptPrefix = "Today my soul is longing to";
@@ -22,46 +25,6 @@ const promptWords: { word: string; feeling: Feeling }[] = [
   { word: "rest", feeling: "privacy" },
 ];
 
-const keywordToFeeling: { keywords: string[]; feeling: Feeling }[] = [
-  { keywords: ["disconnect", "disappear", "escape", "silence", "quiet", "alone"], feeling: "disconnect" },
-  { keywords: ["inspire", "creativ", "art", "design"], feeling: "inspired" },
-  { keywords: ["celebrat", "party", "gather", "friends"], feeling: "celebrate" },
-  { keywords: ["nature", "jungle", "forest", "garden", "outdoor"], feeling: "nature" },
-  { keywords: ["famil", "kids", "children"], feeling: "family" },
-  { keywords: ["privacy", "privat", "secluded", "romantic", "wife", "husband", "couple", "honeymoon", "anniversary"], feeling: "privacy" },
-];
-
-const countryAliases: Record<string, string> = {
-  swiss: "Switzerland",
-  greek: "Greece",
-  italian: "Italy",
-  french: "France",
-  portuguese: "Portugal",
-  indonesian: "Indonesia",
-};
-
-const guestPatterns = [
-  /\b(\d{1,2})\s*(?:of\s+(?:my|our)\s+)?(?:family|team|friends|people|guests|colleagues|members|adults)/,
-  /\b(?:team|group|party|family)\s+of\s+(\d{1,2})\b/,
-];
-
-const findCountry = (q: string) => {
-  const direct = villas.find((v) => new RegExp(`\\b${v.country.toLowerCase()}\\b`).test(q));
-  if (direct) return direct.country;
-  const alias = Object.keys(countryAliases).find((a) => new RegExp(`\\b${a}\\b`).test(q));
-  if (alias) return countryAliases[alias];
-  const byPlace = villas.find((v) => q.includes(v.location.toLowerCase().replace(/\s*\d+$/, "")));
-  return byPlace?.country;
-};
-
-const findGuests = (q: string) => {
-  for (const pattern of guestPatterns) {
-    const n = Number(q.match(pattern)?.[1]);
-    if (n >= 2 && n <= 30) return n;
-  }
-  return undefined;
-};
-
 // Every size in the hero is expressed in "reference pixels": the layout was drawn on a 744x544 board,
 // and --u is the length of one of those pixels, scaled to whichever viewport side is the limiting one.
 const u = (n: number) => `calc(${n} * var(--u))`;
@@ -76,11 +39,10 @@ const tasteCardSizes: [number, number][] = [
 ];
 
 const footerLinks = [
-  { to: "/explore", label: "Explore by taste" },
   { to: "/quiz", label: "/ Take the taste quiz" },
   { to: "/collections", label: "Collections" },
   { to: "/concierge", label: "Concierge" },
-  { to: "/about", label: "About" },
+  { to: "/philosophy", label: "Our Philosophy" },
 ];
 
 const longestPrompt = promptPrefix.length + 1 + Math.max(...promptWords.map((p) => p.word.length));
@@ -100,6 +62,33 @@ const HeroSection = () => {
   const [honeypot, setHoneypot] = useState("");
   const [subState, setSubState] = useState<"idle" | "loading" | "done" | "error">("idle");
   const searchRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  // The search panel: open while the line has focus; `active` is the suggestion picked with the arrow keys.
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const [panelTop, setPanelTop] = useState(0);
+  const search = useHeroSearch(query);
+
+  useEffect(() => setActive(-1), [query]);
+
+  // The panel unfolds from just under the line, whatever height the line wraps to.
+  useLayoutEffect(() => {
+    if (!searchOpen) return;
+    const measure = () => formRef.current && setPanelTop(formRef.current.offsetTop + formRef.current.offsetHeight);
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [searchOpen]);
+
+  // Close on a press anywhere outside the line and the panel.
+  useEffect(() => {
+    if (!searchOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (!(e.target as HTMLElement).closest("[data-hero-search], #hero-search-panel")) setSearchOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [searchOpen]);
 
   useEffect(() => {
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -130,20 +119,39 @@ const HeroSection = () => {
     []
   );
 
+  const runSearch = () => {
+    const { filters, touched } = search;
+    // Submitting an empty, untouched line searches for the word currently on screen.
+    const feeling = query.trim() || touched ? filters.feeling : promptWords[wordIndex].feeling;
+    navigate(collectionsHref({ ...filters, feeling }));
+  };
+
+  const pick = (option: SearchOption) => {
+    if (option.kind === "line") {
+      setQuery(option.line);
+      searchRef.current?.focus();
+    } else if (option.kind === "taste") navigate(collectionsHref({ ...search.filters, taste: option.name }));
+    else navigate(`/villa/${option.villa.id}`);
+  };
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const q = query.toLowerCase();
-    const typedMatch = keywordToFeeling.find(({ keywords }) => keywords.some((k) => new RegExp(`\\b${k}`).test(q)));
-    // Submitting an empty line searches for the word currently on screen.
-    const feeling = query.trim() ? typedMatch?.feeling : promptWords[wordIndex].feeling;
-    const params = new URLSearchParams();
-    if (feeling) params.set("feeling", feeling);
-    const country = findCountry(q);
-    if (country) params.set("country", country);
-    const guests = findGuests(q);
-    if (guests) params.set("guests", String(guests));
-    const search = params.toString();
-    navigate(search ? `/explore?${search}` : "/explore");
+    if (searchOpen && active >= 0 && search.options[active]) pick(search.options[active]);
+    else runSearch();
+  };
+
+  const handleSearchKeys = (e: KeyboardEvent<HTMLInputElement>) => {
+    const count = search.options.length;
+    if (e.key === "Escape") {
+      setSearchOpen(false);
+      searchRef.current?.blur();
+    } else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && count) {
+      e.preventDefault();
+      setSearchOpen(true);
+      const next = e.key === "ArrowDown" ? (active + 1) % count : active <= 0 ? count - 1 : active - 1;
+      setActive(next);
+      document.getElementById(`hero-opt-${next}`)?.scrollIntoView({ block: "nearest" });
+    }
   };
 
   const handleSubscribe = async (e: FormEvent) => {
@@ -224,13 +232,17 @@ const HeroSection = () => {
           </div>
         )}
 
-        <div className="flex flex-col flex-1" style={{ padding: `0 ${u(36)}` }}>
+        <div className="relative flex flex-col flex-1" style={{ padding: `0 ${u(36)}` }}>
           <h1 className="sr-only">Find a villa by architectural taste</h1>
           <form
+            ref={formRef}
+            data-hero-search
             onSubmit={handleSubmit}
             className="relative animate-fade-in cursor-text"
             onClick={(e) => {
-              if (!(e.target as HTMLElement).closest("button")) searchRef.current?.focus();
+              if ((e.target as HTMLElement).closest("button")) return;
+              searchRef.current?.focus();
+              setSearchOpen(true);
             }}
             style={{ marginTop: u(24), animationDelay: "0.1s", containerType: "inline-size" }}
           >
@@ -253,7 +265,17 @@ const HeroSection = () => {
                     ref={searchRef}
                     type="text"
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
+                    onChange={(e) => {
+                      setQuery(e.target.value);
+                      setSearchOpen(true);
+                    }}
+                    onFocus={() => setSearchOpen(true)}
+                    onKeyDown={handleSearchKeys}
+                    role="combobox"
+                    aria-expanded={searchOpen}
+                    aria-controls="hero-search-panel"
+                    aria-autocomplete="list"
+                    aria-activedescendant={searchOpen && active >= 0 ? `hero-opt-${active}` : undefined}
                     aria-label="Find a villa by architectural taste. Describe the stay you're looking for"
                     enterKeyHint="search"
                     autoComplete="off"
@@ -307,8 +329,40 @@ const HeroSection = () => {
                 </div>
               )}
             </div>
+            {/* A hairline draws out under the line while it is being written in. */}
+            <span
+              aria-hidden="true"
+              className={cn(
+                "pointer-events-none absolute inset-x-0 mx-auto block h-px max-w-[min(100%,48rem)] origin-center bg-ink/20 transition-transform duration-slow ease-ds-out",
+                searchOpen ? "scale-x-100" : "scale-x-0"
+              )}
+              style={{ bottom: `calc(-1 * ${u(10)})` }}
+            />
           </form>
 
+          <HeroSearchPanel
+            open={searchOpen}
+            query={query}
+            search={search}
+            active={active}
+            onHover={setActive}
+            onPick={pick}
+            onSubmit={runSearch}
+            onClose={() => setSearchOpen(false)}
+            // Aligned with the line's margins on larger screens; nearly edge to edge on phones, where room is short.
+            className="[--panel-x:12px] sm:[--panel-x:var(--hero-x)]"
+            style={{ "--hero-x": u(36), top: `calc(${panelTop}px + ${u(22)})`, bottom: u(14), left: "var(--panel-x)", right: "var(--panel-x)" } as CSSProperties}
+          />
+
+          {/* Everything under the line steps back while the search panel is open. */}
+          <div
+            aria-hidden={searchOpen}
+            {...{ inert: searchOpen ? "" : undefined }}
+            className={cn(
+              "flex flex-1 flex-col transition-[opacity,transform,filter] duration-slow ease-ds-out",
+              searchOpen && "pointer-events-none translate-y-4 opacity-0 blur-sm"
+            )}
+          >
           <p className="font-semibold animate-fade-in" style={{ marginTop: u(27), fontSize: text(8), lineHeight: 1.2, animationDelay: "0.25s" }}>
             Showcasing the vibe
           </p>
@@ -317,7 +371,7 @@ const HeroSection = () => {
             {tasteCards.map((t, i) => (
               <Link
                 key={t.name}
-                to={`/explore?taste=${encodeURIComponent(t.name)}`}
+                to={`/collections?taste=${encodeURIComponent(t.name)}`}
                 className="group shrink-0 animate-fade-in opacity-0"
                 style={{ width: `max(96px, ${u(t.size[0])})`, animationDelay: `${0.35 + i * 0.06}s` }}
               >
@@ -402,6 +456,7 @@ const HeroSection = () => {
                 </p>
               </form>
             </div>
+          </div>
           </div>
         </div>
       </div>
