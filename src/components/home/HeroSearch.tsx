@@ -5,14 +5,17 @@ import { villas, type Feeling, type Villa } from "@/data/villas";
 import { OFF_SEASON_DISCOUNT, budgetSteps, completeLine, starterLines, filterVillas, findVillas, isLowSeason, monthNames, offSeasonPrice, readIntent, themeById, whenLabel, type Filters, type ThemeId } from "@/lib/search";
 import FeelingIcon from "@/components/FeelingIcon";
 import { feelingName } from "@/components/VillaFilterFields";
-import { Button, Text, cn } from "@/design-system";
+import { vibesHeading } from "@/data/vibes";
+import { Button, PinGrid, Text, cn } from "@/design-system";
 
 /**
- * The hero's search: a quiet panel that opens in the page, under the prompt line, once what is typed matches
- * something (a line we can finish, or a feeling, place or party size we understand), pushing the rest of the
- * hero down, and folds away when it no longer does. It shows what was understood, three simple controls
- * (when, guests, budget) that the words fill and the guest can change, ways to finish the sentence, any
- * off-season offer, and a few villas that fit. The full filters live on the Collections page.
+ * The hero's search: it opens in the page, under the prompt line, once what is typed matches something (a line
+ * we can finish, or a feeling, place or party size we understand), pushing the rest of the hero down, and folds
+ * away when it no longer does. Searching, it is no box: one quiet line of what was understood and three simple
+ * controls (when, guests, budget) that the words fill and the guest can change, ways to finish the sentence,
+ * then the villas that fit as a masonry of photographs, each with its details underneath, filling the screen.
+ * The composer (tapping instead of typing) asks its questions the same way, on the page, above the same results.
+ * The full filters live on the Collections page.
  */
 
 // undefined: follow the words. null: removed by hand.
@@ -194,6 +197,74 @@ const ChoiceChip = ({ pressed, onClick, children }: { pressed: boolean; onClick:
 
 const euros = (n: number) => `€${n >= 1000 ? `${Math.round(n / 1000)}k` : n}`;
 
+// How many villas the results show before "Show N villas" takes over.
+const SHOWN = 12;
+// Tile heights cycle through this rhythm so the masonry never lines up into rows (as on the home page).
+const rhythm = [0.8, 1.05, 0.72, 0.92, 1.12, 0.78, 0.7, 0.98];
+
+/** A villa in the results: the photograph, then its name, place, size and price, always in view. */
+const VillaTile = ({
+  villa,
+  offerMonth,
+  active,
+  option,
+  onPick,
+  ratio,
+}: {
+  villa: Villa;
+  /** In its quiet season this month: shown at the off-season rate. */
+  offerMonth?: number;
+  active: boolean;
+  /** The listbox wiring, for the villas the arrow keys reach. */
+  option?: Record<string, unknown>;
+  onPick: () => void;
+  /** Read by PinGrid to deal the tile to a column. */
+  ratio: number;
+}) => (
+  <Link
+    to={offerMonth ? `/villa/${villa.id}?offer=${offerMonth}` : `/villa/${villa.id}`}
+    {...option}
+    onMouseDown={(e) => e.preventDefault()}
+    onClick={(e) => {
+      e.preventDefault();
+      onPick();
+    }}
+    className="group mb-5 block animate-ds-rise focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink md:mb-6"
+  >
+    <div
+      className={cn("relative overflow-hidden rounded-tile bg-canvas-sunk transition-shadow duration-fast ease-ds-out", active && "ring-2 ring-ink ring-offset-2 ring-offset-canvas")}
+      style={{ aspectRatio: String(ratio) }}
+    >
+      <img src={villa.image} alt="" loading="lazy" className="size-full object-cover transition-transform duration-slow ease-ds-out group-hover:scale-105" />
+      {offerMonth && (
+        <span className="absolute left-3 top-3 rounded-full bg-ink px-2.5 py-1 text-micro font-semibold text-canvas">
+          −{Math.round(OFF_SEASON_DISCOUNT * 100)}% in {monthNames[offerMonth - 1]}
+        </span>
+      )}
+    </div>
+    <Text variant="small" weight="semibold" className="mt-3 truncate">
+      {villa.name}
+    </Text>
+    <Text variant="caption" tone="soft" className="truncate">
+      {villa.location}, {villa.country}
+    </Text>
+    <Text variant="caption" tone="soft" className="truncate">
+      Sleeps {villa.guests} · {villa.bedrooms} {villa.bedrooms === 1 ? "bedroom" : "bedrooms"}
+    </Text>
+    <Text variant="caption" className="mt-1 truncate">
+      {offerMonth && villa.priceFrom ? (
+        <>
+          <span className="text-ink-soft line-through">€{villa.priceFrom.toLocaleString()}</span> <span className="font-semibold">€{offSeasonPrice(villa)!.toLocaleString()} / week</span>
+        </>
+      ) : villa.priceFrom ? (
+        <span className="font-semibold">From €{villa.priceFrom.toLocaleString()} / week</span>
+      ) : (
+        <span className="text-ink-soft">Price on request</span>
+      )}
+    </Text>
+  </Link>
+);
+
 export interface HeroSearchPanelProps {
   open: boolean;
   query: string;
@@ -251,28 +322,37 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
         ? "Closest to what you wrote"
         : "Villas that fit";
   const lines = top ? [] : options.filter((o) => o.kind === "line");
-  const deals = quiet ? [] : options.filter((o) => o.kind === "offer");
-  const picks = quiet ? [] : options.filter((o) => o.kind === "villa");
   const indexOf = (o: SearchOption) => options.indexOf(o);
 
+  // The villas show as photographs: the off-season offers first, then the rest of what fits.
+  const offerIds = new Set(options.flatMap((o) => (o.kind === "offer" ? [o.villa.id] : [])));
+  const shown = quiet ? [] : [...results.filter((v) => offerIds.has(v.id)), ...results.filter((v) => !offerIds.has(v.id))].slice(0, SHOWN);
+  const optionFor = (id: string) => options.find((o) => o.kind !== "line" && o.villa.id === id);
+  // A plain fit takes the vibe's own heading ("Far from everything, the two of you"); the fallbacks keep theirs.
+  const company = search.intent.company;
+  const title = !byValue && mode !== "near" && mode !== "words" && (filters.feeling || company) ? vibesHeading(filters.feeling ?? undefined, company) : heading;
+
   // The panel eases to the height of its content as rows come and go, rather than jumping.
-  // Measured from the rows themselves (not the list, which fills the panel) plus the footer.
+  // Measured from the rows themselves (not the list, which fills the panel) plus the bar above them.
   const list = useRef<HTMLDivElement>(null);
   const rows = useRef<HTMLDivElement>(null);
-  const footer = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number>();
+  // What was understood, shown as tokens (the composer shows its own parts instead) and controls.
+  const refining = (!top && tokens.length > 0) || understood;
+  const hasBar = !!top || refining;
   useEffect(() => {
     const measure = () => {
       if (!list.current || !rows.current) return;
       const pad = getComputedStyle(list.current);
-      setHeight(rows.current.offsetHeight + parseFloat(pad.paddingTop) + parseFloat(pad.paddingBottom) + (footer.current?.offsetHeight ?? 0) + 2);
+      setHeight(rows.current.offsetHeight + parseFloat(pad.paddingTop) + parseFloat(pad.paddingBottom) + (bar.current?.offsetHeight ?? 0) + 2);
     };
     const ro = new ResizeObserver(measure);
     if (rows.current) ro.observe(rows.current);
-    if (footer.current) ro.observe(footer.current);
+    if (bar.current) ro.observe(bar.current);
     measure();
     return () => ro.disconnect();
-  }, [understood]);
+  }, [understood, hasBar]);
 
   // Shared by every row: hover and the arrow keys light the same option.
   const optionProps = (o: SearchOption) => ({
@@ -284,6 +364,98 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
     onClick: () => onPick(o),
   });
 
+  // When, who and how much: filled from the words, changeable by hand (the composer asks the first two itself).
+  const controls = (
+    <>
+      {!top && <Control label="When" value={whenShown} open={editing === "when"} onToggle={() => toggle("when")} />}
+      {!top && (
+        <div className="inline-flex h-9 items-center gap-1 rounded-full border border-ink/15 pl-3.5 pr-1 text-small">
+          <span className="text-ink-soft">Guests</span>
+          <button
+            type="button"
+            aria-label="Fewer guests"
+            disabled={!filters.guests}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => update({ guests: filters.guests && filters.guests > 1 ? filters.guests - 1 : null })}
+            className="ml-1 flex size-7 items-center justify-center rounded-full transition-colors duration-fast hover:bg-ink/5 disabled:opacity-30"
+          >
+            <Minus className="size-3.5" />
+          </button>
+          <span key={filters.guests ?? 0} className="w-5 animate-ds-pop text-center font-semibold tabular-nums">
+            {filters.guests ?? "Any"}
+          </span>
+          <button
+            type="button"
+            aria-label="More guests"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => update({ guests: (filters.guests ?? 0) + 1 })}
+            className="flex size-7 items-center justify-center rounded-full transition-colors duration-fast hover:bg-ink/5"
+          >
+            <Plus className="size-3.5" />
+          </button>
+        </div>
+      )}
+      <Control label="Budget" value={budgetShown} open={editing === "budget"} onToggle={() => toggle("budget")} />
+    </>
+  );
+
+  // The open control's choices, in a row under the controls.
+  const choices = (
+    <>
+      {editing === "when" && (
+        <div className="flex flex-wrap gap-1.5">
+          <ChoiceChip pressed={!chosenMonth} onClick={() => choose({ month: null })}>
+            Any time
+          </ChoiceChip>
+          {months.map((m) => (
+            <ChoiceChip key={m} pressed={chosenMonth === m} onClick={() => choose({ month: m })}>
+              {monthNames[m - 1].slice(0, 3)}
+            </ChoiceChip>
+          ))}
+        </div>
+      )}
+      {editing === "budget" && (
+        <div className="flex flex-wrap gap-1.5">
+          <ChoiceChip pressed={!filters.maxPrice} onClick={() => choose({ budget: null })}>
+            Any
+          </ChoiceChip>
+          {budgetSteps.map((b) => (
+            <ChoiceChip key={b} pressed={filters.maxPrice === b} onClick={() => choose({ budget: b })}>
+              Under {euros(b)} / week
+            </ChoiceChip>
+          ))}
+          {/* A budget the words named that is not one of the steps stays shown, as it was put. */}
+          {filters.maxPrice && !(budgetSteps as readonly number[]).includes(filters.maxPrice) && (
+            <ChoiceChip pressed onClick={() => setEditing(null)}>
+              {budgetShown}
+            </ChoiceChip>
+          )}
+        </div>
+      )}
+    </>
+  );
+
+  // The way on: every villa that fits, or the concierge when none does.
+  const showButton = results.length ? (
+    <Button shape="pill" onMouseDown={(e) => e.preventDefault()} onClick={onSubmit}>
+      <span>
+        Show{" "}
+        <span key={results.length} className="inline-block animate-ds-pop tabular-nums">
+          {results.length === villas.length ? "all" : results.length}
+        </span>{" "}
+        {results.length === 1 ? "villa" : "villas"}
+      </span>
+      <ArrowRight className="size-4" />
+    </Button>
+  ) : (
+    <Button asChild shape="pill">
+      <Link to="/concierge">
+        Ask our concierge
+        <ArrowRight className="size-4" />
+      </Link>
+    </Button>
+  );
+
   return (
     <div
       id="hero-search-panel"
@@ -291,22 +463,19 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
       // React 18 has no typed `inert`; an empty string sets the attribute.
       {...{ inert: open ? undefined : "" }}
       data-lenis-prevent
-      className={cn(
-        "flex flex-col overflow-hidden rounded-frame bg-canvas-sunk/50",
-        "transition-[height,opacity,margin,border-color] duration-slow ease-ds-out",
-        open ? "border border-ink/10 opacity-100" : "pointer-events-none border-0 opacity-0",
-        className
-      )}
+      // No box: everything sits straight on the page.
+      className={cn("flex flex-col overflow-hidden transition-[height,opacity,margin] duration-slow ease-ds-out", open ? "opacity-100" : "pointer-events-none opacity-0", className)}
       // In the page, not over it: closed it takes no room, open it is as tall as its content and pushes what follows.
       style={{ ...style, height: open ? height : 0 }}
     >
-      <div ref={list} role="listbox" aria-label="Suggestions" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 md:p-6">
-        <div ref={rows} className="flex flex-col gap-6">
+      {/* The composer's questions, then what the words say so far, the controls and the way to every result. */}
+      {hasBar && (
+        <div ref={bar} className="flex shrink-0 flex-col gap-5 pb-6">
         {top}
-        {/* What the words say so far (the composer already shows it, while it is in use). */}
-        {!top && tokens.length > 0 && (
+        {refining && (
+        <div role="group" aria-label="Refine" className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            {tokens.map((t) => (
+            {!top && tokens.map((t) => (
               <span
                 key={`${t.key}-${t.label}`}
                 className={cn(
@@ -327,75 +496,22 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
                 </button>
               </span>
             ))}
+            {understood && !quiet && (
+              <>
+                {!top && tokens.length > 0 && <span aria-hidden="true" className="mx-1 hidden h-5 w-px bg-ink/15 sm:block" />}
+                {controls}
+              </>
+            )}
+            {understood && <div className="ml-auto pl-2">{showButton}</div>}
           </div>
+          {choices}
+        </div>
         )}
+        </div>
+      )}
 
-        {/* When, who and how much: filled from the words, changeable by hand. */}
-        {understood && !quiet && (
-          <div role="group" aria-label="Refine" className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              {!top && <Control label="When" value={whenShown} open={editing === "when"} onToggle={() => toggle("when")} />}
-              {!top && (
-              <div className="inline-flex h-9 items-center gap-1 rounded-full border border-ink/15 pl-3.5 pr-1 text-small">
-                <span className="text-ink-soft">Guests</span>
-                <button
-                  type="button"
-                  aria-label="Fewer guests"
-                  disabled={!filters.guests}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => update({ guests: filters.guests && filters.guests > 1 ? filters.guests - 1 : null })}
-                  className="ml-1 flex size-7 items-center justify-center rounded-full transition-colors duration-fast hover:bg-ink/5 disabled:opacity-30"
-                >
-                  <Minus className="size-3.5" />
-                </button>
-                <span key={filters.guests ?? 0} className="w-5 animate-ds-pop text-center font-semibold tabular-nums">
-                  {filters.guests ?? "Any"}
-                </span>
-                <button
-                  type="button"
-                  aria-label="More guests"
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => update({ guests: (filters.guests ?? 0) + 1 })}
-                  className="flex size-7 items-center justify-center rounded-full transition-colors duration-fast hover:bg-ink/5"
-                >
-                  <Plus className="size-3.5" />
-                </button>
-              </div>
-              )}
-              <Control label="Budget" value={budgetShown} open={editing === "budget"} onToggle={() => toggle("budget")} />
-            </div>
-            {editing === "when" && (
-              <div className="flex flex-wrap gap-1.5">
-                <ChoiceChip pressed={!chosenMonth} onClick={() => choose({ month: null })}>
-                  Any time
-                </ChoiceChip>
-                {months.map((m) => (
-                  <ChoiceChip key={m} pressed={chosenMonth === m} onClick={() => choose({ month: m })}>
-                    {monthNames[m - 1].slice(0, 3)}
-                  </ChoiceChip>
-                ))}
-              </div>
-            )}
-            {editing === "budget" && (
-              <div className="flex flex-wrap gap-1.5">
-                <ChoiceChip pressed={!filters.maxPrice} onClick={() => choose({ budget: null })}>
-                  Any
-                </ChoiceChip>
-                {budgetSteps.map((b) => (
-                  <ChoiceChip key={b} pressed={filters.maxPrice === b} onClick={() => choose({ budget: b })}>
-                    Under {euros(b)} / week
-                  </ChoiceChip>
-                ))}
-                {/* A budget the words named that is not one of the steps stays shown, as it was put. */}
-                {filters.maxPrice && !(budgetSteps as readonly number[]).includes(filters.maxPrice) && (
-                  <ChoiceChip pressed onClick={() => setEditing(null)}>
-                    {budgetShown}
-                  </ChoiceChip>
-                )}
-              </div>
-            )}
-          </div>
-        )}
+      <div ref={list} role="listbox" aria-label="Suggestions" className="-mx-2 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-2 pb-6">
+        <div ref={rows} className="flex flex-col gap-6">
 
         {/* A sentence we cannot place: what helps, a few lines to start from, and the concierge. */}
         {stuck && (
@@ -433,9 +549,10 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
         {lines.length > 0 && (
           <div role="group" aria-label="Finish the thought">
             <Heading>Finish the thought</Heading>
-            <div className="-mx-3 flex flex-col">
+            {/* Side by side, wrapping: a quiet line of ways on rather than a list. */}
+            <div className="-mx-3 flex flex-wrap gap-x-2">
               {lines.map((o) => (
-                <div key={o.line} {...optionProps(o)} className={cn("group flex animate-ds-rise items-center gap-3 px-3 py-2.5", optionClass(active === indexOf(o)))}>
+                <div key={o.line} {...optionProps(o)} className={cn("group flex min-w-0 max-w-full animate-ds-rise items-center gap-2 px-3 py-2", optionClass(active === indexOf(o)))}>
                   <ArrowUpRight className="size-4 shrink-0 text-ink-subtle transition-transform duration-base ease-ds-out group-hover:-translate-y-px group-hover:translate-x-px" />
                   <Text as="span" variant="body" className="min-w-0 truncate">
                     <Completion line={o.line} typed={query} />
@@ -446,92 +563,40 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
           </div>
         )}
 
-        {deals.length > 0 && (
-          <div role="group" aria-label="Off-season offer" className="animate-ds-rise">
-            <Heading aside="Quiet season, same house">Off-season offer · {monthNames[search.month - 1]}</Heading>
-            <div className="flex flex-col gap-2">
-              {deals.map((o) => (
-                <div
-                  key={o.villa.id}
-                  {...optionProps(o)}
-                  className={cn(
-                    "flex cursor-pointer items-center gap-3 rounded-card border p-3 transition-colors duration-fast ease-ds-out",
-                    active === indexOf(o) ? "border-ink/40 bg-ink/5" : "border-ink/15 hover:border-ink/40"
-                  )}
-                >
-                  <img src={o.villa.image} alt="" className="size-12 shrink-0 rounded-chip bg-canvas-sunk object-cover" />
-                  <div className="min-w-0 flex-1">
-                    <Text variant="small" weight="semibold" className="truncate">
-                      {o.villa.name}
-                    </Text>
-                    <Text variant="caption" tone="soft" className="truncate">
-                      {o.villa.location}, {o.villa.country}
-                    </Text>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <span className="inline-flex rounded-full bg-ink px-2 py-0.5 text-micro font-semibold text-canvas">−{Math.round(OFF_SEASON_DISCOUNT * 100)}%</span>
-                    <Text variant="caption" className="mt-1">
-                      <span className="text-ink-soft line-through">€{o.villa.priceFrom!.toLocaleString()}</span> <span className="font-semibold">€{offSeasonPrice(o.villa)!.toLocaleString()}</span>
-                    </Text>
-                  </div>
-                </div>
-              ))}
+        {/* Searching: the villas that fit, as photographs with their details, in the home page's masonry. */}
+        {shown.length > 0 && (
+          <div role="group" aria-label={title}>
+            <div className="mb-4 flex items-baseline justify-between gap-3">
+              <Text variant="title" className="animate-ds-rise">
+                {title}
+              </Text>
+              <Text as="span" variant="caption" tone="soft" className="shrink-0">
+                {byValue && from ? `From €${from.toLocaleString()} a week` : `${results.length} ${results.length === 1 ? "villa" : "villas"}`}
+              </Text>
             </div>
+            <PinGrid>
+              {shown.map((villa, i) => {
+                const o = optionFor(villa.id);
+                const offerMonth = offerIds.has(villa.id) ? search.month : undefined;
+                const fallback: SearchOption = offerMonth ? { kind: "offer", id: `offer-${villa.id}`, villa, month: offerMonth } : { kind: "villa", id: `villa-${villa.id}`, villa };
+                return (
+                  <VillaTile
+                    key={villa.id}
+                    villa={villa}
+                    ratio={rhythm[i % rhythm.length]}
+                    offerMonth={offerMonth}
+                    active={!!o && active === indexOf(o)}
+                    option={o && optionProps(o)}
+                    onPick={() => onPick(o ?? fallback)}
+                  />
+                );
+              })}
+            </PinGrid>
           </div>
         )}
 
-        {picks.length > 0 && (
-          <div role="group" aria-label={heading} className="animate-ds-rise">
-            <Heading aside={byValue && from ? `From €${from.toLocaleString()} a week` : undefined}>{heading}</Heading>
-            <div className="-mx-3 flex flex-col">
-              {picks.map((o) => (
-                <div key={o.villa.id} {...optionProps(o)} className={cn("flex items-center gap-3 p-3", optionClass(active === indexOf(o)))}>
-                  <img src={o.villa.image} alt="" className="size-12 shrink-0 rounded-chip bg-canvas-sunk object-cover" />
-                  <div className="min-w-0 flex-1">
-                    <Text variant="small" weight="semibold" className="truncate">
-                      {o.villa.name}
-                    </Text>
-                    <Text variant="caption" tone="soft" className="truncate">
-                      {o.villa.location}, {o.villa.country}
-                    </Text>
-                  </div>
-                  {o.villa.priceFrom && (
-                    <Text variant="caption" tone="soft" className="shrink-0">
-                      €{o.villa.priceFrom.toLocaleString()} / wk
-                    </Text>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
         </div>
       </div>
-
-      {/* The result, once there is one to show. */}
-      {understood && (
-        <div ref={footer} className="flex shrink-0 justify-end border-t border-ink/10 px-5 py-3 md:px-6">
-          {results.length ? (
-            <Button shape="pill" onMouseDown={(e) => e.preventDefault()} onClick={onSubmit}>
-              <span>
-                Show{" "}
-                <span key={results.length} className="inline-block animate-ds-pop tabular-nums">
-                  {results.length === villas.length ? "all" : results.length}
-                </span>{" "}
-                {results.length === 1 ? "villa" : "villas"}
-              </span>
-              <ArrowRight className="size-4" />
-            </Button>
-          ) : (
-            <Button asChild shape="pill">
-              <Link to="/concierge">
-                Ask our concierge
-                <ArrowRight className="size-4" />
-              </Link>
-            </Button>
-          )}
-        </div>
-      )}
     </div>
   );
 };

@@ -12,7 +12,6 @@ import { cn } from "@/design-system";
 import { HeroSearchPanel, useHeroSearch, type SearchOption } from "./HeroSearch";
 import { HeroComposer, composedParts } from "./HeroComposer";
 import { recentSearches, rememberSearch } from "@/lib/recent";
-import { pickVibes, vibesHeading } from "@/data/vibes";
 
 // The line always reads "Today my soul is longing to ___": only the last word changes.
 const promptPrefix = "Today my soul is longing to";
@@ -93,8 +92,9 @@ const HeroSection = () => {
   }, [searchOpen]);
   // The panel shows while the line has focus and there is something to show: the composer, or what is typed.
   const panelOpen = searchOpen && (composing || search.visible);
-  // Searching (words typed, not tapped): the landing below steps aside and the results fill this screen.
-  const searching = panelOpen && !composing;
+  // Searching (words typed, or the composer's questions answered): the landing below steps aside and the
+  // results fill this screen. While the composer is still asking, the vibe row stays under it.
+  const searching = panelOpen && (!composing || (!asking && search.understood));
   // Where the line ends on the page, so the results can be held to the rest of the screen.
   const [lineBottom, setLineBottom] = useState(0);
   useEffect(() => {
@@ -110,13 +110,7 @@ const HeroSection = () => {
     };
   }, []);
 
-  // The vibes under the line, while searching: what the words call up (null: the line names nothing yet).
-  const { intent, filters } = search;
-  const searchVibes = useMemo(
-    () => pickVibes({ feeling: filters.feeling ?? undefined, company: intent.company, themes: filters.themes ?? [], notThemes: filters.notThemes, adultsOnly: filters.adultsOnly }),
-    [filters.feeling, filters.themes, filters.notThemes, filters.adultsOnly, intent.company]
-  );
-  const showVibes = searching && searchVibes ? searchVibes : null;
+  // The vibe row under the line; searching, it steps aside for the villas that fit (shown by the panel).
   const vibesRef = useRef<HTMLDivElement>(null);
   const [vibesHeight, setVibesHeight] = useState(0);
   useEffect(() => {
@@ -461,9 +455,8 @@ const HeroSection = () => {
                 />
               ) : undefined
             }
-            // A centred column in the page, under the line: opening it pushes the vibe row and links down.
-            // (on phones it reaches nearer the edges: room is short there)
-            className="mx-auto w-full max-w-2xl max-sm:-mx-5 max-sm:w-[calc(100%+2.5rem)]"
+            // Spans the page under the line, with no box: opening it pushes the vibe row and links down.
+            className="w-full"
             style={{
               marginTop: panelOpen ? u(28) : 0,
               // Searching, the results keep to this screen (scrolling inside) rather than running down the page.
@@ -472,39 +465,21 @@ const HeroSection = () => {
           />
 
           <div className="flex flex-1 flex-col">
-          {/* The vibe row. Searching, it shows what the words call up ("with my wife": evenings for two), smaller, under the results. */}
+          {/* The vibe row. Searching, it folds away: the villas that fit take its place. */}
           <div
             data-hero-vibes
+            aria-hidden={searching}
+            {...{ inert: searching ? "" : undefined }}
             className="grid transition-[grid-template-rows,opacity] duration-slow ease-ds-out"
-            style={{ gridTemplateRows: searching && !showVibes ? "0fr" : "1fr", opacity: searching && !showVibes ? 0 : 1 }}
+            style={{ gridTemplateRows: searching ? "0fr" : "1fr", opacity: searching ? 0 : 1 }}
           >
           <div ref={vibesRef} className="min-h-0 overflow-hidden">
-          <p key={showVibes ? "searching" : "landing"} className="font-semibold animate-fade-in" style={{ marginTop: searching ? u(20) : u(27), fontSize: text(8), lineHeight: 1.2, animationDelay: showVibes ? "0s" : "0.25s" }}>
-            {showVibes ? vibesHeading(filters.feeling ?? undefined, intent.company) : "Showcasing the vibe"}
+          <p className="font-semibold animate-fade-in" style={{ marginTop: u(27), fontSize: text(8), lineHeight: 1.2, animationDelay: "0.25s" }}>
+            Showcasing the vibe
           </p>
 
           <div className="no-scrollbar flex items-start overflow-x-auto" style={{ marginTop: u(12), marginInline: `calc(-1 * ${u(36)})`, padding: `0 ${u(36)}`, gap: u(8) }}>
-            {showVibes
-              ? showVibes.map((v, i) => {
-                  const [w, h] = tasteCardSizes[i % tasteCardSizes.length];
-                  return (
-                    <Link
-                      key={v.id}
-                      to={collectionsHref(search.target)}
-                      onClick={() => rememberSearch(query)}
-                      className="group shrink-0 animate-ds-rise"
-                      style={{ width: `max(88px, ${u(w * 0.72)})`, animationDelay: `${i * 0.05}s` }}
-                    >
-                      <div className="overflow-hidden bg-[#e2dbd2] dark:bg-[#2b2824]" style={{ height: `max(96px, ${u(h * 0.72)})`, borderRadius: `max(10px, ${u(13)})` }}>
-                        <img src={v.src} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" style={{ objectPosition: v.pos }} />
-                      </div>
-                      <p className="font-semibold truncate" style={{ marginTop: u(6), fontSize: text(7.5), lineHeight: 1.45 }}>
-                        {v.title}
-                      </p>
-                    </Link>
-                  );
-                })
-              : vibeCards.map((t, i) => (
+            {vibeCards.map((t, i) => (
               <Link
                 key={t.id}
                 to={`/collections?feeling=${t.id}`}

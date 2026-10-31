@@ -100,11 +100,12 @@ export const ScrollMotion = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
     onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    // Captured, so scrolling inside a panel (the hero's search results) moves its layers too.
+    window.addEventListener("scroll", onScroll, { passive: true, capture: true });
     window.addEventListener("resize", onScroll);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onScroll, { capture: true });
       window.removeEventListener("resize", onScroll);
     };
   }, [pathname]);
