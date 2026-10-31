@@ -180,9 +180,9 @@ const DesignSystem = () => {
             <div>
               <Title className="mb-4">Layout</Title>
               <ul className="space-y-2 text-small">
-                <li><b>px-gutter</b> page side padding (20 to 60px)</li>
+                <li><b>px-gutter</b> page side padding: the home hero's, 36 board pixels (about 34px on a phone, 60px on a laptop)</li>
                 <li><b>py-section</b> vertical rhythm (64 to 140px)</li>
-                <li><b>max-w-container</b> 1440px</li>
+                <li><b>max-w-container</b> none: pages run edge to edge, like the hero</li>
                 <li><b>shadow-float</b> the only shadow: floating cards over photos</li>
               </ul>
             </div>

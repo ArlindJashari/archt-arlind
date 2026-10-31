@@ -7,7 +7,7 @@ import { TornEdge } from "@/design-system";
 const PageLayout = ({ children }: { children: ReactNode }) => (
   <div className="flex min-h-screen flex-col bg-canvas text-ink">
     <Navbar />
-    <main className="relative z-10 flex-1 bg-canvas pt-16 md:pt-20">
+    <main className="relative z-10 flex-1 bg-canvas pt-[var(--ds-nav-h)]">
       {children}
       <TornEdge className="absolute inset-x-0 top-full" />
     </main>

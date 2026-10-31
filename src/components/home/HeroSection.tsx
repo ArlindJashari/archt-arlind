@@ -13,21 +13,7 @@ import { HeroSearchPanel, useHeroSearch, type SearchOption } from "./HeroSearch"
 import { HeroComposer, composedParts } from "./HeroComposer";
 import { recentSearches, rememberSearch } from "@/lib/recent";
 import { touchScreen } from "@/lib/touch";
-
-// The line always reads "Today my soul is longing to ___": only the last word changes.
-const promptPrefix = "Today my soul is longing to";
-const promptWords: { word: string; feeling: Feeling }[] = [
-  { word: "disappear", feeling: "disconnect" },
-  { word: "disconnect", feeling: "disconnect" },
-  { word: "unwind", feeling: "disconnect" },
-  { word: "breathe", feeling: "nature" },
-  { word: "wander", feeling: "nature" },
-  { word: "reconnect", feeling: "nature" },
-  { word: "heal", feeling: "privacy" },
-  { word: "daydream", feeling: "inspired" },
-  { word: "celebrate", feeling: "celebrate" },
-  { word: "rest", feeling: "privacy" },
-];
+import { hairlineOffset, lineGap, lineStyle, longestPrompt, promptPrefix, promptWords } from "@/components/search/line";
 
 // Every size in the hero is expressed in "reference pixels": the layout was drawn on a 744x544 board,
 // and --u is the length of one of those pixels, scaled to whichever viewport side is the limiting one.
@@ -59,7 +45,6 @@ const footerLinks = [
   { to: "/philosophy", label: "Our Philosophy" },
 ];
 
-const longestPrompt = promptPrefix.length + 1 + Math.max(...promptWords.map((p) => p.word.length));
 // The longest line the search takes. Real searches run to about 150 letters ("a quiet week with my wife and
 // our two kids in Italy in August, with a pool and a chef, under 20k"); this leaves room past that, while a
 // pasted page cannot take over the hero. Near the end, the letters left are shown.
@@ -67,7 +52,8 @@ const MAX_LINE = 240;
 const WARN_AT = MAX_LINE - 40;
 
 const heroVars = {
-  "--u": "max(0.95px, min(calc(100vw / 744), calc(100svh / 544)))",
+  // The design system's board pixel (tokens.css), which also sets every page's gutter.
+  "--u": "var(--ds-u)",
 } as CSSProperties;
 
 const HeroSection = () => {
@@ -303,7 +289,7 @@ const HeroSection = () => {
     >
       <div
         className="relative flex-1 flex flex-col overflow-hidden text-[#1d1b19] dark:text-[#f1ece6]">
-        <header className="flex items-center justify-between relative z-20" style={{ height: `max(56px, ${u(56)})`, padding: `0 ${u(38)}` }}>
+        <header className="flex items-center justify-between relative z-20" style={{ height: `max(56px, ${u(56)})`, padding: "0 var(--ds-gutter)" }}>
           <Link to="/" aria-label="archtaste home" className="flex items-center gap-2">
             <svg viewBox="0 0 14 20" aria-hidden="true" style={{ height: `max(18px, ${u(20)})` }} className="w-auto fill-current">
               <path d="M7 0C3.1 0 0 3 0 6.8c0 2.2 1 4 2.6 5.3L3.4 20h7.2l.8-7.9C13 10.800 14 9 14 6.8 14 3 10.900 0 7 0Z" />
@@ -370,15 +356,8 @@ const HeroSection = () => {
           >
             <div
               className={cn("relative font-light", !query && "h-[2.2em] sm:h-[1em]")}
-              style={{
-                // Desktop: the viewport scale, capped so the longest line fits on one line. Phones wrap instead.
-                // A long line written in shrinks with its length (to the floor: 26px, 20px on phones), then wraps
-                // onto more lines, so all of it stays in view.
-                fontSize: `max(var(--line-floor), min(${u(34)}, calc(100cqw / ${(Math.max(longestPrompt, query.length + 6) * 0.45).toFixed(1)})))`,
-                lineHeight: 1,
-                letterSpacing: "-0.035em",
-                ["--line-floor" as string]: "clamp(20px, 4cqw, 26px)",
-              }}
+              // Sized for the longest prompt; a long line written in shrinks with its length, then wraps.
+              style={lineStyle(Math.max(longestPrompt, query.length + 6))}
             >
               <div className={cn("flex justify-center", query ? "items-center" : "absolute inset-0 items-start sm:items-center")}>
                 {/* Empty: the line spans the width. Typing: it shrinks to the text (wrapping when long), the buttons right after
@@ -482,13 +461,13 @@ const HeroSection = () => {
                 "pointer-events-none absolute inset-x-0 mx-auto block h-px max-w-[min(100%,48rem)] origin-center bg-ink/20 transition-transform duration-slow ease-ds-out",
                 panelOpen ? "scale-x-100" : "scale-x-0"
               )}
-              style={{ bottom: `calc(-1 * ${u(10)})` }}
+              style={{ bottom: `calc(-1 * ${hairlineOffset})` }}
             />
             {query.length >= WARN_AT && (
               <span
                 aria-live="polite"
                 className="pointer-events-none absolute right-0 animate-fade-in text-[#8f8983] tabular-nums"
-                style={{ bottom: `calc(-1 * ${u(10)} - 1.6em)`, fontSize: text(6.5) }}
+                style={{ bottom: `calc(-1 * ${hairlineOffset} - 1.6em)`, fontSize: text(6.5) }}
               >
                 {MAX_LINE - query.length === 0 ? "That's the longest a search can be" : `${MAX_LINE - query.length} letters left`}
               </span>
@@ -520,7 +499,7 @@ const HeroSection = () => {
             }
             // Spans the page under the line, with no box: opening it pushes the vibe row and links down.
             style={{
-              marginTop: panelOpen ? u(28) : 0,
+              marginTop: panelOpen ? lineGap : 0,
               // Searching, the results keep to this screen (scrolling inside) rather than running down the page.
               // It runs to the bottom edge of the screen, so the villas carry on past it rather than stopping at a line.
               // (the bottom of what can be seen: above the on-screen keyboard while it is up)

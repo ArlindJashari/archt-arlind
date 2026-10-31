@@ -31,7 +31,7 @@ const Navbar = () => {
           overHero && "pointer-events-none -translate-y-full opacity-0"
         )}
       >
-        <Container className="flex h-16 items-center justify-between md:h-20">
+        <Container className="flex h-[var(--ds-nav-h)] items-center justify-between">
           <Link to="/" aria-label="archtaste home">
             <Logo />
           </Link>

@@ -28,10 +28,14 @@
   --ds-radius-control: 12px; /* buttons, inputs, pills inside menus */
   --ds-radius-chip: 8px;
 
-  /* Layout */
-  --ds-gutter: clamp(20px, 4vw, 60px); /* page side padding */
+  /* Layout: the home hero's frame, followed by every page. The hero was drawn on a 744 x 544 board; --ds-u is
+     one board pixel at this viewport (whichever side is the limiting one), and pages run edge to edge with the
+     hero's 36 of them as side padding. */
+  --ds-u: max(0.95px, min(calc(100vw / 744), calc(100svh / 544)));
+  --ds-gutter: calc(36 * var(--ds-u)); /* page side padding */
   --ds-section-y: clamp(64px, 9vw, 140px); /* vertical rhythm between sections */
-  --ds-container: 1440px;
+  --ds-container: none; /* no cap: as wide as the hero */
+  --ds-nav-h: 4rem; /* the fixed navbar on inner pages (5rem from md) */
 
   /* Type scale (fluid) */
   --ds-text-display-xl: clamp(2.75rem, 0.8rem + 5.4vw, 6.25rem);
@@ -58,6 +62,12 @@
   --ds-z-nav: 50;
   --ds-z-overlay: 60;
   --ds-z-toast: 100;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --ds-nav-h: 5rem;
+  }
 }
 
 .dark {

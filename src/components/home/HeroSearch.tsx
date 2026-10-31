@@ -1,10 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, ChevronDown, Minus, Plus, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { villas, type Feeling, type Villa } from "@/data/villas";
-import { OFF_SEASON_DISCOUNT, budgetSteps, completeLine, starterLines, filterVillas, findVillas, isLowSeason, monthNames, offSeasonPrice, readIntent, themeById, whenLabel, companyLabel, type Filters, type ThemeId } from "@/lib/search";
+import { budgetSteps, completeLine, starterLines, filterVillas, findVillas, isLowSeason, monthNames, readIntent, themeById, whenLabel, companyLabel, type Filters, type ThemeId } from "@/lib/search";
 import type { Company } from "@/lib/intent";
 import FeelingIcon from "@/components/FeelingIcon";
+import { VillaResult } from "@/components/VillaResult";
+import { VibeStrip } from "@/components/VibeStrip";
+import { BarDivider, ChoiceChip, Choices, Control, GuestsStepper, ResultsHeading, Token, VillaGrid } from "@/components/search/SearchParts";
+import { euros, villaCount } from "@/components/search/format";
 import { feelingName } from "@/components/VillaFilterFields";
 import { pickVibes, vibesHeading } from "@/data/vibes";
 import { closeKeyboard } from "@/lib/touch";
@@ -166,43 +170,6 @@ const Heading = ({ children, aside }: { children: ReactNode; aside?: ReactNode }
   </div>
 );
 
-/** One of the three controls: a quiet pill showing its value, opening a row of choices under the bar. */
-const Control = ({ label, value, open, onToggle }: { label: string; value: string; open: boolean; onToggle: () => void }) => (
-  <button
-    type="button"
-    aria-expanded={open}
-    onClick={onToggle}
-    onMouseDown={(e) => e.preventDefault()}
-    className={cn(
-      "inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-small transition-colors duration-base ease-ds-out",
-      "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
-      open ? "border-ink bg-ink text-canvas" : "border-ink/15 hover:border-ink/40"
-    )}
-  >
-    <span className={open ? "text-canvas/70" : "text-ink-soft"}>{label}</span>
-    <span className="font-semibold">{value}</span>
-    <ChevronDown className={cn("size-3.5 transition-transform duration-base ease-ds-out", open && "rotate-180")} />
-  </button>
-);
-
-const ChoiceChip = ({ pressed, onClick, children }: { pressed: boolean; onClick: () => void; children: ReactNode }) => (
-  <button
-    type="button"
-    aria-pressed={pressed}
-    onClick={onClick}
-    onMouseDown={(e) => e.preventDefault()}
-    className={cn(
-      "inline-flex h-8 animate-ds-pop items-center rounded-full border px-3 text-caption font-medium transition-colors duration-base ease-ds-out",
-      "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
-      pressed ? "border-ink bg-ink text-canvas" : "border-ink/15 hover:border-ink/40"
-    )}
-  >
-    {children}
-  </button>
-);
-
-const euros = (n: number) => `€${n >= 1000 ? `${Math.round(n / 1000)}k` : n}`;
-
 // How many villas the results show before "Show N villas" takes over.
 const SHOWN = 12;
 
@@ -222,47 +189,18 @@ const VillaTile = ({
   option?: Record<string, unknown>;
   onPick: () => void;
 }) => (
-  <Link
-    to={offerMonth ? `/villa/${villa.id}?offer=${offerMonth}` : `/villa/${villa.id}`}
+  <VillaResult
+    villa={villa}
+    offerMonth={offerMonth}
+    active={active}
     {...option}
     onMouseDown={(e) => e.preventDefault()}
     onClick={(e) => {
       e.preventDefault();
       onPick();
     }}
-    className="group block min-w-0 animate-ds-rise focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
-  >
-    {/* One crop for every villa (as in Collections), so the rows line up. Hover, or the arrow keys, lift the photograph. */}
-    <div className="relative aspect-[4/3] overflow-hidden rounded-tile bg-canvas-sunk">
-      <img src={villa.image} alt="" loading="lazy" className={cn("size-full object-cover transition-transform duration-slow ease-ds-out group-hover:scale-105", active && "scale-105")} />
-      {offerMonth && (
-        <span className="absolute left-3 top-3 rounded-full bg-ink px-2.5 py-1 text-micro font-semibold text-canvas">
-          −{Math.round(OFF_SEASON_DISCOUNT * 100)}% in {monthNames[offerMonth - 1]}
-        </span>
-      )}
-    </div>
-    <Text variant="small" weight="semibold" className={cn("mt-3 truncate underline-offset-4", active && "underline")}>
-      {villa.name}
-    </Text>
-    <Text variant="caption" tone="soft" className="truncate">
-      {villa.location}, {villa.country}
-    </Text>
-    <Text variant="caption" tone="soft" className="truncate">
-      Sleeps {villa.guests} · {villa.bedrooms} {villa.bedrooms === 1 ? "bedroom" : "bedrooms"}
-    </Text>
-    <Text variant="caption" className="mt-1 truncate">
-      {offerMonth && villa.priceFrom ? (
-        <>
-          <span className="font-semibold">From </span>
-          <span className="text-ink-soft line-through">€{villa.priceFrom.toLocaleString()}</span> <span className="font-semibold">€{offSeasonPrice(villa)!.toLocaleString()} / week</span>
-        </>
-      ) : villa.priceFrom ? (
-        <span className="font-semibold">From €{villa.priceFrom.toLocaleString()} / week</span>
-      ) : (
-        <span className="text-ink-soft">Price on request</span>
-      )}
-    </Text>
-  </Link>
+    className="animate-ds-rise"
+  />
 );
 
 export interface HeroSearchPanelProps {
@@ -376,33 +314,7 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
   const controls = (
     <>
       {!top && <Control label="When" value={whenShown} open={editing === "when"} onToggle={() => toggle("when")} />}
-      {!top && (
-        <div className="inline-flex h-9 items-center gap-1 rounded-full border border-ink/15 pl-3.5 pr-1 text-small">
-          <span className="text-ink-soft">Guests</span>
-          <button
-            type="button"
-            aria-label="Fewer guests"
-            disabled={!filters.guests}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => update({ guests: filters.guests && filters.guests > 1 ? filters.guests - 1 : null })}
-            className="ml-1 flex size-7 items-center justify-center rounded-full transition-colors duration-fast hover:bg-ink/5 disabled:opacity-30"
-          >
-            <Minus className="size-3.5" />
-          </button>
-          <span key={filters.guests ?? 0} className="w-5 animate-ds-pop text-center font-semibold tabular-nums">
-            {filters.guests ?? "Any"}
-          </span>
-          <button
-            type="button"
-            aria-label="More guests"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => update({ guests: (filters.guests ?? 0) + 1 })}
-            className="flex size-7 items-center justify-center rounded-full transition-colors duration-fast hover:bg-ink/5"
-          >
-            <Plus className="size-3.5" />
-          </button>
-        </div>
-      )}
+      {!top && <GuestsStepper value={filters.guests} onChange={(guests) => update({ guests })} />}
       <Control label="Budget" value={budgetShown} open={editing === "budget"} onToggle={() => toggle("budget")} />
     </>
   );
@@ -411,7 +323,7 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
   const choices = (
     <>
       {editing === "when" && (
-        <div className="flex flex-wrap gap-1.5">
+        <Choices>
           <ChoiceChip pressed={!chosenMonth} onClick={() => choose({ month: null })}>
             Any time
           </ChoiceChip>
@@ -420,10 +332,10 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
               {monthNames[m - 1].slice(0, 3)}
             </ChoiceChip>
           ))}
-        </div>
+        </Choices>
       )}
       {editing === "budget" && (
-        <div className="flex flex-wrap gap-1.5">
+        <Choices>
           <ChoiceChip pressed={!filters.maxPrice} onClick={() => choose({ budget: null })}>
             Any
           </ChoiceChip>
@@ -438,7 +350,7 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
               {budgetShown}
             </ChoiceChip>
           )}
-        </div>
+        </Choices>
       )}
     </>
   );
@@ -485,30 +397,10 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
         <div role="group" aria-label="Refine" className="flex flex-col gap-3">
           {/* Phones: one row that scrolls sideways, rather than three rows pushing the villas off the screen. */}
           <div className="no-scrollbar flex flex-wrap items-center gap-2 max-sm:-mx-2 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-2 max-sm:[&>*]:shrink-0">
-            {!top && tokens.map((t) => (
-              <span
-                key={`${t.key}-${t.label}`}
-                className={cn(
-                  "inline-flex h-8 animate-ds-pop items-center gap-1.5 rounded-full pl-3 pr-1 text-caption font-semibold",
-                  t.negative ? "border border-ink/30 text-ink" : "bg-ink text-canvas"
-                )}
-              >
-                {t.icon}
-                {t.label}
-                <button
-                  type="button"
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={t.clear}
-                  aria-label={`Remove ${t.label}`}
-                  className={cn("flex size-6 items-center justify-center rounded-full transition-colors duration-fast", t.negative ? "hover:bg-ink/10" : "hover:bg-canvas/15")}
-                >
-                  <X className="size-3" />
-                </button>
-              </span>
-            ))}
+            {!top && tokens.map((t) => <Token key={`${t.key}-${t.label}`} label={t.label} icon={t.icon} negative={t.negative} onClear={t.clear} />)}
             {understood && !quiet && (
               <>
-                {!top && tokens.length > 0 && <span aria-hidden="true" className="mx-1 hidden h-5 w-px bg-ink/15 sm:block" />}
+                {!top && tokens.length > 0 && <BarDivider />}
                 {controls}
               </>
             )}
@@ -582,38 +474,13 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
         )}
 
         {/* The vibe: a strip of moments for what was written, before the houses. */}
-        {moods && (
-          <div role="group" aria-label={vibeTitle}>
-            <Text variant="title" className="mb-4 animate-ds-rise">
-              {vibeTitle}
-            </Text>
-            <div className="no-scrollbar -mx-2 flex gap-3 overflow-x-auto px-2 lg:gap-4">
-              {moods.map((v, i) => (
-                <figure key={v.id} className="w-36 shrink-0 animate-ds-rise sm:w-44 lg:w-52" style={{ animationDelay: `${i * 50}ms` }}>
-                  <div className="aspect-[3/4] overflow-hidden rounded-tile bg-canvas-sunk">
-                    <img src={v.src} alt="" loading="lazy" className="size-full object-cover" style={{ objectPosition: v.pos }} />
-                  </div>
-                  <Text as="figcaption" variant="caption" tone="soft" className="mt-2 truncate">
-                    {v.title}
-                  </Text>
-                </figure>
-              ))}
-            </div>
-          </div>
-        )}
+        {moods && <VibeStrip vibes={moods} title={vibeTitle} />}
 
         {/* Searching: the villas that fit, as photographs with their details, in a straight grid. */}
         {shown.length > 0 && (
           <div role="group" aria-label={title}>
-            <div className="mb-4 flex items-baseline justify-between gap-3">
-              <Text variant="title" className="animate-ds-rise">
-                {title}
-              </Text>
-              <Text as="span" variant="caption" tone="soft" className="shrink-0">
-                {byValue && from ? `From €${from.toLocaleString()} a week` : `${results.length} ${results.length === 1 ? "villa" : "villas"}`}
-              </Text>
-            </div>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10">
+            <ResultsHeading title={title} aside={byValue && from ? `From €${from.toLocaleString()} a week` : villaCount(results.length)} />
+            <VillaGrid>
               {shown.map((villa) => {
                 const o = optionFor(villa.id);
                 const offerMonth = offerIds.has(villa.id) ? search.month : undefined;
@@ -629,7 +496,7 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
                   />
                 );
               })}
-            </div>
+            </VillaGrid>
           </div>
         )}
 
