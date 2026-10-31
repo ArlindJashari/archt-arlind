@@ -17,8 +17,19 @@ const STAGGER_MS = 70;
 const MAX_STAGGER = 4;
 // A block whose class matches is a group: its children reveal one by one instead of all at once.
 const GROUP = /(^|\s)(grid|columns-\d|flex-wrap)(\s|$)/;
-// Wheel and touch inside these keep native scrolling (menus, dialogs, chat panels).
-const NATIVE_SCROLL = "[role=dialog], [data-lenis-prevent], .overflow-y-auto, .overflow-auto, .overflow-x-auto";
+// Wheel and touch inside these keep native scrolling (menus, dialogs, chat panels): dialogs, and any box that can
+// itself scroll the way the gesture goes. A box that merely could scroll (a sideways row of photos under a vertical
+// wheel, a list shorter than its frame) must not: handing such a wheel to the browser and then back to the eased
+// scroll made the page catch for a moment (scrolling down from the home hero, over its row of vibes).
+let lastWheel = { x: 0, y: 0 };
+const canScroll = (el: HTMLElement, axis: "x" | "y") => {
+  const room = axis === "y" ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth;
+  if (room <= 1) return false;
+  const overflow = getComputedStyle(el)[axis === "y" ? "overflowY" : "overflowX"];
+  return overflow === "auto" || overflow === "scroll";
+};
+const keepsNativeScroll = (el: HTMLElement) =>
+  el.matches("[role=dialog]") || canScroll(el, Math.abs(lastWheel.x) > Math.abs(lastWheel.y) ? "x" : "y");
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -57,9 +68,14 @@ export const ScrollMotion = () => {
   // Smooth scrolling.
   useEffect(() => {
     if (reducedMotion()) return;
-    const instance = new Lenis({ lerp: 0.09, autoRaf: true, prevent: (node) => !!node.closest(NATIVE_SCROLL) });
+    // Lenis reads the wheel on the window; this sees it first, so `keepsNativeScroll` knows which way it goes.
+    const onWheel = (e: WheelEvent) => (lastWheel = { x: e.deltaX, y: e.deltaY });
+    window.addEventListener("wheel", onWheel, { capture: true, passive: true });
+    // `prevent` is asked of every element under the pointer (Lenis walks the event path itself).
+    const instance = new Lenis({ lerp: 0.09, autoRaf: true, prevent: keepsNativeScroll });
     lenis.current = instance;
     return () => {
+      window.removeEventListener("wheel", onWheel, { capture: true });
       instance.destroy();
       lenis.current = null;
     };

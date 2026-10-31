@@ -1,3 +1,4 @@
+import type { Company } from "@/lib/intent";
 /**
  * Each villa's character (its name, in `villas.ts`, is drawn from what the house is like to live in): three traits, and its
  * gallery sorted by what each photo shows. Indices point into `villa.gallery`, chosen by looking at every
@@ -11,6 +12,8 @@ export interface ProfilePhoto {
 }
 
 export interface VillaProfile {
+  /** Who the house is for, set by hand where reading the villa's text gets it wrong (see `lib/company.ts`). */
+  company?: Company[];
   /** One line in the villa's voice. */
   motto: string;
   traits: [string, string, string];
@@ -22,7 +25,7 @@ export interface VillaProfile {
 
 export const villaProfiles: Record<string, VillaProfile> = {
   "morning-stone": { motto: "I keep yesterday's sun in my walls for you.", traits: ["Sun-warmed", "Herbal", "Unhurried"] },
-  "concrete-poet": { motto: "Every corner of me is a new line of sky.", traits: ["Sculptural", "Bold", "Precise"] },
+  "concrete-poet": { company: ["couple", "alone"], motto: "Every corner of me is a new line of sky.", traits: ["Sculptural", "Bold", "Precise"] },
   "long-table": { motto: "There is always room for one more chair.", traits: ["Generous", "Rooted", "Warm"] },
   "treetop-listener": { motto: "The forest talks; I just hold the door open.", traits: ["Leafy", "Quiet", "Alive"] },
   "sunset-applause": { motto: "Every evening ends with the whole island clapping.", traits: ["Bright", "Breezy", "Joyful"] },
@@ -255,6 +258,8 @@ export const villaProfiles: Record<string, VillaProfile> = {
     moments: [7, 18, 19, 33, 3, 21],
   },
   "quiet-earth": {
+    // Five bedrooms, but its whole story is a retreat: for two, or for one.
+    company: ["couple", "alone"],
     motto: "Breathe out. My walls are made of the ground itself.",
     traits: ["Earthen", "Silent", "Slow"],
     hero: 0,

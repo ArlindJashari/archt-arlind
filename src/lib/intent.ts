@@ -85,6 +85,8 @@ const guestPatterns: { re: RegExp; count: (m: RegExpMatchArray) => number }[] = 
   { re: new RegExp(`\\b${N}\\s*adults?\\s*(?:and|,|&|\\+)?\\s*${N}\\s*${KIDS}`), count: (m) => toNumber(m[1]) + toNumber(m[2]) },
   // "me, my wife and 2 kids", "my husband and I with 3 children": two adults plus the children
   { re: new RegExp(`\\b(?:(?:me|i),?\\s*(?:and\\s+)?my\\s+${PARTNER}|my\\s+${PARTNER}\\s*(?:and|&)\\s*(?:me|i))\\b[^\\d]*?${N}\\s*${KIDS}`), count: (m) => 2 + toNumber(m[1]) },
+  // "my wife and our two kids", "with my husband and 3 children": two adults plus the children
+  { re: new RegExp(`\\bmy\\s+${PARTNER}\\s*(?:and|&|\\+|with)\\s*(?:our|my|the)?\\s*${N}\\s*${KIDS}`), count: (m) => 2 + toNumber(m[1]) },
   // "family with 2 kids", "couple with 1 child", "parents and 3 kids"
   { re: new RegExp(`\\b(?:family|couple|parents|the two of us)\\s*(?:with|and|\\+|&)\\s*${N}\\s*${KIDS}`), count: (m) => 2 + toNumber(m[1]) },
   // "me and 3 friends", "3 friends and me"
@@ -345,6 +347,8 @@ const slips: [RegExp, string][] = [
   [/\b(?:montains?|moutains?|mountians?)\b/g, "mountains"],
   [/\b(?:famly|familly|famliy)\b/g, "family"],
   [/\bdis+a+p+[aeiour]*r(?:ed|ing|s)?\b/g, "disappear"],
+  // A stray digit stuck to a word ("near the sea2") is not part of it.
+  [/\b([a-z]{3,})(\d+)\b/g, "$1 $2"],
   [/\b(?:somwhere|somewere|somewher)\b/g, "somewhere"],
   [/\b(?:frends|freinds)\b/g, "friends"],
   [/\b(?:romantik|romantc)\b/g, "romantic"],

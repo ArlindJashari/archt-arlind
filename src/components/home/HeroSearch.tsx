@@ -2,11 +2,13 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, ChevronDown, Minus, Plus, X } from "lucide-react";
 import { villas, type Feeling, type Villa } from "@/data/villas";
-import { OFF_SEASON_DISCOUNT, budgetSteps, completeLine, starterLines, filterVillas, findVillas, isLowSeason, monthNames, offSeasonPrice, readIntent, themeById, whenLabel, type Filters, type ThemeId } from "@/lib/search";
+import { OFF_SEASON_DISCOUNT, budgetSteps, completeLine, starterLines, filterVillas, findVillas, isLowSeason, monthNames, offSeasonPrice, readIntent, themeById, whenLabel, companyLabel, type Filters, type ThemeId } from "@/lib/search";
+import type { Company } from "@/lib/intent";
 import FeelingIcon from "@/components/FeelingIcon";
 import { feelingName } from "@/components/VillaFilterFields";
-import { vibesHeading } from "@/data/vibes";
-import { Button, PinGrid, Text, cn } from "@/design-system";
+import { pickVibes, vibesHeading } from "@/data/vibes";
+import { closeKeyboard } from "@/lib/touch";
+import { Button, Text, cn } from "@/design-system";
 
 /**
  * The hero's search: it opens in the page, under the prompt line, once what is typed matches something (a line
@@ -23,6 +25,7 @@ type Choice<T> = T | null | undefined;
 
 interface Choices {
   feeling: Choice<Feeling>;
+  company: Choice<Company>;
   country: Choice<string>;
   guests: Choice<number>;
   month: Choice<number>;
@@ -33,7 +36,7 @@ interface Choices {
   kept: string[];
 }
 
-const initialChoices: Choices = { feeling: undefined, country: undefined, guests: undefined, month: undefined, budget: undefined, dropped: [], kept: [] };
+const initialChoices: Choices = { feeling: undefined, company: undefined, country: undefined, guests: undefined, month: undefined, budget: undefined, dropped: [], kept: [] };
 
 const follow = <T,>(choice: Choice<T>, fromWords: T | undefined) => (choice === undefined ? fromWords : (choice ?? undefined));
 
@@ -60,6 +63,7 @@ export const useHeroSearch = (query: string) => {
     notCountries: intent.avoid.countries.filter((c) => !choices.kept.includes(`country:${c}`)),
     notThemes: intent.avoid.themes.filter((t) => !choices.kept.includes(`theme:${t}`)),
     adultsOnly: (intent.avoid.adultsOnly && !choices.kept.includes("adults")) || undefined,
+    company: follow(choices.company, intent.company),
     sort: intent.sort,
   };
 
@@ -74,7 +78,7 @@ export const useHeroSearch = (query: string) => {
   const byValue = mode === "value";
   const closest = byValue && !accessible;
   const avoidedMonths = intent.avoid.months.filter((m) => !choices.kept.includes(`month:${m}`));
-  const understood = !!(filters.feeling || filters.country || filters.guests || intent.budget || filters.themes?.length || intent.when || intent.browse || intent.sort || filters.notCountries?.length || filters.notThemes?.length || filters.adultsOnly || avoidedMonths.length) || mode === "words";
+  const understood = !!(filters.feeling || filters.country || filters.guests || intent.budget || filters.themes?.length || intent.when || intent.browse || intent.sort || filters.notCountries?.length || filters.notThemes?.length || filters.adultsOnly || filters.company || avoidedMonths.length) || mode === "words";
   // Where "Show N villas" goes: the same houses, by price when value leads, without the themes no house combines.
   const target: Filters = byValue ? { ...filters, maxPrice: undefined, sort: "price" } : mode === "near" ? { ...filters, themes: undefined } : mode === "words" ? {} : filters;
   const regardless = filterVillas({ ...filters, maxPrice: undefined, themes: undefined });
@@ -134,7 +138,9 @@ const Completion = ({ line, typed }: { line: string; typed: string }) => {
   if (t && line.toLowerCase().startsWith(t.toLowerCase())) {
     const written = line.slice(0, t.length);
     const words = written.split(/\s+/);
-    const shown = written.length > 36 ? `…${words.slice(-3).join(" ")}` : written;
+    const tail = written.length > 36 ? words.slice(-3).join(" ") : written;
+    // The last few words only, and never more than 32 letters of them (one long run of letters stays short too).
+    const shown = written.length > 36 ? `…${tail.length > 32 ? tail.slice(-32) : tail}` : written;
     return (
       <>
         <span className="text-ink-soft">{shown}</span>
@@ -199,8 +205,6 @@ const euros = (n: number) => `€${n >= 1000 ? `${Math.round(n / 1000)}k` : n}`;
 
 // How many villas the results show before "Show N villas" takes over.
 const SHOWN = 12;
-// Tile heights cycle through this rhythm so the masonry never lines up into rows (as on the home page).
-const rhythm = [0.8, 1.05, 0.72, 0.92, 1.12, 0.78, 0.7, 0.98];
 
 /** A villa in the results: the photograph, then its name, place, size and price, always in view. */
 const VillaTile = ({
@@ -209,7 +213,6 @@ const VillaTile = ({
   active,
   option,
   onPick,
-  ratio,
 }: {
   villa: Villa;
   /** In its quiet season this month: shown at the off-season rate. */
@@ -218,8 +221,6 @@ const VillaTile = ({
   /** The listbox wiring, for the villas the arrow keys reach. */
   option?: Record<string, unknown>;
   onPick: () => void;
-  /** Read by PinGrid to deal the tile to a column. */
-  ratio: number;
 }) => (
   <Link
     to={offerMonth ? `/villa/${villa.id}?offer=${offerMonth}` : `/villa/${villa.id}`}
@@ -229,20 +230,18 @@ const VillaTile = ({
       e.preventDefault();
       onPick();
     }}
-    className="group mb-5 block animate-ds-rise focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink md:mb-6"
+    className="group block min-w-0 animate-ds-rise focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
   >
-    <div
-      className={cn("relative overflow-hidden rounded-tile bg-canvas-sunk transition-shadow duration-fast ease-ds-out", active && "ring-2 ring-ink ring-offset-2 ring-offset-canvas")}
-      style={{ aspectRatio: String(ratio) }}
-    >
-      <img src={villa.image} alt="" loading="lazy" className="size-full object-cover transition-transform duration-slow ease-ds-out group-hover:scale-105" />
+    {/* One crop for every villa (as in Collections), so the rows line up. Hover, or the arrow keys, lift the photograph. */}
+    <div className="relative aspect-[4/3] overflow-hidden rounded-tile bg-canvas-sunk">
+      <img src={villa.image} alt="" loading="lazy" className={cn("size-full object-cover transition-transform duration-slow ease-ds-out group-hover:scale-105", active && "scale-105")} />
       {offerMonth && (
         <span className="absolute left-3 top-3 rounded-full bg-ink px-2.5 py-1 text-micro font-semibold text-canvas">
           −{Math.round(OFF_SEASON_DISCOUNT * 100)}% in {monthNames[offerMonth - 1]}
         </span>
       )}
     </div>
-    <Text variant="small" weight="semibold" className="mt-3 truncate">
+    <Text variant="small" weight="semibold" className={cn("mt-3 truncate underline-offset-4", active && "underline")}>
       {villa.name}
     </Text>
     <Text variant="caption" tone="soft" className="truncate">
@@ -254,6 +253,7 @@ const VillaTile = ({
     <Text variant="caption" className="mt-1 truncate">
       {offerMonth && villa.priceFrom ? (
         <>
+          <span className="font-semibold">From </span>
           <span className="text-ink-soft line-through">€{villa.priceFrom.toLocaleString()}</span> <span className="font-semibold">€{offSeasonPrice(villa)!.toLocaleString()} / week</span>
         </>
       ) : villa.priceFrom ? (
@@ -303,6 +303,7 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
   // What the panel has understood, as removable tokens.
   const tokens = [
     filters.feeling && { key: "feeling", label: feelingName(filters.feeling), icon: <FeelingIcon id={filters.feeling} className="size-3.5" />, clear: () => update({ feeling: null }) },
+    filters.company && { key: "company", label: companyLabel[filters.company], clear: () => update({ company: null }) },
     filters.country && { key: "country", label: filters.country, clear: () => update({ country: null }) },
     ...(filters.themes ?? []).map((t) => ({ key: t, label: themeById[t].label, clear: () => update({ dropped: [...dropped, t] }) })),
     // What the line rules out, drawn in outline so it reads apart from what it asks for.
@@ -329,8 +330,15 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
   const shown = quiet ? [] : [...results.filter((v) => offerIds.has(v.id)), ...results.filter((v) => !offerIds.has(v.id))].slice(0, SHOWN);
   const optionFor = (id: string) => options.find((o) => o.kind !== "line" && o.villa.id === id);
   // A plain fit takes the vibe's own heading ("Far from everything, the two of you"); the fallbacks keep theirs.
-  const company = search.intent.company;
-  const title = !byValue && mode !== "near" && mode !== "words" && (filters.feeling || company) ? vibesHeading(filters.feeling ?? undefined, company) : heading;
+  const company = filters.company;
+  const vibed = !byValue && mode !== "near" && mode !== "words" && (filters.feeling || company);
+  // The moments the words call up ("with my wife": evenings for two), shown above the villas.
+  const moods = vibed && shown.length
+    ? pickVibes({ feeling: filters.feeling ?? undefined, company, themes: filters.themes ?? [], notThemes: filters.notThemes, adultsOnly: filters.adultsOnly, line: query })
+    : null;
+  // With the moments above, they carry the vibe's heading and the villas keep their own.
+  const vibeTitle = vibed ? vibesHeading(filters.feeling ?? undefined, company) : heading;
+  const title = moods ? heading : vibeTitle;
 
   // The panel eases to the height of its content as rows come and go, rather than jumping.
   // Measured from the rows themselves (not the list, which fills the panel) plus the bar above them.
@@ -463,8 +471,9 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
       // React 18 has no typed `inert`; an empty string sets the attribute.
       {...{ inert: open ? undefined : "" }}
       data-lenis-prevent
-      // No box: everything sits straight on the page.
-      className={cn("flex flex-col overflow-hidden transition-[height,opacity,margin] duration-slow ease-ds-out", open ? "opacity-100" : "pointer-events-none opacity-0", className)}
+      // No box: everything sits straight on the page. It reaches 8px past its column on each side (and pads back
+      // in) so the clip it needs for its height leaves room for a tile's highlight ring at the edges.
+      className={cn("-mx-2 flex flex-col overflow-hidden px-2 transition-[height,opacity,margin] duration-slow ease-ds-out", open ? "opacity-100" : "pointer-events-none opacity-0", className)}
       // In the page, not over it: closed it takes no room, open it is as tall as its content and pushes what follows.
       style={{ ...style, height: open ? height : 0 }}
     >
@@ -474,7 +483,8 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
         {top}
         {refining && (
         <div role="group" aria-label="Refine" className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Phones: one row that scrolls sideways, rather than three rows pushing the villas off the screen. */}
+          <div className="no-scrollbar flex flex-wrap items-center gap-2 max-sm:-mx-2 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-2 max-sm:[&>*]:shrink-0">
             {!top && tokens.map((t) => (
               <span
                 key={`${t.key}-${t.label}`}
@@ -502,7 +512,14 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
                 {controls}
               </>
             )}
-            {understood && <div className="ml-auto pl-2">{showButton}</div>}
+            {/* Phones: the one main action, pinned to the bottom of the screen within the thumb's reach. */}
+            {understood && (
+              // While the on-screen keyboard is up it would sit behind it: it steps aside, the keyboard's Search key
+              // searches, and it comes back as soon as the keyboard goes (a touch on the results puts it away).
+              <div className="ml-auto pl-2 max-sm:fixed max-sm:inset-x-4 max-sm:bottom-[max(1rem,env(safe-area-inset-bottom))] max-sm:z-nav max-sm:pl-0 max-sm:transition-[opacity,transform] max-sm:duration-base max-sm:ease-ds-out max-sm:[&>*]:w-full max-sm:[&>*]:shadow-float max-sm:[html[data-keyboard]_&]:pointer-events-none max-sm:[html[data-keyboard]_&]:translate-y-4 max-sm:[html[data-keyboard]_&]:opacity-0">
+                {showButton}
+              </div>
+            )}
           </div>
           {choices}
         </div>
@@ -510,7 +527,8 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
         </div>
       )}
 
-      <div ref={list} role="listbox" aria-label="Suggestions" className="-mx-2 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-2 pb-6">
+      {/* A touch on the results puts the keyboard away (as apps do when a list is dragged), so they can be seen whole. */}
+      <div ref={list} onTouchStart={closeKeyboard} role="listbox" aria-label="Suggestions" className="no-scrollbar -mx-2 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-2 pb-6 max-sm:pb-24">
         <div ref={rows} className="flex flex-col gap-6">
 
         {/* A sentence we cannot place: what helps, a few lines to start from, and the concierge. */}
@@ -563,7 +581,28 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
           </div>
         )}
 
-        {/* Searching: the villas that fit, as photographs with their details, in the home page's masonry. */}
+        {/* The vibe: a strip of moments for what was written, before the houses. */}
+        {moods && (
+          <div role="group" aria-label={vibeTitle}>
+            <Text variant="title" className="mb-4 animate-ds-rise">
+              {vibeTitle}
+            </Text>
+            <div className="no-scrollbar -mx-2 flex gap-3 overflow-x-auto px-2 lg:gap-4">
+              {moods.map((v, i) => (
+                <figure key={v.id} className="w-36 shrink-0 animate-ds-rise sm:w-44 lg:w-52" style={{ animationDelay: `${i * 50}ms` }}>
+                  <div className="aspect-[3/4] overflow-hidden rounded-tile bg-canvas-sunk">
+                    <img src={v.src} alt="" loading="lazy" className="size-full object-cover" style={{ objectPosition: v.pos }} />
+                  </div>
+                  <Text as="figcaption" variant="caption" tone="soft" className="mt-2 truncate">
+                    {v.title}
+                  </Text>
+                </figure>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Searching: the villas that fit, as photographs with their details, in a straight grid. */}
         {shown.length > 0 && (
           <div role="group" aria-label={title}>
             <div className="mb-4 flex items-baseline justify-between gap-3">
@@ -574,8 +613,8 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
                 {byValue && from ? `From €${from.toLocaleString()} a week` : `${results.length} ${results.length === 1 ? "villa" : "villas"}`}
               </Text>
             </div>
-            <PinGrid>
-              {shown.map((villa, i) => {
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10">
+              {shown.map((villa) => {
                 const o = optionFor(villa.id);
                 const offerMonth = offerIds.has(villa.id) ? search.month : undefined;
                 const fallback: SearchOption = offerMonth ? { kind: "offer", id: `offer-${villa.id}`, villa, month: offerMonth } : { kind: "villa", id: `villa-${villa.id}`, villa };
@@ -583,7 +622,6 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
                   <VillaTile
                     key={villa.id}
                     villa={villa}
-                    ratio={rhythm[i % rhythm.length]}
                     offerMonth={offerMonth}
                     active={!!o && active === indexOf(o)}
                     option={o && optionProps(o)}
@@ -591,7 +629,7 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
                   />
                 );
               })}
-            </PinGrid>
+            </div>
           </div>
         )}
 

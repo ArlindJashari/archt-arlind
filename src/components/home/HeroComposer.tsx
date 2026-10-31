@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Mic, Square } from "lucide-react";
 import { Text, cn } from "@/design-system";
+import { closeKeyboard, touchScreen } from "@/lib/touch";
 
 /**
  * For the guest who would rather not type: the search sentence built one question at a time, the way the
@@ -78,7 +79,9 @@ const useSpeech = (onText: (text: string) => void) => {
   return { supported, listening, start, stop };
 };
 
-const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault();
+// With a mouse, tapping a choice keeps the line in focus (the guest can carry on typing). On a touch screen it puts
+// the keyboard away instead, so the questions it covered can be seen.
+const keepFocus = (e: { preventDefault: () => void }) => (touchScreen() ? closeKeyboard() : e.preventDefault());
 
 export interface HeroComposerProps {
   query: string;

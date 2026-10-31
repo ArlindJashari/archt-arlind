@@ -12,6 +12,7 @@ import { cn } from "@/design-system";
 import { HeroSearchPanel, useHeroSearch, type SearchOption } from "./HeroSearch";
 import { HeroComposer, composedParts } from "./HeroComposer";
 import { recentSearches, rememberSearch } from "@/lib/recent";
+import { touchScreen } from "@/lib/touch";
 
 // The line always reads "Today my soul is longing to ___": only the last word changes.
 const promptPrefix = "Today my soul is longing to";
@@ -59,6 +60,11 @@ const footerLinks = [
 ];
 
 const longestPrompt = promptPrefix.length + 1 + Math.max(...promptWords.map((p) => p.word.length));
+// The longest line the search takes. Real searches run to about 150 letters ("a quiet week with my wife and
+// our two kids in Italy in August, with a pool and a chef, under 20k"); this leaves room past that, while a
+// pasted page cannot take over the hero. Near the end, the letters left are shown.
+const MAX_LINE = 240;
+const WARN_AT = MAX_LINE - 40;
 
 const heroVars = {
   "--u": "max(0.95px, min(calc(100vw / 744), calc(100svh / 544)))",
@@ -76,7 +82,7 @@ const HeroSection = () => {
   const [email, setEmail] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [subState, setSubState] = useState<"idle" | "loading" | "done" | "error">("idle");
-  const searchRef = useRef<HTMLInputElement>(null);
+  const searchRef = useRef<HTMLTextAreaElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   // The search panel: open while the line has focus; `active` is the suggestion picked with the arrow keys.
   const [searchOpen, setSearchOpen] = useState(false);
@@ -127,6 +133,8 @@ const HeroSection = () => {
     const root = document.documentElement;
     const before = root.style.overflow;
     root.style.overflow = "hidden";
+    // Other floating buttons (the concierge) step aside on phones, where "Show N villas" takes the bottom edge.
+    root.dataset.heroSearching = "";
     const hold = (e: Event) => {
       if (!(e.target as HTMLElement).closest?.("#hero-search-panel [role=listbox], [data-hero-vibes]")) {
         e.preventDefault();
@@ -137,8 +145,36 @@ const HeroSection = () => {
     document.addEventListener("touchmove", hold, { capture: true, passive: false });
     return () => {
       root.style.overflow = before;
+      delete root.dataset.heroSearching;
       document.removeEventListener("wheel", hold, { capture: true });
       document.removeEventListener("touchmove", hold, { capture: true });
+    };
+  }, [searching]);
+
+  // The on-screen keyboard. While the line has focus on a touch screen the keyboard is up: its Search key is the
+  // way to search, so the pinned "Show N villas" steps aside (it would sit behind the keyboard). The bottom of
+  // what can be seen is tracked too, so the results end at the top of the keyboard rather than behind it.
+  const [lineFocused, setLineFocused] = useState(false);
+  useEffect(() => {
+    if (!lineFocused || !touchScreen()) return;
+    const root = document.documentElement;
+    root.dataset.keyboard = "";
+    return () => {
+      delete root.dataset.keyboard;
+    };
+  }, [lineFocused]);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv || !searching) return;
+    const root = document.documentElement;
+    const sync = () => root.style.setProperty("--seen-bottom", `${vv.height + vv.offsetTop}px`);
+    sync();
+    vv.addEventListener("resize", sync);
+    vv.addEventListener("scroll", sync);
+    return () => {
+      vv.removeEventListener("resize", sync);
+      vv.removeEventListener("scroll", sync);
+      root.style.removeProperty("--seen-bottom");
     };
   }, [searching]);
 
@@ -221,9 +257,13 @@ const HeroSection = () => {
     else runSearch();
   };
 
-  const handleSearchKeys = (e: KeyboardEvent<HTMLInputElement>) => {
+  const handleSearchKeys = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     const count = search.options.length;
-    if (e.key === "Escape") {
+    // The line wraps but is one line: Enter searches, it never starts a new line.
+    if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      formRef.current?.requestSubmit();
+    } else if (e.key === "Escape") {
       setSearchOpen(false);
       searchRef.current?.blur();
     } else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && count) {
@@ -257,7 +297,8 @@ const HeroSection = () => {
       style={{
         ...heroVars,
         minHeight: "max(100svh, calc(544 * var(--u)))",
-        padding: `${u(27)} 0 ${u(23)}`,
+        // Searching, no bottom margin: the results run off the screen's edge.
+        padding: `${u(27)} 0 ${searching ? "0px" : u(23)}`,
       }}
     >
       <div
@@ -328,30 +369,41 @@ const HeroSection = () => {
             style={{ marginTop: u(24), animationDelay: "0.1s", containerType: "inline-size" }}
           >
             <div
-              className="relative font-light h-[2.2em] sm:h-[1em]"
+              className={cn("relative font-light", !query && "h-[2.2em] sm:h-[1em]")}
               style={{
                 // Desktop: the viewport scale, capped so the longest line fits on one line. Phones wrap instead.
-                // A long line written in shrinks with its length (to the 26px floor) rather than running off the edge.
-                fontSize: `max(26px, min(${u(34)}, calc(100cqw / ${(Math.max(longestPrompt, query.length + 6) * 0.45).toFixed(1)})))`,
+                // A long line written in shrinks with its length (to the floor: 26px, 20px on phones), then wraps
+                // onto more lines, so all of it stays in view.
+                fontSize: `max(var(--line-floor), min(${u(34)}, calc(100cqw / ${(Math.max(longestPrompt, query.length + 6) * 0.45).toFixed(1)})))`,
                 lineHeight: 1,
                 letterSpacing: "-0.035em",
+                ["--line-floor" as string]: "clamp(20px, 4cqw, 26px)",
               }}
             >
-              <div className="absolute inset-0 flex items-start sm:items-center justify-center">
-                {/* Empty: the input spans the line. Typing: it shrinks to the text, so the button sits right after it. */}
-                <span className={`relative inline-grid ${query ? "max-w-[calc(100%-2.2em)]" : "w-full"}`}>
-                  <span aria-hidden="true" className="invisible col-start-1 row-start-1 overflow-hidden whitespace-pre pr-[0.08em]">
+              <div className={cn("flex justify-center", query ? "items-center" : "absolute inset-0 items-start sm:items-center")}>
+                {/* Empty: the line spans the width. Typing: it shrinks to the text (wrapping when long), the buttons right after
+                    it. On phones the text takes the full width, kept clear of the × in its corner; the keyboard's Search key
+                    and "Show N villas" (pinned to the bottom of the screen) do the searching. */}
+                <span className={`relative inline-grid min-w-0 ${query ? "max-w-[calc(100%-2.2em)] max-sm:max-w-full max-sm:px-10" : "w-full"}`}>
+                  {/* An invisible copy of the text sizes the field, so it grows a line at a time as the text wraps. */}
+                  <span aria-hidden="true" className="invisible col-start-1 row-start-1 whitespace-pre-wrap pr-[0.08em] text-center [overflow-wrap:anywhere]" style={{ lineHeight: 1.15 }}>
                     {query || " "}
                   </span>
-                  <input
+                  <textarea
                     ref={searchRef}
-                    type="text"
+                    rows={1}
+                    maxLength={MAX_LINE}
                     value={query}
                     onChange={(e) => {
-                      setQuery(e.target.value);
+                      // One line: a pasted line break becomes a space.
+                      setQuery(e.target.value.replace(/[\r\n]+/g, " "));
                       setSearchOpen(true);
                     }}
-                    onFocus={() => setSearchOpen(true)}
+                    onFocus={() => {
+                      setSearchOpen(true);
+                      setLineFocused(true);
+                    }}
+                    onBlur={() => setLineFocused(false)}
                     onKeyDown={handleSearchKeys}
                     role="combobox"
                     aria-expanded={panelOpen}
@@ -361,26 +413,27 @@ const HeroSection = () => {
                     aria-label="Find a villa by architectural taste. Describe the stay you're looking for"
                     enterKeyHint="search"
                     autoComplete="off"
-                    className="absolute left-0 w-full bg-transparent text-center outline-none text-[#1d1b19] dark:text-[#f1ece6] top-[-0.35em] h-[1.7em] cursor-text"
-                    style={{ font: "inherit", letterSpacing: "inherit", caretColor: query ? undefined : "transparent" }}
+                    className="col-start-1 row-start-1 block w-full resize-none overflow-hidden border-0 bg-transparent p-0 pr-[0.08em] text-center outline-none text-[#1d1b19] dark:text-[#f1ece6] [overflow-wrap:anywhere] cursor-text"
+                    style={{ font: "inherit", letterSpacing: "inherit", lineHeight: 1.15, caretColor: query ? undefined : "transparent" }}
                   />
                 </span>
                 {query && (
                   <button
                     type="submit"
                     aria-label="Search villas"
-                    className="shrink-0 ml-[0.2em] flex items-center justify-center rounded-full bg-[#1d1b19] text-[#f1ece6] dark:bg-[#f1ece6] dark:text-[#1d1b19] hover:opacity-80 transition-opacity"
+                    className="shrink-0 ml-[0.2em] flex items-center justify-center rounded-full bg-[#1d1b19] text-[#f1ece6] dark:bg-[#f1ece6] dark:text-[#1d1b19] hover:opacity-80 transition-opacity max-sm:hidden"
                     style={{ width: "0.9em", height: "0.9em" }}
                   >
                     <ArrowRight style={{ width: "0.4em", height: "0.4em" }} />
                   </button>
                 )}
                 {query && (
+                  // Phones: in the line's top-right corner, as in any search field, with a thumb-sized (44px) target.
                   <button
                     type="button"
                     onClick={clearSearch}
                     aria-label="Clear the search"
-                    className="shrink-0 ml-[0.1em] flex items-center justify-center rounded-full text-[#8f8983] hover:text-[#1d1b19] dark:hover:text-[#f1ece6] transition-colors animate-fade-in"
+                    className="shrink-0 ml-[0.1em] flex items-center justify-center rounded-full text-[#8f8983] hover:text-[#1d1b19] dark:hover:text-[#f1ece6] transition-colors animate-fade-in max-sm:absolute max-sm:-right-2 max-sm:-top-2.5 max-sm:ml-0 max-sm:!size-11 max-sm:[&>svg]:!size-[18px]"
                     style={{ width: "0.9em", height: "0.9em" }}
                   >
                     <X style={{ width: "0.45em", height: "0.45em" }} strokeWidth={1.5} />
@@ -431,6 +484,15 @@ const HeroSection = () => {
               )}
               style={{ bottom: `calc(-1 * ${u(10)})` }}
             />
+            {query.length >= WARN_AT && (
+              <span
+                aria-live="polite"
+                className="pointer-events-none absolute right-0 animate-fade-in text-[#8f8983] tabular-nums"
+                style={{ bottom: `calc(-1 * ${u(10)} - 1.6em)`, fontSize: text(6.5) }}
+              >
+                {MAX_LINE - query.length === 0 ? "That's the longest a search can be" : `${MAX_LINE - query.length} letters left`}
+              </span>
+            )}
           </form>
 
           <HeroSearchPanel
@@ -450,17 +512,19 @@ const HeroSection = () => {
                   onAsking={setAsking}
                   onLine={(line) => {
                     setQuery(line);
-                    searchRef.current?.focus();
+                    // On a touch screen a tapped answer leaves the keyboard down, so the next question is in view.
+                    if (!touchScreen()) searchRef.current?.focus();
                   }}
                 />
               ) : undefined
             }
             // Spans the page under the line, with no box: opening it pushes the vibe row and links down.
-            className="w-full"
             style={{
               marginTop: panelOpen ? u(28) : 0,
               // Searching, the results keep to this screen (scrolling inside) rather than running down the page.
-              maxHeight: searching && lineBottom ? `max(240px, calc(100svh - ${lineBottom}px - ${u(28)} - ${vibesHeight}px - ${u(23)} - 8px))` : undefined,
+              // It runs to the bottom edge of the screen, so the villas carry on past it rather than stopping at a line.
+              // (the bottom of what can be seen: above the on-screen keyboard while it is up)
+              maxHeight: searching && lineBottom ? `max(240px, calc(var(--seen-bottom, 100svh) - ${lineBottom}px - ${u(28)}))` : undefined,
             }}
           />
 

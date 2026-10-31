@@ -71,7 +71,7 @@ const AIConcierge = () => {
       {/* Floating trigger */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`fixed bottom-6 right-6 z-nav w-14 h-14 rounded-full bg-ink text-canvas flex items-center justify-center shadow-float hover:opacity-90 transition-all duration-base ${
+        className={`fixed bottom-6 right-6 z-nav w-14 h-14 rounded-full max-sm:[html[data-hero-searching]_&]:hidden bg-ink text-canvas flex items-center justify-center shadow-float hover:opacity-90 transition-all duration-base ${
           isOpen ? "scale-0 opacity-0" : "scale-100 opacity-100"
         }`}
         aria-label="Open AI Concierge"

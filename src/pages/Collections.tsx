@@ -6,7 +6,7 @@ import FeelingIcon from "@/components/FeelingIcon";
 import { VillaFilterFields, feelingName } from "@/components/VillaFilterFields";
 import { feelings, tasteArchetypes } from "@/data/villas";
 import { villaProfiles } from "@/data/villaProfiles";
-import { filterVillas, fromParams, mustHaves, priceBands, rankVillas, themeById, toParams, type Filters } from "@/lib/search";
+import { companyLabel, filterVillas, fromParams, mustHaves, priceBands, rankVillas, themeById, toParams, type Filters } from "@/lib/search";
 import { Button, Container, Drawer, Eyebrow, PinTile, Section, Text, ToggleChip } from "@/design-system";
 
 // Only tastes the collection actually holds a villa for.
@@ -46,6 +46,7 @@ const CollectionsPage = () => {
 
   // The practical filters set in the drawer, as removable chips (taste and mood show in their own rows).
   const active = [
+    filters.company && { key: "company", label: companyLabel[filters.company], clear: () => update({ company: undefined }) },
     filters.country && { key: "country", label: filters.country, clear: () => update({ country: undefined }) },
     filters.guests && { key: "guests", label: `Sleeps ${filters.guests}+`, clear: () => update({ guests: undefined }) },
     filters.bedrooms && { key: "bedrooms", label: `${filters.bedrooms}+ bedrooms`, clear: () => update({ bedrooms: undefined }) },

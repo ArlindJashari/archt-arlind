@@ -1,5 +1,6 @@
 import { villas, type Feeling, type Villa } from "@/data/villas";
-import { countries, readIntent, readWhen } from "./intent";
+import { countries, readIntent, readWhen, type Company } from "./intent";
+import { companyScores, villaSuits } from "./company";
 import { themeById, villaHasTheme, villaText, type ThemeId } from "./themes";
 
 export { themes, themeById, type ThemeId } from "./themes";
@@ -50,8 +51,13 @@ export interface Filters {
   notCountries?: string[];
   notThemes?: ThemeId[];
   adultsOnly?: boolean;
+  /** Who is coming ("my wife": a couple): houses read as made for that party (see `lib/company.ts`). */
+  company?: Company;
   must?: MustHave[];
 }
+
+export const companyLabel: Record<Company, string> = { couple: "For two", family: "For the family", friends: "With friends", alone: "On your own" };
+const companies = Object.keys(companyLabel) as Company[];
 
 /** The budget ceilings the hero search offers (€ a week). */
 export const budgetSteps = [10000, 25000, 50000] as const;
@@ -66,6 +72,7 @@ export const matches = (v: Villa, f: Filters) =>
   (!f.maxPrice || (!!v.priceFrom && v.priceFrom <= f.maxPrice)) &&
   (!f.themes?.length || f.themes.every((t) => villaHasTheme(v, t))) &&
   !f.notCountries?.includes(v.country) &&
+  (!f.company || villaSuits(v, f.company)) &&
   !f.notThemes?.some((t) => villaHasTheme(v, t)) &&
   (!f.must?.length || f.must.every((id) => v.amenities.some((a) => mustHaves.find((m) => m.id === id)!.match.test(a))));
 
@@ -85,6 +92,7 @@ export const toParams = (f: Filters) => {
   if (f.notCountries?.length) params.set("notCountry", f.notCountries.join(","));
   if (f.notThemes?.length) params.set("notThemes", f.notThemes.join(","));
   if (f.adultsOnly) params.set("adults", "only");
+  if (f.company) params.set("for", f.company);
   if (f.must?.length) params.set("must", f.must.join(","));
   return params;
 };
@@ -107,6 +115,7 @@ export const fromParams = (params: URLSearchParams): Filters => ({
   notCountries: (params.get("notCountry") ?? "").split(",").filter((c) => countries.includes(c)),
   notThemes: (params.get("notThemes") ?? "").split(",").filter((t): t is ThemeId => t in themeById),
   adultsOnly: params.get("adults") === "only" || undefined,
+  company: companies.find((c) => c === params.get("for")),
   must: (params.get("must") ?? "").split(",").filter((id): id is MustHave => mustHaves.some((m) => m.id === id)),
 });
 
@@ -195,6 +204,8 @@ export const rankVillas = (list: Villa[], f: Filters) => {
     if (f.maxPrice && v.priceFrom) s += Math.min(1, v.priceFrom / f.maxPrice);
     // "No kids": houses made for families come last (we hold no adults-only data, so none are hidden).
     if (f.adultsOnly && (v.feelings[0] === "family" || v.archetype === "Family Sanctuary")) s -= 5;
+    // The houses most clearly made for the party lead (a two-bedroom house for a couple before a four).
+    if (f.company) s += Math.min(3, companyScores(v)[f.company]) / 2;
     return s;
   };
   return list
@@ -258,7 +269,7 @@ export const findVillas = (
   // A line that asks for nothing we read (no filter, no month, not "surprise me") is matched on its words only:
   // showing the whole collection as a "fit" would answer a question nobody asked.
   const asked = !!(
-    f.feeling || f.country || f.guests || f.maxPrice || f.themes?.length || f.taste || f.sort || f.notCountries?.length || f.notThemes?.length || f.adultsOnly || opts.browse || opts.month || opts.accessible
+    f.feeling || f.country || f.guests || f.maxPrice || f.themes?.length || f.taste || f.sort || f.notCountries?.length || f.notThemes?.length || f.adultsOnly || f.company || opts.browse || opts.month || opts.accessible
   );
   if (!asked) {
     const byWords = opts.line ? villasByWords(opts.line) : [];
@@ -271,7 +282,12 @@ export const findVillas = (
   const loose = { ...f, maxPrice: undefined };
   if (opts.accessible && filterVillas(loose).length) return { mode: "value", results: byPrice(filterVillas(loose)) };
   if (exact.length) return { mode: "fit", results: seasonal(rankVillas(exact, f)) };
-  if (f.maxPrice && filterVillas(loose).length) return { mode: "value", results: byPrice(filterVillas(loose)) };
+  // No house made for this party has the rest: the houses that do, those nearest to suiting the party first.
+  const anyParty = f.company ? filterVillas({ ...f, company: undefined }) : [];
+  if (anyParty.length) return { mode: "fit", results: seasonal(rankVillas(anyParty, f)) };
+  // Who is coming only ever orders the houses from here on: it is never what leaves a search empty.
+  const looseAny = { ...loose, company: undefined };
+  if (f.maxPrice && filterVillas(looseAny).length) return { mode: "value", results: byPrice(filterVillas(looseAny)) };
   if (f.themes?.length || f.feeling) {
     // No house has everything: keep the hard limits (place, party size) and rank by how many of the wishes
     // (each theme, and the feeling) a house meets.
