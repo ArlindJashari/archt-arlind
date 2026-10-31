@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, useSearchParams, Link } from "react-router-dom";
 import { ArrowRight, Check, Images } from "lucide-react";
 import PageLayout from "@/components/PageLayout";
 import VillaCard from "@/components/VillaCard";
 import { villas, type Villa } from "@/data/villas";
 import { villaProfiles, type ProfilePhoto } from "@/data/villaProfiles";
+import { OFF_SEASON_DISCOUNT, isLowSeason, monthNames, offSeasonPrice } from "@/lib/search";
 import {
   Button,
   Chip,
@@ -43,6 +44,7 @@ const CaptionedPhoto = ({ src, caption, label, ratio, onOpen }: { src: string; c
 
 const VillaDetail = () => {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const villa = villas.find((v) => v.id === id);
   const [viewing, setViewing] = useState<{ set: LightboxPhoto[]; index: number } | null>(null);
 
@@ -79,6 +81,11 @@ const VillaDetail = () => {
   const momentSet = moments.map((i) => ({ src: photo(i) }));
 
   const open = (set: LightboxPhoto[], index: number) => setViewing({ set, index });
+
+  // Arriving from an off-season offer in the search (?offer=<month>): honoured only if that month really is
+  // the villa's quiet season and it has a published price.
+  const offerMonth = Number(searchParams.get("offer"));
+  const offer = offerMonth >= 1 && offerMonth <= 12 && villa.priceFrom && isLowSeason(villa, offerMonth) ? { month: monthNames[offerMonth - 1], price: offSeasonPrice(villa)! } : null;
 
   return (
     <PageLayout>
@@ -127,12 +134,25 @@ const VillaDetail = () => {
           <div className="mt-8 grid grid-cols-2 items-end gap-x-8 gap-y-6 border-b border-ink/10 pb-8 md:mt-10 md:grid-cols-[repeat(4,auto)_1fr] md:gap-x-14">
             <Stat label="Sleeps" value={`Up to ${villa.guests}`} />
             <Stat label="Bedrooms" value={villa.bedrooms} />
-            <Stat label="From" value={villa.priceFrom ? `€${villa.priceFrom.toLocaleString()} / week` : "On request"} />
+            <Stat
+              label={offer ? `From, in ${offer.month}` : "From"}
+              value={
+                offer ? (
+                  <>
+                    <span className="mr-2 font-normal text-ink-soft line-through">€{villa.priceFrom!.toLocaleString()}</span>€{offer.price.toLocaleString()} / week
+                  </>
+                ) : villa.priceFrom ? (
+                  `€${villa.priceFrom.toLocaleString()} / week`
+                ) : (
+                  "On request"
+                )
+              }
+            />
             <Stat label="Taste" value={villa.archetype} />
             <div className="col-span-2 flex flex-wrap gap-2 md:col-span-1 md:justify-end">
               <Button asChild shape="pill">
-                <Link to="/contact">
-                  Check availability
+                <Link to={offer ? `/contact?villa=${villa.id}&offer=${offerMonth}` : "/contact"}>
+                  {offer ? "Ask for this rate" : "Check availability"}
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>
@@ -141,6 +161,15 @@ const VillaDetail = () => {
               </Button>
             </div>
           </div>
+          {offer && (
+            <div className="mt-6 flex animate-ds-rise flex-wrap items-center gap-x-4 gap-y-2 rounded-card border border-ink/15 px-5 py-4">
+              <span className="rounded-full bg-ink px-2.5 py-1 text-micro font-semibold text-canvas">−{Math.round(OFF_SEASON_DISCOUNT * 100)}% off-season</span>
+              <Text variant="small" className="flex-1">
+                {offer.month} is the house's quiet season, so for your stay it is {Math.round(OFF_SEASON_DISCOUNT * 100)}% less: from €{offer.price.toLocaleString()} a week instead of €
+                {villa.priceFrom!.toLocaleString()}.
+              </Text>
+            </div>
+          )}
         </Container>
       </Section>
 

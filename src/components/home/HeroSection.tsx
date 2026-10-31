@@ -1,14 +1,18 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowRight, X } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
-import { tasteArchetypes, type Feeling } from "@/data/villas";
-import { getTasteImage, getTasteVillas } from "@/lib/taste";
+import { feelings, type Feeling } from "@/data/villas";
+import { photos, type PhotoId } from "@/data/taste/imagery";
+import { feelingName } from "@/components/VillaFilterFields";
 import { collectionsHref } from "@/lib/search";
 import { navLinks } from "@/lib/nav";
 import { subscribe } from "@/lib/subscribe";
 import { cn } from "@/design-system";
 import { HeroSearchPanel, useHeroSearch, type SearchOption } from "./HeroSearch";
+import { HeroComposer, composedParts } from "./HeroComposer";
+import { recentSearches, rememberSearch } from "@/lib/recent";
+import { pickVibes, vibesHeading } from "@/data/vibes";
 
 // The line always reads "Today my soul is longing to ___": only the last word changes.
 const promptPrefix = "Today my soul is longing to";
@@ -30,6 +34,16 @@ const promptWords: { word: string; feeling: Feeling }[] = [
 const u = (n: number) => `calc(${n} * var(--u))`;
 // Small copy never drops below a readable size, whatever the scale.
 const text = (n: number) => `max(10px, ${u(n)})`;
+
+// The vibe row shows the feelings, each through a mood photograph.
+const feelingPhoto: Record<Feeling, PhotoId> = {
+  disconnect: "desertNight",
+  inspired: "gardenLounge",
+  celebrate: "rivieraPool",
+  nature: "safariTent",
+  family: "earthCourtyard",
+  privacy: "rockPool",
+};
 
 const tasteCardSizes: [number, number][] = [
   [126, 146],
@@ -53,7 +67,9 @@ const heroVars = {
 
 const HeroSection = () => {
   const navigate = useNavigate();
-  const [query, setQuery] = useState("");
+  const [searchParams] = useSearchParams();
+  // ?q=… arrives with a search already written (a shared or campaign link): the line is filled and the panel opens.
+  const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
   const [wordIndex, setWordIndex] = useState(0);
   // out: fading up and away, pre: parked below (no transition), in: settled in place.
   const [wordPhase, setWordPhase] = useState<"in" | "out" | "pre">("in");
@@ -66,19 +82,88 @@ const HeroSection = () => {
   // The search panel: open while the line has focus; `active` is the suggestion picked with the arrow keys.
   const [searchOpen, setSearchOpen] = useState(false);
   const [active, setActive] = useState(-1);
-  const [panelTop, setPanelTop] = useState(0);
   const search = useHeroSearch(query);
+  // For the guest who would rather not type: an empty line, or one built by tapping, shows the composer.
+  const composing = composedParts(query) !== null;
+  const [recent, setRecent] = useState<string[]>([]);
+  // While the composer is still asking, the results wait.
+  const [asking, setAsking] = useState(false);
+  useEffect(() => {
+    if (searchOpen) setRecent(recentSearches());
+  }, [searchOpen]);
+  // The panel shows while the line has focus and there is something to show: the composer, or what is typed.
+  const panelOpen = searchOpen && (composing || search.visible);
+  // Searching (words typed, not tapped): the landing below steps aside and the results fill this screen.
+  const searching = panelOpen && !composing;
+  // Where the line ends on the page, so the results can be held to the rest of the screen.
+  const [lineBottom, setLineBottom] = useState(0);
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+    const measure = () => setLineBottom(form.getBoundingClientRect().bottom + window.scrollY);
+    const ro = new ResizeObserver(measure);
+    ro.observe(form);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+
+  // The vibes under the line, while searching: what the words call up (null: the line names nothing yet).
+  const { intent, filters } = search;
+  const searchVibes = useMemo(
+    () => pickVibes({ feeling: filters.feeling ?? undefined, company: intent.company, themes: filters.themes ?? [], notThemes: filters.notThemes, adultsOnly: filters.adultsOnly }),
+    [filters.feeling, filters.themes, filters.notThemes, filters.adultsOnly, intent.company]
+  );
+  const showVibes = searching && searchVibes ? searchVibes : null;
+  const vibesRef = useRef<HTMLDivElement>(null);
+  const [vibesHeight, setVibesHeight] = useState(0);
+  useEffect(() => {
+    const el = vibesRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setVibesHeight(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // While searching the page holds still: no scrolling on past the hero (the results scroll inside their panel).
+  useEffect(() => {
+    if (!searching) return;
+    const root = document.documentElement;
+    const before = root.style.overflow;
+    root.style.overflow = "hidden";
+    const hold = (e: Event) => {
+      if (!(e.target as HTMLElement).closest?.("#hero-search-panel [role=listbox], [data-hero-vibes]")) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    document.addEventListener("wheel", hold, { capture: true, passive: false });
+    document.addEventListener("touchmove", hold, { capture: true, passive: false });
+    return () => {
+      root.style.overflow = before;
+      document.removeEventListener("wheel", hold, { capture: true });
+      document.removeEventListener("touchmove", hold, { capture: true });
+    };
+  }, [searching]);
+
+  // Back to the landing: the line emptied and closed.
+  const clearSearch = () => {
+    setQuery("");
+    setSearchOpen(false);
+    searchRef.current?.blur();
+  };
 
   useEffect(() => setActive(-1), [query]);
 
-  // The panel unfolds from just under the line, whatever height the line wraps to.
-  useLayoutEffect(() => {
-    if (!searchOpen) return;
-    const measure = () => formRef.current && setPanelTop(formRef.current.offsetTop + formRef.current.offsetHeight);
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [searchOpen]);
+  useEffect(() => {
+    if (!searchParams.get("q")) return;
+    searchRef.current?.focus({ preventScroll: true });
+    setSearchOpen(true);
+    // Only on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Close on a press anywhere outside the line and the panel.
   useEffect(() => {
@@ -108,35 +193,37 @@ const HeroSection = () => {
     };
   }, []);
 
-  const tasteCards = useMemo(
+  const vibeCards = useMemo(
     () =>
-      tasteArchetypes.map((a, i) => ({
-        name: a.name,
-        image: getTasteImage(a.name),
-        count: getTasteVillas(a.name).matches.length,
-        size: tasteCardSizes[i % tasteCardSizes.length],
-      })),
+      feelings.map((f, i) => {
+        const photo: { src: string; pos?: string } = photos[feelingPhoto[f.id]];
+        return { id: f.id, name: feelingName(f.id), image: photo.src, pos: photo.pos, size: tasteCardSizes[i % tasteCardSizes.length] };
+      }),
     []
   );
 
   const runSearch = () => {
-    const { filters, touched } = search;
+    if (query.trim()) rememberSearch(query);
+    const { target, touched } = search;
     // Submitting an empty, untouched line searches for the word currently on screen.
-    const feeling = query.trim() || touched ? filters.feeling : promptWords[wordIndex].feeling;
-    navigate(collectionsHref({ ...filters, feeling }));
+    const feeling = query.trim() || touched ? target.feeling : promptWords[wordIndex].feeling;
+    navigate(collectionsHref({ ...target, feeling }));
   };
 
   const pick = (option: SearchOption) => {
     if (option.kind === "line") {
       setQuery(option.line);
       searchRef.current?.focus();
-    } else if (option.kind === "taste") navigate(collectionsHref({ ...search.filters, taste: option.name }));
-    else navigate(`/villa/${option.villa.id}`);
+      return;
+    }
+    // Leaving for a villa: the line that led there is worth offering again next time.
+    rememberSearch(query);
+    navigate(option.kind === "offer" ? `/villa/${option.villa.id}?offer=${option.month}` : `/villa/${option.villa.id}`);
   };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (searchOpen && active >= 0 && search.options[active]) pick(search.options[active]);
+    if (panelOpen && active >= 0 && search.options[active]) pick(search.options[active]);
     else runSearch();
   };
 
@@ -250,14 +337,15 @@ const HeroSection = () => {
               className="relative font-light h-[2.2em] sm:h-[1em]"
               style={{
                 // Desktop: the viewport scale, capped so the longest line fits on one line. Phones wrap instead.
-                fontSize: `max(26px, min(${u(34)}, calc(100cqw / ${(longestPrompt * 0.45).toFixed(1)})))`,
+                // A long line written in shrinks with its length (to the 26px floor) rather than running off the edge.
+                fontSize: `max(26px, min(${u(34)}, calc(100cqw / ${(Math.max(longestPrompt, query.length + 6) * 0.45).toFixed(1)})))`,
                 lineHeight: 1,
                 letterSpacing: "-0.035em",
               }}
             >
               <div className="absolute inset-0 flex items-start sm:items-center justify-center">
                 {/* Empty: the input spans the line. Typing: it shrinks to the text, so the button sits right after it. */}
-                <span className={`relative inline-grid ${query ? "max-w-[calc(100%-1.2em)]" : "w-full"}`}>
+                <span className={`relative inline-grid ${query ? "max-w-[calc(100%-2.2em)]" : "w-full"}`}>
                   <span aria-hidden="true" className="invisible col-start-1 row-start-1 overflow-hidden whitespace-pre pr-[0.08em]">
                     {query || " "}
                   </span>
@@ -272,10 +360,10 @@ const HeroSection = () => {
                     onFocus={() => setSearchOpen(true)}
                     onKeyDown={handleSearchKeys}
                     role="combobox"
-                    aria-expanded={searchOpen}
+                    aria-expanded={panelOpen}
                     aria-controls="hero-search-panel"
                     aria-autocomplete="list"
-                    aria-activedescendant={searchOpen && active >= 0 ? `hero-opt-${active}` : undefined}
+                    aria-activedescendant={panelOpen && active >= 0 ? `hero-opt-${active}` : undefined}
                     aria-label="Find a villa by architectural taste. Describe the stay you're looking for"
                     enterKeyHint="search"
                     autoComplete="off"
@@ -291,6 +379,17 @@ const HeroSection = () => {
                     style={{ width: "0.9em", height: "0.9em" }}
                   >
                     <ArrowRight style={{ width: "0.4em", height: "0.4em" }} />
+                  </button>
+                )}
+                {query && (
+                  <button
+                    type="button"
+                    onClick={clearSearch}
+                    aria-label="Clear the search"
+                    className="shrink-0 ml-[0.1em] flex items-center justify-center rounded-full text-[#8f8983] hover:text-[#1d1b19] dark:hover:text-[#f1ece6] transition-colors animate-fade-in"
+                    style={{ width: "0.9em", height: "0.9em" }}
+                  >
+                    <X style={{ width: "0.45em", height: "0.45em" }} strokeWidth={1.5} />
                   </button>
                 )}
               </div>
@@ -334,60 +433,104 @@ const HeroSection = () => {
               aria-hidden="true"
               className={cn(
                 "pointer-events-none absolute inset-x-0 mx-auto block h-px max-w-[min(100%,48rem)] origin-center bg-ink/20 transition-transform duration-slow ease-ds-out",
-                searchOpen ? "scale-x-100" : "scale-x-0"
+                panelOpen ? "scale-x-100" : "scale-x-0"
               )}
               style={{ bottom: `calc(-1 * ${u(10)})` }}
             />
           </form>
 
           <HeroSearchPanel
-            open={searchOpen}
+            open={panelOpen}
             query={query}
             search={search}
             active={active}
             onHover={setActive}
             onPick={pick}
             onSubmit={runSearch}
-            onClose={() => setSearchOpen(false)}
-            // Aligned with the line's margins on larger screens; nearly edge to edge on phones, where room is short.
-            className="[--panel-x:12px] sm:[--panel-x:var(--hero-x)]"
-            style={{ "--hero-x": u(36), top: `calc(${panelTop}px + ${u(22)})`, bottom: u(14), left: "var(--panel-x)", right: "var(--panel-x)" } as CSSProperties}
+            quiet={composing && asking}
+            top={
+              composing ? (
+                <HeroComposer
+                  query={query}
+                  recent={recent}
+                  onAsking={setAsking}
+                  onLine={(line) => {
+                    setQuery(line);
+                    searchRef.current?.focus();
+                  }}
+                />
+              ) : undefined
+            }
+            // A centred column in the page, under the line: opening it pushes the vibe row and links down.
+            // (on phones it reaches nearer the edges: room is short there)
+            className="mx-auto w-full max-w-2xl max-sm:-mx-5 max-sm:w-[calc(100%+2.5rem)]"
+            style={{
+              marginTop: panelOpen ? u(28) : 0,
+              // Searching, the results keep to this screen (scrolling inside) rather than running down the page.
+              maxHeight: searching && lineBottom ? `max(240px, calc(100svh - ${lineBottom}px - ${u(28)} - ${vibesHeight}px - ${u(23)} - 8px))` : undefined,
+            }}
           />
 
-          {/* Everything under the line steps back while the search panel is open. */}
+          <div className="flex flex-1 flex-col">
+          {/* The vibe row. Searching, it shows what the words call up ("with my wife": evenings for two), smaller, under the results. */}
           <div
-            aria-hidden={searchOpen}
-            {...{ inert: searchOpen ? "" : undefined }}
-            className={cn(
-              "flex flex-1 flex-col transition-[opacity,transform,filter] duration-slow ease-ds-out",
-              searchOpen && "pointer-events-none translate-y-4 opacity-0 blur-sm"
-            )}
+            data-hero-vibes
+            className="grid transition-[grid-template-rows,opacity] duration-slow ease-ds-out"
+            style={{ gridTemplateRows: searching && !showVibes ? "0fr" : "1fr", opacity: searching && !showVibes ? 0 : 1 }}
           >
-          <p className="font-semibold animate-fade-in" style={{ marginTop: u(27), fontSize: text(8), lineHeight: 1.2, animationDelay: "0.25s" }}>
-            Showcasing the vibe
+          <div ref={vibesRef} className="min-h-0 overflow-hidden">
+          <p key={showVibes ? "searching" : "landing"} className="font-semibold animate-fade-in" style={{ marginTop: searching ? u(20) : u(27), fontSize: text(8), lineHeight: 1.2, animationDelay: showVibes ? "0s" : "0.25s" }}>
+            {showVibes ? vibesHeading(filters.feeling ?? undefined, intent.company) : "Showcasing the vibe"}
           </p>
 
           <div className="no-scrollbar flex items-start overflow-x-auto" style={{ marginTop: u(12), marginInline: `calc(-1 * ${u(36)})`, padding: `0 ${u(36)}`, gap: u(8) }}>
-            {tasteCards.map((t, i) => (
+            {showVibes
+              ? showVibes.map((v, i) => {
+                  const [w, h] = tasteCardSizes[i % tasteCardSizes.length];
+                  return (
+                    <Link
+                      key={v.id}
+                      to={collectionsHref(search.target)}
+                      onClick={() => rememberSearch(query)}
+                      className="group shrink-0 animate-ds-rise"
+                      style={{ width: `max(88px, ${u(w * 0.72)})`, animationDelay: `${i * 0.05}s` }}
+                    >
+                      <div className="overflow-hidden bg-[#e2dbd2] dark:bg-[#2b2824]" style={{ height: `max(96px, ${u(h * 0.72)})`, borderRadius: `max(10px, ${u(13)})` }}>
+                        <img src={v.src} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" style={{ objectPosition: v.pos }} />
+                      </div>
+                      <p className="font-semibold truncate" style={{ marginTop: u(6), fontSize: text(7.5), lineHeight: 1.45 }}>
+                        {v.title}
+                      </p>
+                    </Link>
+                  );
+                })
+              : vibeCards.map((t, i) => (
               <Link
-                key={t.name}
-                to={`/collections?taste=${encodeURIComponent(t.name)}`}
+                key={t.id}
+                to={`/collections?feeling=${t.id}`}
                 className="group shrink-0 animate-fade-in opacity-0"
                 style={{ width: `max(96px, ${u(t.size[0])})`, animationDelay: `${0.35 + i * 0.06}s` }}
               >
                 <div className="overflow-hidden bg-[#e2dbd2] dark:bg-[#2b2824]" style={{ height: `max(110px, ${u(t.size[1])})`, borderRadius: `max(10px, ${u(13)})` }}>
-                  <img src={t.image} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading={i < 5 ? "eager" : "lazy"} />
+                  <img src={t.image} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" style={{ objectPosition: t.pos }} loading={i < 5 ? "eager" : "lazy"} />
                 </div>
                 <p className="font-semibold truncate" style={{ marginTop: u(6), fontSize: text(7.5), lineHeight: 1.45 }}>
                   {t.name}
                 </p>
-                <p className="text-[#a9a39d] dark:text-[#7d7771] truncate" style={{ fontSize: text(7), lineHeight: 1.45 }}>
-                  {t.count} {t.count === 1 ? "villa" : "villas"}
-                </p>
               </Link>
             ))}
           </div>
+          </div>
+          </div>
 
+          {/* Links and newsletter step aside while searching and come back when the line is cleared. */}
+          <div
+            aria-hidden={searching}
+            {...{ inert: searching ? "" : undefined }}
+            className="grid transition-[grid-template-rows,opacity,flex-grow] duration-slow ease-ds-out"
+            style={{ gridTemplateRows: searching ? "0fr" : "1fr", opacity: searching ? 0 : 1, flexGrow: searching ? 0 : 1 }}
+          >
+          <div className="flex min-h-0 flex-col overflow-hidden">
           <div className="mt-auto flex flex-col sm:flex-row sm:items-end sm:justify-between gap-8" style={{ paddingTop: u(6), paddingBottom: u(14) }}>
             <nav aria-label="Hero links" className="flex flex-col animate-fade-in opacity-0" style={{ animationDelay: "0.7s" }}>
               {footerLinks.map((l) => (
@@ -456,6 +599,8 @@ const HeroSection = () => {
                 </p>
               </form>
             </div>
+          </div>
+          </div>
           </div>
           </div>
         </div>

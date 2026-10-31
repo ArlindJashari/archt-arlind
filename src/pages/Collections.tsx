@@ -6,7 +6,7 @@ import FeelingIcon from "@/components/FeelingIcon";
 import { VillaFilterFields, feelingName } from "@/components/VillaFilterFields";
 import { feelings, tasteArchetypes } from "@/data/villas";
 import { villaProfiles } from "@/data/villaProfiles";
-import { filterVillas, fromParams, mustHaves, priceBands, toParams, type Filters } from "@/lib/search";
+import { filterVillas, fromParams, mustHaves, priceBands, rankVillas, themeById, toParams, type Filters } from "@/lib/search";
 import { Button, Container, Drawer, Eyebrow, PinTile, Section, Text, ToggleChip } from "@/design-system";
 
 // Only tastes the collection actually holds a villa for.
@@ -22,6 +22,9 @@ const ChipRow = ({ label, children }: { label: string; children: ReactNode }) =>
   </div>
 );
 
+// Villas per page: four rows of three on desktop.
+const PAGE = 12;
+
 const CollectionsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   // One set of filters, seeded from the URL (the home search links here) and written back to it, so a search can be shared.
@@ -34,7 +37,11 @@ const CollectionsPage = () => {
   const clearPractical = () => setFilters((f) => ({ taste: f.taste, feeling: f.feeling }));
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
-  const results = useMemo(() => filterVillas(filters), [filters]);
+  // Best fits first, then shown a page at a time so a large collection never arrives all at once.
+  const results = useMemo(() => rankVillas(filterVillas(filters), filters), [filters]);
+  const [shown, setShown] = useState(PAGE);
+  useEffect(() => setShown(PAGE), [filters]);
+  const visible = results.slice(0, shown);
   const countWith = (patch: Partial<Filters>) => filterVillas({ ...filters, ...patch }).length;
 
   // The practical filters set in the drawer, as removable chips (taste and mood show in their own rows).
@@ -42,6 +49,12 @@ const CollectionsPage = () => {
     filters.country && { key: "country", label: filters.country, clear: () => update({ country: undefined }) },
     filters.guests && { key: "guests", label: `Sleeps ${filters.guests}+`, clear: () => update({ guests: undefined }) },
     filters.bedrooms && { key: "bedrooms", label: `${filters.bedrooms}+ bedrooms`, clear: () => update({ bedrooms: undefined }) },
+    ...(filters.themes ?? []).map((t) => ({ key: `theme-${t}`, label: themeById[t].label, clear: () => update({ themes: filters.themes?.filter((x) => x !== t) }) })),
+    filters.adultsOnly && { key: "adults", label: "Adults only", clear: () => update({ adultsOnly: undefined }) },
+    ...(filters.notCountries ?? []).map((c) => ({ key: `not-${c}`, label: `Not ${c}`, clear: () => update({ notCountries: filters.notCountries?.filter((x) => x !== c) }) })),
+    ...(filters.notThemes ?? []).map((t) => ({ key: `not-${t}`, label: `No ${themeById[t].label.toLowerCase()}`, clear: () => update({ notThemes: filters.notThemes?.filter((x) => x !== t) }) })),
+    filters.sort === "price" && { key: "sort", label: "Most accessible first", clear: () => update({ sort: undefined }) },
+    filters.maxPrice && { key: "max", label: `Under €${Math.round(filters.maxPrice / 1000)}k / week`, clear: () => update({ maxPrice: undefined }) },
     filters.price && { key: "price", label: `${priceBands.find((b) => b.id === filters.price)!.label} / week`, clear: () => update({ price: undefined }) },
     ...(filters.must ?? []).map((id) => ({ key: id, label: mustHaves.find((m) => m.id === id)!.label, clear: () => update({ must: filters.must?.filter((m) => m !== id) }) })),
   ].filter(Boolean) as { key: string; label: string; clear: () => void }[];
@@ -119,7 +132,7 @@ const CollectionsPage = () => {
           {results.length > 0 ? (
             // A straight grid: one crop for every villa, rows that line up, the name always in view.
             <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-16">
-              {results.map((villa, i) => {
+              {visible.map((villa, i) => {
                 const profile = villaProfiles[villa.id];
                 return (
                   <PinTile
@@ -135,11 +148,26 @@ const CollectionsPage = () => {
                     tag={villa.archetype}
                     ratio={4 / 3}
                     priority={i < 6}
+                    // Villas added by "Show more" rise in, like the first page did on arrival.
+                    className={i >= PAGE ? "animate-ds-rise" : undefined}
                   />
                 );
               })}
             </div>
-          ) : (
+          ) : null}
+
+          {results.length > shown && (
+            <div className="mt-14 flex flex-col items-center gap-3 md:mt-16">
+              <Text variant="caption" tone="soft">
+                {shown} of {results.length} villas
+              </Text>
+              <Button variant="outline" shape="pill" onClick={() => setShown((n) => n + PAGE)}>
+                Show {Math.min(PAGE, results.length - shown)} more
+              </Button>
+            </div>
+          )}
+
+          {results.length === 0 && (
             <div className="py-20 text-center">
               <Text variant="title" as="h2" className="mb-3">
                 No villas match this combination

@@ -2,7 +2,8 @@ import { useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import PageLayout from "@/components/PageLayout";
-import { tasteArchetypes } from "@/data/villas";
+import { tasteArchetypes, villas } from "@/data/villas";
+import { OFF_SEASON_DISCOUNT, monthNames } from "@/lib/search";
 import { Button, Container, Field, PageHeader, Section, SelectField, TextArea, TextField } from "@/design-system";
 
 const empty = { name: "", email: "", dates: "", guests: "", taste: "", location: "", link: "", message: "" };
@@ -11,7 +12,14 @@ const ContactPage = () => {
   const [searchParams] = useSearchParams();
   // ?topic=property turns the page into the property-owner enquiry.
   const owner = searchParams.get("topic") === "property";
-  const [formData, setFormData] = useState(empty);
+  // ?villa=<id>&offer=<month> comes from an off-season offer: the request is written for the guest.
+  const offerVilla = villas.find((v) => v.id === searchParams.get("villa"));
+  const offerMonth = monthNames[Number(searchParams.get("offer")) - 1];
+  const [formData, setFormData] = useState(() =>
+    offerVilla && offerMonth
+      ? { ...empty, dates: offerMonth, message: `I'd like to stay at ${offerVilla.name} in ${offerMonth}, at the off-season rate (${Math.round(OFF_SEASON_DISCOUNT * 100)}% less).` }
+      : empty
+  );
   const set = (key: keyof typeof empty) => (e: { target: { value: string } }) => setFormData({ ...formData, [key]: e.target.value });
 
   const handleSubmit = (e: FormEvent) => {

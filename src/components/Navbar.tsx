@@ -1,5 +1,4 @@
 import { Link, useLocation } from "react-router-dom";
-import { Heart } from "lucide-react";
 import { useEffect, useState } from "react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { navLinks } from "@/lib/nav";
@@ -52,11 +51,6 @@ const Navbar = () => {
 
           <div className="hidden items-center gap-2 lg:flex">
             <ThemeToggle />
-            <Button asChild variant="ghost" size="icon-sm" shape="pill" aria-label="Favourites">
-              <Link to="/favorites">
-                <Heart className="size-4" />
-              </Link>
-            </Button>
             <Button asChild size="sm">
               <Link to="/quiz">Discover your taste</Link>
             </Button>
