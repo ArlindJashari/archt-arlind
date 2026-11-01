@@ -34,6 +34,22 @@ export const quote = (villa: Villa, stay: Pick<Stay, "from" | "to">): Quote | nu
   return { nights, full, total: offSeason ? Math.round(full * (1 - OFF_SEASON_DISCOUNT)) : full, offSeason };
 };
 
+/**
+ * Where a guest is in planning a stay, for what the villa page invites them to do next: no dates yet ("open"), an
+ * arrival only ("arriving"), both dates ("dated"), or a request already sent for this stay ("requested"; it stays
+ * so until other dates are chosen).
+ */
+export type StayPhase = "open" | "arriving" | "dated" | "requested";
+
+const sameStay = (a: Stay, b: Stay) => a.guests === b.guests && a.from?.getTime() === b.from?.getTime() && a.to?.getTime() === b.to?.getTime();
+
+export const stayPhase = (stay: Stay, requested: Stay | null): StayPhase => {
+  if (requested && (!stay.from || sameStay(stay, requested))) return "requested";
+  if (nightsOf(stay) > 0) return "dated";
+  if (stay.from) return "arriving";
+  return "open";
+};
+
 /** "12 Jul – 19 Jul", or with the year when the stay runs into the next one. */
 export const stayLabel = ({ from, to }: Pick<Stay, "from" | "to">) => {
   if (!from) return "";
@@ -45,6 +61,34 @@ export const stayLabel = ({ from, to }: Pick<Stay, "from" | "to">) => {
 /** The event the villa page's booking bar listens for: "book a stay" anywhere opens its calendar. */
 export const BOOK_EVENT = "archtaste:book";
 export const openBooking = () => window.dispatchEvent(new Event(BOOK_EVENT));
+
+// Remembered for the visit (sessionStorage): the stay being planned on each villa's page, so it survives a trip to
+// the Contact page and back, and the request once it is sent, so the page can say so. Storage may be unavailable
+// (a private window, blocked site data): then nothing is remembered and nothing breaks.
+const read = (key: string): Stay | null => {
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    const { from, to, guests } = JSON.parse(raw) as { from?: string; to?: string; guests: number };
+    return { from: from ? new Date(from) : undefined, to: to ? new Date(to) : undefined, guests };
+  } catch {
+    return null;
+  }
+};
+const write = (key: string, stay: Stay | null) => {
+  try {
+    if (stay) sessionStorage.setItem(key, JSON.stringify(stay));
+    else sessionStorage.removeItem(key);
+  } catch {
+    /* not remembered */
+  }
+};
+
+export const loadStay = (villaId: string) => read(`archtaste:stay:${villaId}`);
+export const saveStay = (villaId: string, stay: Stay) => write(`archtaste:stay:${villaId}`, stay);
+/** The stay a request was sent for, from the Contact page. */
+export const requestedStay = (villaId: string) => read(`archtaste:requested:${villaId}`);
+export const markRequested = (villaId: string, stay: Stay | null) => write(`archtaste:requested:${villaId}`, stay);
 
 /** The stay as the Contact page reads it: ?villa=…&from=yyyy-MM-dd&to=yyyy-MM-dd&guests=n. */
 export const bookingHref = (villa: Villa, stay: Stay) => {

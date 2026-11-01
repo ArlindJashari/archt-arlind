@@ -40,9 +40,9 @@ export const Label = ({ children, className }: { children: ReactNode; className?
 );
 
 /** A section of the page: hairline, label column, content on the grid. */
-export const Row = ({ id, index, label, tone = "canvas", children }: { id?: string; index: number; label: string; tone?: "canvas" | "deep"; children: ReactNode }) => (
-  <section id={id} className={cn("scroll-mt-[var(--ds-nav-h)] px-gutter", tone === "deep" ? "bg-deep text-on-deep" : "text-ink")}>
-    <div className={cn("grid gap-x-6 gap-y-8 border-t py-16 md:grid-cols-12 md:py-24", tone === "deep" ? "border-on-deep/15" : "border-ink/15")}>
+export const Row = ({ id, index, label, tone = "canvas", children }: { id?: string; index: number; label: string; tone?: "canvas" | "deep" | "night"; children: ReactNode }) => (
+  <section id={id} className={cn("scroll-mt-[var(--ds-nav-h)] px-gutter", tone === "deep" ? "bg-deep text-on-deep" : tone === "night" ? "bg-night text-on-deep" : "text-ink")}>
+    <div className={cn("grid gap-x-6 gap-y-8 border-t py-16 md:grid-cols-12 md:py-24", tone === "canvas" ? "border-ink/15" : "border-on-deep/15")}>
       <div className="flex justify-between gap-4 md:col-span-3 md:flex-col md:justify-start md:gap-2">
         <Label className="opacity-60">{String(index).padStart(2, "0")} /</Label>
         <Label>{label}</Label>
@@ -167,37 +167,34 @@ export const PhotoBand = ({ src, code, caption, onOpen }: { src: string; code: s
 );
 
 /** Large words that light up one by one as the reader scrolls through them. */
-export const RevealWords = ({ text, className, style }: { text: string; className?: string; style?: CSSProperties }) => {
+export const RevealWords = ({ text, className, style, tone }: { text: string; className?: string; style?: CSSProperties; tone?: "inherit" }) => {
   const ref = useRef<HTMLParagraphElement>(null);
   const [progress, setProgress] = useState(() => (reducedMotion() ? 1 : 0));
   useEffect(() => {
     if (reducedMotion()) return;
-    let frame = 0;
+    // Measured on every scroll, straight away (not on a later animation frame, which a busy or backgrounded
+    // page may hold back), from any scrolling element; React skips the render when the value is unchanged.
     const update = () => {
-      frame = 0;
       const el = ref.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
       // Starts lighting as its top passes 85% down the screen, done when its middle reaches 40%.
       const start = window.innerHeight * 0.85;
       const end = window.innerHeight * 0.4 - r.height / 2;
-      setProgress(Math.max(0, Math.min(1, (start - r.top) / (start - end))));
+      const p = Math.max(0, Math.min(1, (start - r.top) / (start - end)));
+      setProgress(Math.round(p * 100) / 100);
     };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    update();
+    document.addEventListener("scroll", update, { passive: true, capture: true });
+    window.addEventListener("resize", update);
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      document.removeEventListener("scroll", update, { capture: true });
+      window.removeEventListener("resize", update);
     };
   }, []);
   const words = text.split(/\s+/);
   return (
-    <Text as="p" variant="display" weight="regular" balance className={className} style={style} aria-label={text}>
+    <Text ref={ref} as="p" variant="display" weight="regular" tone={tone} balance className={className} style={style} aria-label={text}>
       {words.map((w, i) => (
         <span key={i} aria-hidden className="transition-opacity duration-fast" style={{ opacity: Math.max(0.15, Math.min(1, progress * words.length - i + 1)) }}>
           {w}{" "}

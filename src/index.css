@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=Caveat:wght@500&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -15,7 +15,7 @@
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 7%;
 
-    --primary: 215 22% 20%;
+    --primary: 30 8% 20%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 0 0% 95%;
@@ -32,55 +32,55 @@
 
     --border: 0 0% 90%;
     --input: 0 0% 90%;
-    --ring: 215 22% 20%;
+    --ring: 30 8% 20%;
 
     --radius: 0.75rem;
 
     --stone: 30 15% 55%;
     --sand: 38 30% 85%;
     --olive: 292 52% 33%;
-    --charcoal: 215 18% 12%;
+    --charcoal: 30 18% 12%;
     --warm-white: 0 0% 100%;
 
     --font-serif: 'Figtree', system-ui, sans-serif;
     --font-sans: 'Figtree', system-ui, sans-serif;
 
     --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-foreground: 30 5.3% 26.1%;
+    --sidebar-primary: 30 5.9% 10%;
     --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-accent: 30 4.8% 95.9%;
+    --sidebar-accent-foreground: 30 5.9% 10%;
+    --sidebar-border: 30 13% 91%;
+    --sidebar-ring: 30 8% 40%;
   }
 
   .dark {
     color-scheme: dark;
 
-    --background: 215 15% 7%;
+    --background: 30 8% 10%;
     --foreground: 0 0% 96%;
 
-    --card: 215 14% 11%;
+    --card: 30 8% 13%;
     --card-foreground: 0 0% 96%;
 
-    --popover: 215 14% 10%;
+    --popover: 30 8% 12%;
     --popover-foreground: 0 0% 96%;
 
     --primary: 0 0% 96%;
-    --primary-foreground: 215 20% 12%;
+    --primary-foreground: 30 8% 12%;
 
-    --secondary: 215 12% 15%;
+    --secondary: 30 8% 15%;
     --secondary-foreground: 0 0% 90%;
 
-    --muted: 215 12% 14%;
-    --muted-foreground: 215 8% 65%;
+    --muted: 30 8% 14%;
+    --muted-foreground: 30 8% 65%;
 
     --accent: 292 45% 62%;
-    --accent-foreground: 215 20% 10%;
+    --accent-foreground: 30 8% 10%;
 
-    --border: 215 10% 20%;
-    --input: 215 10% 20%;
+    --border: 30 8% 20%;
+    --input: 30 8% 20%;
     --ring: 0 0% 80%;
 
     --olive: 292 45% 72%;

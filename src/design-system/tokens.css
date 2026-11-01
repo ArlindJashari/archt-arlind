@@ -8,7 +8,8 @@
   --ds-backdrop: 167 158 147; /* taupe behind framed stages */
   --ds-canvas: 241 236 230; /* default page surface, warm cream */
   --ds-canvas-sunk: 226 219 210; /* image placeholders, soft fills */
-  --ds-deep: 14 20 26; /* inverse surface: menu, dark sections */
+  --ds-deep: 27 25 23; /* inverse surface: menu, dark sections; the warm dark of dark mode, never navy */
+  --ds-night: 27 25 23; /* the warm dark of dark mode, in either theme: the villa page's dark sections */
 
   /* Ink (text and strokes) */
   --ds-ink: 29 27 25;
@@ -16,9 +17,20 @@
   --ds-ink-subtle: 169 163 157; /* captions, meta */
   --ds-ink-ghost: 183 177 171; /* display placeholder text */
   --ds-on-deep: 241 236 230; /* text on the deep surface */
-  --ds-on-image: 255 255 255; /* text on photography */
-  /* Feedback (the only non-neutral colours; use sparingly) */
+  --ds-on-image: 255 255 255; /* text on photography */  /* Feedback (use sparingly) */
   --ds-danger: 190 52 45;
+
+  /* Spectrum: nine hues for icons that arrive in colour on the warm dark and settle to cream as the page scrolls
+     (the villa page's services). Soft and bright enough to glow on `night`; never for text or surfaces. */
+  --ds-spectrum-1: 125 196 250; /* sky */
+  --ds-spectrum-2: 167 139 250; /* violet */
+  --ds-spectrum-3: 244 132 190; /* rose */
+  --ds-spectrum-4: 251 150 112; /* coral */
+  --ds-spectrum-5: 250 199 84; /* amber */
+  --ds-spectrum-6: 134 222 160; /* sage */
+  --ds-spectrum-7: 94 214 196; /* teal */
+  --ds-spectrum-8: 110 168 250; /* ocean */
+  --ds-spectrum-9: 206 172 252; /* lavender */
 
   /* Radius */
   --ds-radius-frame: clamp(18px, 2.4vw, 32px); /* framed stage corners */
@@ -73,7 +85,7 @@
   --ds-backdrop: 43 40 36;
   --ds-canvas: 27 25 23;
   --ds-canvas-sunk: 43 40 36;
-  --ds-deep: 8 11 15;
+  --ds-deep: 18 17 15; /* a shade under the dark canvas, still warm */
 
   --ds-ink: 241 236 230;
   --ds-ink-soft: 143 137 131;

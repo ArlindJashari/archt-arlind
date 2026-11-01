@@ -5,6 +5,7 @@ import FeelingIcon from "@/components/FeelingIcon";
 import { VillaResult } from "@/components/VillaResult";
 import { VibeStrip } from "@/components/VibeStrip";
 import { feelingName } from "@/components/VillaFilterFields";
+import { FeelingBurst } from "@/components/search/FeelingBurst";
 import { BarDivider, ChoiceChip, Choices, Control, GuestsStepper, ResultsHeading, Token, VillaGrid } from "@/components/search/SearchParts";
 import { euros, villaCount } from "@/components/search/format";
 import { lineGap, lineStyle, lineTop } from "@/components/search/line";
@@ -95,6 +96,9 @@ const CollectionsPage = () => {
 
   return (
     <PageLayout>
+      {/* A moment of the chosen feeling, as the page opens on it or it is picked: its emoji, tossed up and gone. */}
+      <FeelingBurst feeling={filters.feeling} />
+
       {/* The line sits where the hero's does: the same height from the top of the page, under the fixed navbar. */}
       <Section flush className="pb-section" style={{ paddingTop: `max(1.5rem, calc(${lineTop} - var(--ds-nav-h)))` }}>
         <Container>

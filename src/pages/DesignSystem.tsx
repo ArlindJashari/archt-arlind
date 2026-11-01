@@ -150,6 +150,7 @@ const DesignSystem = () => {
               ))}
             </div>
             <Caption className="mt-4">Typeface: Figtree. Use light (300) only for display prompts; everything else is regular, medium or semibold.</Caption>
+            <p className="mt-3 inline-block -rotate-3 font-hand text-title text-ink-soft">Caveat (font-hand): only for a playful note in a margin, like the home hero's hints.</p>
           </div>
 
           <div>

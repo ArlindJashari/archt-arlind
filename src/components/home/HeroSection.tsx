@@ -13,6 +13,7 @@ import { HeroSearchPanel, useHeroSearch, type SearchOption } from "./HeroSearch"
 import { HeroComposer, composedParts } from "./HeroComposer";
 import { recentSearches, rememberSearch } from "@/lib/recent";
 import { touchScreen } from "@/lib/touch";
+import { HeroNotes } from "@/components/home/HeroNotes";
 import { hairlineOffset, lineGap, lineStyle, longestPrompt, promptPrefix, promptWords } from "@/components/search/line";
 
 // Every size in the hero is expressed in "reference pixels": the layout was drawn on a 744x544 board,
@@ -463,6 +464,8 @@ const HeroSection = () => {
               )}
               style={{ bottom: `calc(-1 * ${hairlineOffset})` }}
             />
+            {/* Handwritten hints under the empty line; they step away once it is touched. */}
+            <HeroNotes show={!query && !panelOpen} />
             {query.length >= WARN_AT && (
               <span
                 aria-live="polite"

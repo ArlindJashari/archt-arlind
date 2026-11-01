@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, CalendarDays, Minus, Plus } from "lucide-react";
-import type { DateRange } from "react-day-picker";
+import { ArrowRight, CalendarDays, Check, Minus, Plus } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
+import type { StayState } from "@/components/villa/useStay";
 import type { Villa } from "@/data/villas";
 import { OFF_SEASON_DISCOUNT } from "@/lib/search";
-import { BOOK_EVENT, bookingHref, quote, stayLabel } from "@/lib/booking";
+import { BOOK_EVENT, bookingHref, quote, stayLabel, stayPhase } from "@/lib/booking";
 import { Text, cn } from "@/design-system";
 
 /**
  * The villa page's booking bar: fixed to the bottom of the screen, a dark glass pill with the price, the dates,
  * who is coming and "Book now". The dates open a calendar above the bar (on phones the guests sit there too).
  * "Book now" hands the stay to the Contact page, written out for the guest; without dates it asks for them first.
+ * The stay itself is the page's (see useStay), so the hero's card and the invitation show the same one.
  */
 
 const euros = (n: number) => `€${n.toLocaleString()}`;
@@ -56,10 +57,9 @@ const Stepper = ({ guests, max, onChange, tone }: { guests: number; max: number;
   </div>
 );
 
-export const BookingBar = ({ villa }: { villa: Villa }) => {
+export const BookingBar = ({ villa, state }: { villa: Villa; state: StayState }) => {
   const navigate = useNavigate();
-  const [range, setRange] = useState<DateRange | undefined>();
-  const [guests, setGuests] = useState(Math.min(2, villa.guests));
+  const { range, setRange, guests, setGuests } = state;
   const [open, setOpen] = useState(false);
   const [wide, setWide] = useState(() => window.matchMedia("(min-width: 768px)").matches);
   const root = useRef<HTMLDivElement>(null);
@@ -75,6 +75,20 @@ export const BookingBar = ({ villa }: { villa: Villa }) => {
     mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
   }, []);
+
+  // Wide screens: the hero has its own booking card, at the hero's foot, so the bar waits until it has scrolled away.
+  const [heroCard, setHeroCard] = useState(() => window.matchMedia("(min-width: 1024px)").matches && window.scrollY < window.innerHeight * 0.85);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => setHeroCard(mq.matches && window.scrollY < window.innerHeight * 0.85);
+    window.addEventListener("scroll", update, { passive: true });
+    mq.addEventListener("change", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      mq.removeEventListener("change", update);
+    };
+  }, []);
+  const away = heroCard && !open;
 
   // The chat button moves up out of the bar's way while it is on the page.
   useEffect(() => {
@@ -102,8 +116,10 @@ export const BookingBar = ({ villa }: { villa: Villa }) => {
     };
   }, [open]);
 
+  // Once this stay's request is sent, the button says so and opens the dates, for a different stay.
+  const sent = stayPhase(stay, state.requested) === "requested";
   const book = () => {
-    if (!range?.from || !range?.to) return setOpen(true);
+    if (sent || !range?.from || !range?.to) return setOpen(true);
     navigate(bookingHref(villa, stay));
   };
 
@@ -140,8 +156,15 @@ export const BookingBar = ({ villa }: { villa: Villa }) => {
   );
 
   return (
-    <div ref={root} className="pointer-events-none fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-nav flex justify-center md:inset-x-6 md:bottom-6">
-      <div className="pointer-events-auto relative w-full max-w-3xl">
+    <div
+      ref={root}
+      aria-hidden={away}
+      className={cn(
+        "pointer-events-none fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-nav flex justify-center transition-[opacity,transform] duration-slow ease-ds-out md:inset-x-6 md:bottom-6",
+        away && "translate-y-6 opacity-0"
+      )}
+    >
+      <div className={cn("relative w-full max-w-3xl", away ? "pointer-events-none" : "pointer-events-auto")}>
         {/* The dates (and on phones, the guests), above the bar. */}
         {/* Centred by a wrapper (the panel's rise animation owns its transform). */}
         {open && (
@@ -177,7 +200,7 @@ export const BookingBar = ({ villa }: { villa: Villa }) => {
         )}
 
         {/* The bar: dark glass, like the hero's card. */}
-        <div className="flex items-center gap-2 rounded-full border border-on-deep/10 bg-deep/90 p-2 pl-5 text-on-deep shadow-float backdrop-blur-md md:gap-0 md:pl-7">
+        <div className="flex items-center gap-2 rounded-full border border-on-deep/10 bg-night/90 p-2 pl-5 text-on-deep shadow-float backdrop-blur-md md:gap-0 md:pl-7">
           {/* Phones: the price keeps its width and the dates take what is left. */}
           <div className="shrink-0 md:w-40">{priceBlock}</div>
 
@@ -206,8 +229,17 @@ export const BookingBar = ({ villa }: { villa: Villa }) => {
             onClick={book}
             className="ml-auto flex shrink-0 items-center gap-2 rounded-full bg-canvas px-4 py-3 text-small font-semibold text-ink transition-opacity duration-fast hover:opacity-90 md:ml-4 md:px-6"
           >
-            Book now
-            <ArrowRight className="hidden size-4 sm:block" />
+            {sent ? (
+              <>
+                <Check className="size-4" />
+                Request sent
+              </>
+            ) : (
+              <>
+                Book now
+                <ArrowRight className="hidden size-4 sm:block" />
+              </>
+            )}
           </button>
         </div>
       </div>

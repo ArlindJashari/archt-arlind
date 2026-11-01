@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { cn } from "../cn";
@@ -23,10 +23,14 @@ const control = cn(
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-deep"
 );
 
-/** Full-screen photo viewer on the deep surface: arrows and keys step through, Escape closes. */
+/**
+ * Full-screen photo viewer on the deep surface: arrows and keys step through, a strip of thumbnails along the foot
+ * jumps to any photo, Escape closes.
+ */
 export const Lightbox = ({ photos, index, onIndex, label }: LightboxProps) => {
   const open = index !== null;
   const count = photos.length;
+  const strip = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -44,6 +48,13 @@ export const Lightbox = ({ photos, index, onIndex, label }: LightboxProps) => {
       document.documentElement.style.overflow = overflow;
     };
   }, [open, index, count, onIndex]);
+
+  // Keep the lit thumbnail in the middle of the strip as the photos change.
+  useEffect(() => {
+    if (index === null) return;
+    const thumb = strip.current?.children[index] as HTMLElement | undefined;
+    thumb?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+  }, [index]);
 
   if (!open) return null;
   const photo = photos[index];
@@ -73,13 +84,39 @@ export const Lightbox = ({ photos, index, onIndex, label }: LightboxProps) => {
         )}
       </div>
 
-      <div className="flex min-h-16 shrink-0 items-center justify-center px-6 py-4 text-center">
+      <div className="flex min-h-12 shrink-0 items-center justify-center px-6 pt-3 text-center">
         {photo.caption && (
           <Text variant="small" tone="inverse">
             {photo.caption}
           </Text>
         )}
       </div>
+
+      {/* Every photo, small, along the foot: the one shown is lit and kept in view; the others jump straight to.
+          Centred while it fits, scrolling sideways once it doesn't. */}
+      {count > 1 && (
+        <div className="shrink-0 overflow-x-auto px-4 pb-5 pt-2 [scrollbar-width:none] md:px-6">
+          <ul ref={strip} aria-label="All photos" className="mx-auto flex w-max gap-2 p-1">
+            {photos.map((p, i) => (
+              <li key={p.src} className="shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onIndex(i)}
+                  aria-label={`Photo ${i + 1} of ${count}`}
+                  aria-current={i === index ? "true" : undefined}
+                  className={cn(
+                    "block h-14 w-20 overflow-hidden rounded-chip ring-offset-2 ring-offset-deep transition duration-base ease-ds-out md:h-16 md:w-24",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-deep",
+                    i === index ? "opacity-100 ring-2 ring-on-deep" : "opacity-40 hover:opacity-80"
+                  )}
+                >
+                  <img src={p.src} alt="" loading="lazy" className="size-full object-cover" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>,
     document.body
   );

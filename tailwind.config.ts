@@ -18,6 +18,8 @@ export default {
       fontFamily: {
         serif: ['Figtree', 'system-ui', 'sans-serif'],
         sans: ['Figtree', 'system-ui', 'sans-serif'],
+        // Handwriting, for the odd playful note in a margin (the home hero's hints); never for content.
+        hand: ['Caveat', 'cursive'],
       },
       colors: {
         border: "hsl(var(--border))",

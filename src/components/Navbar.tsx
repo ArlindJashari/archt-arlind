@@ -12,8 +12,20 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
 
+  // Reading down, past the very top: on a villa page that hides the bar, and any move up brings it back. Small
+  // moves (under 6px) are ignored so a trackpad's jitter doesn't make it flicker.
+  const [readingDown, setReadingDown] = useState(false);
+
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > window.innerHeight - 120);
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > window.innerHeight - 120);
+      if (y <= 80) setReadingDown(false);
+      if (Math.abs(y - last) < 6) return;
+      if (y > 80) setReadingDown(y > last);
+      last = y;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -21,8 +33,13 @@ const Navbar = () => {
 
   // The home hero draws its own header, so the global bar only appears once the hero is scrolled past.
   const overHero = pathname === "/" && !scrolled && !isOpen;
-  // A villa's full-screen poster (a sunlit room) runs under the bar: until it is scrolled past, the bar is clear.
-  const overImage = pathname.startsWith("/villa/") && !scrolled && !isOpen;
+  // A villa's full-screen photograph (at dusk) runs under the bar: until it is scrolled past, the bar is clear, in light ink.
+  const onVilla = pathname.startsWith("/villa/");
+  const overImage = onVilla && !scrolled && !isOpen;
+  // Past it, the villa page is on the warm dark, so the bar is too: warm dark glass, cream ink.
+  const night = onVilla && !overImage;
+  // On a villa page the bar isn't sticky: it slides away while reading down and returns on the way back up.
+  const tucked = onVilla && readingDown && !isOpen;
   const active = navLinks.find((l) => pathname === l.to || pathname.startsWith(`${l.to}/`));
 
   return (
@@ -30,8 +47,12 @@ const Navbar = () => {
       <nav
         className={cn(
           "fixed inset-x-0 top-0 z-nav border-b transition-all duration-base ease-ds-out",
-          overImage ? "border-transparent bg-transparent text-ink" : "border-ink/10 bg-canvas/90 text-ink backdrop-blur-md",
-          overHero && "pointer-events-none -translate-y-full opacity-0"
+          overImage
+            ? "border-transparent bg-transparent text-on-image"
+            : night
+              ? "border-on-deep/10 bg-night/85 text-on-deep backdrop-blur-md"
+              : "border-ink/10 bg-canvas/90 text-ink backdrop-blur-md",
+          (overHero || tucked) && "pointer-events-none -translate-y-full opacity-0"
         )}
       >
         <Container className="flex h-[var(--ds-nav-h)] items-center justify-between">
@@ -52,15 +73,16 @@ const Navbar = () => {
             ))}
           </div>
 
+          {/* The villa page sets its own light and dark, so it offers no theme switch. */}
           <div className="hidden items-center gap-2 lg:flex">
-            <ThemeToggle />
-            <Button asChild size="sm">
+            {!onVilla && <ThemeToggle />}
+            <Button asChild size="sm" variant={onVilla ? "inverse" : undefined}>
               <Link to="/quiz">Discover your taste</Link>
             </Button>
           </div>
 
           <div className="flex items-center gap-1 lg:hidden">
-            <ThemeToggle />
+            {!onVilla && <ThemeToggle />}
             <MenuButton open={isOpen} onClick={() => setIsOpen(true)} />
           </div>
         </Container>

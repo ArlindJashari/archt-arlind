@@ -20,7 +20,9 @@ const preset: Partial<Config> = {
           ghost: channel("ink-ghost"),
         },
         "on-deep": channel("on-deep"),
-        "on-image": channel("on-image"),        danger: channel("danger"),
+        "on-image": channel("on-image"),
+        night: channel("night"),
+        danger: channel("danger"),
       },
       borderRadius: {
         frame: "var(--ds-radius-frame)",

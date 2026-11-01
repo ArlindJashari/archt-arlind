@@ -5,7 +5,7 @@ import PageLayout from "@/components/PageLayout";
 import { tasteArchetypes, villas } from "@/data/villas";
 import { format, isValid, parseISO } from "date-fns";
 import { OFF_SEASON_DISCOUNT, monthNames } from "@/lib/search";
-import { stayLabel } from "@/lib/booking";
+import { markRequested, stayLabel } from "@/lib/booking";
 import { Button, Container, Field, PageHeader, Section, SelectField, TextArea, TextField } from "@/design-system";
 
 const empty = { name: "", email: "", dates: "", guests: "", taste: "", location: "", link: "", message: "" };
@@ -37,6 +37,8 @@ const ContactPage = () => {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     toast.success(owner ? "Thank you. Our curators will review your property and be in touch." : "Thank you. Our team will be in touch within 24 hours.");
+    // A request for a villa is remembered for the visit, so its page says it is with us rather than asking again.
+    if (offerVilla && !owner) markRequested(offerVilla.id, { from: isValid(from) ? from : undefined, to: isValid(to) ? to : undefined, guests: guests ?? Math.min(2, offerVilla.guests) });
     setFormData(empty);
   };
 
