@@ -4,7 +4,7 @@ import type { Feeling } from "@/data/villas";
 
 /**
  * A moment of the chosen feeling: as a mood is picked (or the page opens on one), a handful of its emoji are tossed
- * up from the two bottom corners, hang there a moment and slowly fall away, all within about four and a half seconds. Never in
+ * up from the two bottom corners, hang there a moment and slowly fall away, all within about four seconds. Never in
  * the way: it takes no clicks, keeps clear of the centre where the villas are, removes itself when done, and stays
  * still for anyone who asks for reduced motion.
  */
@@ -26,7 +26,7 @@ export const FeelingBurst = ({ feeling }: { feeling?: Feeling }) => {
       const span = document.createElement("span");
       span.textContent = set[i % set.length];
       // Large, with a soft shadow so each one reads against photographs and the cream alike.
-      span.style.cssText = `position:absolute;bottom:-3rem;${fromLeft ? "left" : "right"}:${random(2, 10)}vw;font-size:${random(2.2, 3.4)}rem;line-height:1;opacity:0;filter:drop-shadow(0 6px 10px rgb(0 0 0 / 0.18));will-change:transform,opacity`;
+      span.style.cssText = `position:absolute;bottom:-3rem;${fromLeft ? "left" : "right"}:${random(2, 10)}vw;font-size:${random(1.8, 2.7)}rem;line-height:1;opacity:0;filter:drop-shadow(0 6px 10px rgb(0 0 0 / 0.18));will-change:transform,opacity`;
       el.append(span);
 
       // Tossed up and in toward the middle (quick), hung there drifting a little (most of the time), then a slow
@@ -34,7 +34,7 @@ export const FeelingBurst = ({ feeling }: { feeling?: Feeling }) => {
       const across = (fromLeft ? 1 : -1) * random(w * 0.08, w * 0.3);
       const rise = random(h * 0.35, h * 0.7);
       const turn = random(-40, 40);
-      const duration = random(3400, 4200);
+      const duration = random(3100, 3800);
       const delay = (i >> 1) * 90;
       const out = "cubic-bezier(0.22, 1, 0.36, 1)";
       span.animate(
