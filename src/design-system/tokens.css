@@ -17,7 +17,6 @@
   --ds-ink-ghost: 183 177 171; /* display placeholder text */
   --ds-on-deep: 241 236 230; /* text on the deep surface */
   --ds-on-image: 255 255 255; /* text on photography */
-
   /* Feedback (the only non-neutral colours; use sparingly) */
   --ds-danger: 190 52 45;
 

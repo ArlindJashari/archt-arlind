@@ -20,8 +20,7 @@ const preset: Partial<Config> = {
           ghost: channel("ink-ghost"),
         },
         "on-deep": channel("on-deep"),
-        "on-image": channel("on-image"),
-        danger: channel("danger"),
+        "on-image": channel("on-image"),        danger: channel("danger"),
       },
       borderRadius: {
         frame: "var(--ds-radius-frame)",
@@ -69,6 +68,16 @@ const preset: Partial<Config> = {
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
         // A message popping in: rises and grows from its corner (set transform-origin on the element).
+        // A photograph settling in: a slow push back from slightly close.
+        "ds-drift": {
+          "0%": { transform: "scale(1.08)" },
+          "100%": { transform: "scale(1)" },
+        },
+        // A band of words running sideways forever (its content is doubled, so -50% loops seamlessly).
+        "ds-marquee": {
+          "0%": { transform: "translateX(0)" },
+          "100%": { transform: "translateX(-50%)" },
+        },
         "ds-pop": {
           "0%": { opacity: "0", transform: "translateY(8px) scale(0.92)" },
           "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
@@ -83,6 +92,8 @@ const preset: Partial<Config> = {
         "ds-caret": "ds-caret 1.1s steps(1) infinite",
         "ds-rise": "ds-rise var(--ds-dur-slow) var(--ds-ease-out) both",
         "ds-pop": "ds-pop var(--ds-dur-base) var(--ds-ease-out) both",
+        "ds-drift": "ds-drift 14s var(--ds-ease-out) both",
+        "ds-marquee": "ds-marquee 40s linear infinite",
         "ds-typing": "ds-typing 1.2s ease-in-out infinite",
       },
     },

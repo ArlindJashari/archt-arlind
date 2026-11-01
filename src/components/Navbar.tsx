@@ -21,13 +21,16 @@ const Navbar = () => {
 
   // The home hero draws its own header, so the global bar only appears once the hero is scrolled past.
   const overHero = pathname === "/" && !scrolled && !isOpen;
+  // A villa's full-screen poster (a sunlit room) runs under the bar: until it is scrolled past, the bar is clear.
+  const overImage = pathname.startsWith("/villa/") && !scrolled && !isOpen;
   const active = navLinks.find((l) => pathname === l.to || pathname.startsWith(`${l.to}/`));
 
   return (
     <>
       <nav
         className={cn(
-          "fixed inset-x-0 top-0 z-nav border-b border-ink/10 bg-canvas/90 text-ink backdrop-blur-md transition-all duration-base ease-ds-out",
+          "fixed inset-x-0 top-0 z-nav border-b transition-all duration-base ease-ds-out",
+          overImage ? "border-transparent bg-transparent text-ink" : "border-ink/10 bg-canvas/90 text-ink backdrop-blur-md",
           overHero && "pointer-events-none -translate-y-full opacity-0"
         )}
       >

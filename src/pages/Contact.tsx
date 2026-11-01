@@ -3,7 +3,9 @@ import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import PageLayout from "@/components/PageLayout";
 import { tasteArchetypes, villas } from "@/data/villas";
+import { format, isValid, parseISO } from "date-fns";
 import { OFF_SEASON_DISCOUNT, monthNames } from "@/lib/search";
+import { stayLabel } from "@/lib/booking";
 import { Button, Container, Field, PageHeader, Section, SelectField, TextArea, TextField } from "@/design-system";
 
 const empty = { name: "", email: "", dates: "", guests: "", taste: "", location: "", link: "", message: "" };
@@ -12,14 +14,24 @@ const ContactPage = () => {
   const [searchParams] = useSearchParams();
   // ?topic=property turns the page into the property-owner enquiry.
   const owner = searchParams.get("topic") === "property";
-  // ?villa=<id>&offer=<month> comes from an off-season offer: the request is written for the guest.
+  // ?villa=<id> comes from a villa page: with &offer=<month> from an off-season offer, with &from, &to and
+  // &guests from its booking bar. Either way the request is written out for the guest.
   const offerVilla = villas.find((v) => v.id === searchParams.get("villa"));
   const offerMonth = monthNames[Number(searchParams.get("offer")) - 1];
-  const [formData, setFormData] = useState(() =>
-    offerVilla && offerMonth
-      ? { ...empty, dates: offerMonth, message: `I'd like to stay at ${offerVilla.name} in ${offerMonth}, at the off-season rate (${Math.round(OFF_SEASON_DISCOUNT * 100)}% less).` }
-      : empty
-  );
+  const from = parseISO(searchParams.get("from") ?? "");
+  const to = parseISO(searchParams.get("to") ?? "");
+  const guests = Number(searchParams.get("guests")) || undefined;
+  const [formData, setFormData] = useState(() => {
+    if (offerVilla && offerMonth) {
+      return { ...empty, dates: offerMonth, message: `I'd like to stay at ${offerVilla.name} in ${offerMonth}, at the off-season rate (${Math.round(OFF_SEASON_DISCOUNT * 100)}% less).` };
+    }
+    if (offerVilla && isValid(from) && isValid(to)) {
+      const dates = stayLabel({ from, to });
+      const who = guests ? `, for ${guests} ${guests === 1 ? "guest" : "guests"}` : "";
+      return { ...empty, dates, guests: guests ? String(guests) : "", message: `I'd like to book ${offerVilla.name}, ${dates} ${format(to, "yyyy")}${who}.` };
+    }
+    return empty;
+  });
   const set = (key: keyof typeof empty) => (e: { target: { value: string } }) => setFormData({ ...formData, [key]: e.target.value });
 
   const handleSubmit = (e: FormEvent) => {
