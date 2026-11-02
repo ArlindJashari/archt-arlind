@@ -14,25 +14,31 @@ export interface HandNoteProps extends Omit<HTMLAttributes<HTMLDivElement>, "chi
 }
 
 /**
- * A note written in a margin: a few words in grey handwriting (font-hand), a little tilted, with a drawn arrow
- * curling toward what it points at. For playful asides beside photographs and lines, never for content people need.
+ * A note written in a margin, in the home hero's hand: a few words in light grey handwriting (font-hand, its one
+ * weight), a little tilted, with the same looped, drawn arrow curling toward what it points at. For playful asides
+ * beside photographs and lines, never for content people need.
  */
 export const HandNote = ({ children, arrow, arrowFirst, turn = -4, className, style, ...props }: HandNoteProps) => {
   const svg = arrow && (
-    // Drawn going down and curling right; mirrored and flipped for the other directions.
+    // Drawn as on the home hero (a small loop, then a curl up and to the right); mirrored and flipped for the rest.
     <svg
-      viewBox="0 0 40 48"
+      viewBox="0 0 90 56"
       fill="none"
       aria-hidden
-      className={cn("h-[1.9em] w-auto shrink-0 overflow-visible text-ink-subtle", arrow.endsWith("left") && "-scale-x-100", arrow.startsWith("up") && "-scale-y-100")}
+      className={cn("h-[1.9em] w-auto shrink-0 overflow-visible text-ink-subtle/60", arrow.endsWith("left") && "-scale-x-100", arrow.startsWith("down") && "-scale-y-100")}
     >
-      <path d="M8 2 C 2 14, 4 30, 16 38 C 22 42, 30 42, 36 40" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M29 34 L36 40 L28 44" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M6 50 C 10 34, 22 26, 36 28 C 48 30, 50 40, 42 42 C 34 44, 34 30, 46 20 C 56 12, 70 9, 84 8" stroke="currentColor" strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M74 2 L85 8 L75 15" stroke="currentColor" strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
   return (
-    <div className={cn("pointer-events-none flex items-center gap-1 font-hand leading-[1.05] text-ink-soft", arrowFirst && "flex-row-reverse", className)} style={{ rotate: `${turn}deg`, ...style }} {...props}>
-      <span className="whitespace-pre-line">{children}</span>
+    <div
+      className={cn("pointer-events-none flex items-center gap-1.5 font-hand font-normal leading-none text-ink-subtle/80", arrowFirst && "flex-row-reverse", className)}
+      // The home hero's size: in step with the page's board unit, between 16 and 23px.
+      style={{ fontSize: "clamp(16px, calc(var(--ds-u) * 11.5), 23px)", rotate: `${turn}deg`, ...style }}
+      {...props}
+    >
+      <span className="whitespace-pre-line leading-[1.1]">{children}</span>
       {svg}
     </div>
   );

@@ -9,6 +9,8 @@ import snowDeparture from "@/assets/letter-snow-departure.jpg";
 import motorbikeRide from "@/assets/letter-motorbike-ride.jpg";
 import pierJump from "@/assets/letter-pier-jump.jpg";
 import longTable from "@/assets/letter-long-table.jpg";
+import pastelSky from "@/assets/philosophy-sky.jpg";
+import crumpledPaper from "@/assets/philosophy-paper.jpg";
 import { navLinks } from "@/lib/nav";
 import { Button, HandNote, Logo, MenuButton, MenuOverlay, Stage, Text, cn, type HandNoteProps } from "@/design-system";
 
@@ -19,10 +21,10 @@ import { Button, HandNote, Logo, MenuButton, MenuOverlay, Stage, Text, cn, type 
  * at the end, the sky opens up and the board signs off.
  */
 
-// Free under the Unsplash License, from Unsplash's image CDN: soft white clouds on a pale blue sky (Viktor Mogilat).
-const clouds = "https://images.unsplash.com/photo-1603376277241-70b32265cf10?auto=format&fit=crop&w=2000&q=80";
-// A blank sheet of aged yellow paper, softly stained and creased (Divya M), same licence and CDN.
-const oldPaper = "https://images.unsplash.com/photo-1595232208179-d8cf4ca455fc?auto=format&fit=crop&w=1600&q=80";
+// The sky: pastel clouds melting from blue at the top to pink below (from Pinterest, by Design & Art).
+const clouds = pastelSky;
+// The letter: a blank sheet of softly crumpled paper (from Pinterest, by Vinko Visuals).
+const oldPaper = crumpledPaper;
 
 // Below this the board is read downwards, as a story, rather than held and slid sideways.
 const PHONE = "(max-width: 767px)";
@@ -65,7 +67,7 @@ const Note = ({ lag = 0.25, first, className, style, ...props }: HandNoteProps &
       data-in
       data-lag={lag}
       className={cn(enter.className, className)}
-      style={{ ...enter.style, ...style, clipPath: "inset(-30% calc((1 - var(--in, 1)) * 100%) -30% -30%)" }}
+      style={{ ...enter.style, ...style, clipPath: "inset(-30% calc((1 - var(--in, 1)) * 130% - 30%) -30% -30%)" }}
       {...props}
     />
   );
@@ -205,13 +207,13 @@ const PhilosophyPage = () => {
               {/* 1 — Where you stay: the opening line, a small pill, two snapshots, and "read on". */}
               <Panel className="max-md:pt-28 md:w-[62rem]">
                 {/* Behind it all, a blank sheet of old paper, as the clouds are at the end: an aged letter with nothing
-                    written yet, its stains and creases multiplied into the cream and faded out on every side. */}
+                    written yet, its creases multiplied into the cream and faded out on every side. */}
                 <img
                   data-bg
                   src={oldPaper}
                   alt=""
                   aria-hidden
-                  className="pointer-events-none absolute left-[3rem] top-[9%] h-[80%] w-[32rem] rotate-[-5deg] object-cover opacity-45 mix-blend-multiply motion-safe:animate-ds-drift [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent),linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)] max-md:left-[5%] max-md:top-[2%] max-md:h-[62%] max-md:w-[90%]"
+                  className="pointer-events-none absolute left-[3rem] top-[9%] h-[80%] w-[32rem] rotate-[-5deg] object-cover opacity-50 mix-blend-multiply motion-safe:animate-ds-drift [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent),linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)] max-md:left-[5%] max-md:top-[2%] max-md:h-[62%] max-md:w-[90%]"
                 />
                 <div className="absolute left-8 top-[34%] w-[17rem] md:left-14">
                   <Statement first={150} strong="Where you stay" rest="shapes the way you see the world, and yourself." />
@@ -221,14 +223,14 @@ const PhilosophyPage = () => {
                 </div>
                 <Snap src={dockDive} alt="Two boys diving off a wooden dock into a lake, a dog and a friend watching" turn={-4} depth={0.04} first={250} className="left-[24rem] top-[17%] h-[11.5rem] w-[17rem] md:left-[27rem]" />
                 <Snap src={ponyRiver} alt="A boy riding a pony through a river, two dogs swimming beside them" turn={5} depth={-0.03} first={400} className="left-[21rem] top-[44%] h-[15rem] w-[11.5rem] md:left-[23rem]" />
-                <Note first={700} arrow="down-right" turn={-6} className="absolute bottom-[14%] left-[12rem] text-title md:left-[15rem]">
+                <Note first={700} arrow="down-right" turn={-6} className="absolute bottom-[14%] left-[12rem] md:left-[15rem]">
                   read on
                 </Note>
               </Panel>
 
               {/* 2 — Our story: a note, the paragraph, and the first of the next snapshots peeking in. */}
               <Panel className="w-[34rem]">
-                <Note arrow="down-right" turn={-8} className="absolute left-0 top-[24%] text-title">
+                <Note arrow="down-right" turn={-8} className="absolute left-0 top-[24%]">
                   {"a few words\nfrom us"}
                 </Note>
                 <Statement
@@ -240,16 +242,16 @@ const PhilosophyPage = () => {
 
               {/* 3 — What a place gives: three snapshots with captions, then the belief, softer then firm. */}
               <Panel className="w-[60rem]">
-                <Note turn={-3} className="absolute left-[3rem] top-[17%] text-title">
+                <Note turn={-3} className="absolute left-[3rem] top-[17%]">
                   slow mornings
                 </Note>
                 {/* In reading order (which is how phones show it): each caption next to its snapshot. */}
                 <Snap src={estateHorses} alt="Tea set out by a lake, horses grazing before a brick manor" turn={-3} depth={0.05} className="left-0 top-[24%] h-[15.5rem] w-[11rem]" />
                 <Snap src={motorbikeRide} alt="A couple riding a motorbike along a palm-lined road, hair in the wind" turn={4} depth={-0.04} className="left-[8rem] top-[40%] h-[12rem] w-[10rem]" />
-                <Note arrow="up-left" arrowFirst turn={-4} className="absolute left-[8rem] top-[70%] text-title">
+                <Note arrow="up-left" arrowFirst turn={-4} className="absolute left-[8rem] top-[70%]">
                   {"the long way\nround"}
                 </Note>
-                <Note arrow="down-left" arrowFirst turn={-2} className="absolute left-[21rem] top-[15%] text-title">
+                <Note arrow="down-left" arrowFirst turn={-2} className="absolute left-[21rem] top-[15%]">
                   tables that stay late
                 </Note>
                 <Snap src={longTable} alt="Family and friends laughing around a long table by a lake" turn={6} depth={0.07} className="left-[17rem] top-[26%] h-[15rem] w-[11rem]" />
@@ -259,7 +261,7 @@ const PhilosophyPage = () => {
                   strong="It is about understanding your taste, your sense of beauty, and how you want to feel."
                   className="absolute left-[33rem] top-[33%] w-[20rem]"
                 />
-                <Note arrow="up-left" arrowFirst turn={8} className="absolute left-[50rem] top-[62%] text-title">
+                <Note arrow="up-left" arrowFirst turn={8} className="absolute left-[50rem] top-[62%]">
                   {"why we made\narchtaste"}
                 </Note>
               </Panel>
@@ -268,7 +270,7 @@ const PhilosophyPage = () => {
               <Panel className="w-[52rem]">
                 <Snap src={snowDeparture} alt="Two small dogs beside a vintage convertible and luggage in the snow" turn={-5} depth={0.05} className="left-[2rem] top-[22%] h-[12rem] w-[16rem]" />
                 <Snap src={pierJump} alt="Friends and a dog leaping off a wooden pier into the water" turn={4} depth={-0.04} className="left-[9rem] top-[47%] h-[13rem] w-[11rem]" />
-                <Note arrow="up-left" arrowFirst turn={-5} className="absolute left-[21rem] top-[70%] text-title">
+                <Note arrow="up-left" arrowFirst turn={-5} className="absolute left-[21rem] top-[70%]">
                   {"beauty is\npersonal"}
                 </Note>
                 <Statement
@@ -286,7 +288,7 @@ const PhilosophyPage = () => {
                   src={clouds}
                   alt=""
                   loading="lazy"
-                  className="absolute inset-y-0 right-0 h-full w-[85%] object-cover opacity-90 motion-safe:animate-ds-drift [mask-image:linear-gradient(to_right,transparent,black_55%),linear-gradient(to_bottom,black_70%,transparent)] [mask-composite:intersect]"
+                  className="absolute inset-y-0 right-0 h-full w-[85%] object-cover object-[50%_55%] opacity-90 motion-safe:animate-ds-drift [mask-image:linear-gradient(to_right,transparent,black_55%),linear-gradient(to_bottom,black_70%,transparent)] [mask-composite:intersect]"
                 />
                 <div className="absolute left-[10%] top-[30%] w-[19rem]">
                   <Statement softFirst rest="Because sometimes the right place gives you space to reconnect, and to return with a different perspective." strong="" />
