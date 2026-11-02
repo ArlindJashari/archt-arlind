@@ -30,3 +30,4 @@ export { Drawer, type DrawerProps } from "./components/Drawer";
 export { Lightbox, type LightboxPhoto, type LightboxProps } from "./components/Lightbox";
 export { Eyebrow } from "./components/Eyebrow";
 export { ImageFrame } from "./components/ImageFrame";
+export { HandNote, type HandNoteProps } from "./components/HandNote";
