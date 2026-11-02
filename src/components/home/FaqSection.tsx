@@ -11,7 +11,7 @@ const faqs = [
   },
   {
     q: "What is included with a stay?",
-    a: "Every stay comes with a dedicated concierge. A private chef, transfers, wellness or excursions can be arranged on request.",
+    a: "Each villa's page lists what the house includes, from its pool to its kitchen. If something matters to you, ask us before you book: we check it with the house and reply within 24 hours.",
   },
   {
     q: "How does the taste quiz work?",

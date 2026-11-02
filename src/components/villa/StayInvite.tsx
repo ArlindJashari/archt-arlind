@@ -1,3 +1,4 @@
+import { askLink } from "@/lib/features";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
@@ -24,8 +25,8 @@ const primary = "flex items-center gap-2 rounded-full bg-canvas px-6 py-3 text-s
 const secondary = "flex items-center rounded-full border border-on-deep/30 px-6 py-3 text-small font-semibold transition-colors duration-fast hover:border-on-deep/70";
 
 const Concierge = ({ main }: { main?: boolean }) => (
-  <Link to="/concierge" className={main ? primary : secondary}>
-    Ask our concierge
+  <Link to={askLink.to} className={main ? primary : secondary}>
+    {askLink.label}
     {main && <ArrowRight className="size-4" />}
   </Link>
 );
@@ -119,7 +120,7 @@ export const StayInvite = ({ villa, state, offerMonth }: { villa: Villa; state: 
       body: requested && (
         <p>
           A curator who knows {villa.name} is checking {requested.from ? stayLabel(requested) : "the house"} for {guestsLabel(requested.guests)}, and will reply within 24 hours. Anything you'd like
-          arranged in the meantime, ask our concierge.
+          arranged in the meantime, just let us know.
         </p>
       ),
       actions: (

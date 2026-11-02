@@ -1,3 +1,4 @@
+import { conciergeOpen } from "@/lib/features";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, X } from "lucide-react";
@@ -42,7 +43,7 @@ const tasteCardSizes: [number, number][] = [
 const footerLinks = [
   { to: "/quiz", label: "/ Take the taste quiz" },
   { to: "/collections", label: "Collections" },
-  { to: "/concierge", label: "Concierge" },
+  ...(conciergeOpen ? [{ to: "/concierge", label: "Concierge" }] : []),
   { to: "/philosophy", label: "Our Philosophy" },
 ];
 

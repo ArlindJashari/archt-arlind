@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import { ThemeProvider } from "next-themes";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { conciergeOpen } from "@/lib/features";
 import Index from "./pages/Index";
 import QuizIntro from "./pages/QuizIntro";
 import Quiz from "./pages/Quiz";
@@ -48,7 +49,8 @@ const App = () => {
           <Route path="/collections" element={<Collections />} />
           <Route path="/explore" element={<ExploreRedirect />} />
           <Route path="/collections/:id" element={<Navigate to="/collections" replace />} />
-          <Route path="/concierge" element={<Concierge />} />
+          {/* Paused for now (lib/features): the address sends people home. */}
+          <Route path="/concierge" element={conciergeOpen ? <Concierge /> : <Navigate to="/" replace />} />
           <Route path="/journal" element={<Journal />} />
           <Route path="/philosophy" element={<Philosophy />} />
           <Route path="/about" element={<Navigate to="/philosophy" replace />} />

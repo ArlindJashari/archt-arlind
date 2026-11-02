@@ -1,3 +1,4 @@
+import { askLink } from "@/lib/features";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Check } from "lucide-react";
@@ -8,13 +9,13 @@ import { Board, SectionIntro, r } from "./board";
 
 const cardPhoto = photos.rockPool;
 
-const checklist = ["Private chef and in-villa dining on request.", "Airport transfers arranged for you.", "Local experiences, curated to your taste."];
+const checklist = ["Availability confirmed within 24 hours.", "Honest answers about every house.", "Local tips for the area, on request."];
 
 // Chat bubbles on the phone: position inside a 490-unit scene centred in the card, width, tone.
 const bubbles = [
-  { x: 222, y: 114, w: 193, dark: true, text: "Good morning! Anything we can arrange for tomorrow?" },
-  { x: 76, y: 177, w: 195, dark: false, text: "A sunrise walk in the dunes, maybe?" },
-  { x: 175, y: 236, w: 239, dark: true, text: "Done: your guide is at the door at 5:30, coffee on the ridge." },
+  { x: 222, y: 114, w: 193, dark: true, text: "Good news: The Pine Path is free on your dates." },
+  { x: 76, y: 177, w: 195, dark: false, text: "Can we walk to the beach from the house?" },
+  { x: 175, y: 236, w: 239, dark: true, text: "Yes, a private path through the pines, five minutes." },
 ];
 
 // The conversation plays out step by step: odd steps show a typing indicator, even steps the message.
@@ -73,7 +74,7 @@ const ChatBubbles = () => {
         <span
           key={typing.text}
           className={cn("absolute flex animate-ds-pop items-center shadow-float", typing.dark ? "origin-top-right bg-ink text-canvas" : "origin-top-left bg-canvas text-ink")}
-          // Dark (concierge) messages sit right-aligned, so their indicator hugs the bubble's right edge.
+          // Dark (our) messages sit right-aligned, so their indicator hugs the bubble's right edge.
           style={{ top: r(typing.y), ...(typing.dark ? { left: `calc(${r(typing.x + typing.w)} - ${r(52)})` } : { left: r(typing.x) }), width: r(52), height: r(30), padding: `0 ${r(12)}`, gap: r(4), borderRadius: r(12) }}
         >
           {[0, 150, 300].map((d) => (
@@ -85,7 +86,7 @@ const ChatBubbles = () => {
   );
 };
 
-/** "Ready": planning your stay with the concierge. Matches the reference at both its tablet and desktop layouts. */
+/** "Ready": planning your stay with us. Matches the reference at both its tablet and desktop layouts. */
 const ReadySection = () => (
   <Board>
     <SectionIntro label="Ready">
@@ -120,7 +121,7 @@ const ReadySection = () => (
 
       <div className="mt-[calc(34*var(--r))] md:col-span-2 min-[1200px]:col-span-1 min-[1200px]:ml-[calc(34*var(--r))] min-[1200px]:mt-0 min-[1200px]:pt-[calc(70*var(--r))]">
         <p className="max-w-[calc(500*var(--r))] font-medium" style={{ fontSize: r(18), lineHeight: 1.3, letterSpacing: "-0.03em" }}>
-          Every stay comes with a dedicated concierge who knows the villa and the region, from the first enquiry to the last morning.
+          Real people who know the villas answer you, from the first question to the day you arrive, usually within 24 hours.
         </p>
 
         <ul className="flex flex-col" style={{ marginTop: r(24), gap: r(8) }}>
@@ -137,7 +138,7 @@ const ReadySection = () => (
             <Link to="/contact">Plan my stay</Link>
           </Button>
           <Button asChild shape="pill" size="icon">
-            <Link to="/concierge" aria-label="About the concierge">
+            <Link to={askLink.to} aria-label={askLink.label}>
               <ArrowUpRight className="size-4" />
             </Link>
           </Button>

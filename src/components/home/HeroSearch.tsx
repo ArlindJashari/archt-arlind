@@ -1,3 +1,4 @@
+import { askLink } from "@/lib/features";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -369,8 +370,8 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
     </Button>
   ) : (
     <Button asChild shape="pill">
-      <Link to="/concierge">
-        Ask our concierge
+      <Link to={askLink.to}>
+        {askLink.label}
         <ArrowRight className="size-4" />
       </Link>
     </Button>
@@ -427,7 +428,7 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
         {stuck && (
           <div className="flex animate-ds-rise flex-col gap-3">
             <Text variant="small" tone="soft">
-              Tell us a feeling, a place or who is coming, or let our concierge take it from here.
+              Tell us a feeling, a place or who is coming, or write to us and we'll take it from here.
             </Text>
             <div className="flex flex-wrap gap-2">
               {starterLines.slice(0, 3).map((line) => (
@@ -436,8 +437,8 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
                 </ChoiceChip>
               ))}
               <Button asChild size="sm" variant="ghost" shape="pill">
-                <Link to="/concierge">
-                  Ask our concierge
+                <Link to={askLink.to}>
+                  {askLink.label}
                   <ArrowRight className="size-3.5" />
                 </Link>
               </Button>
@@ -450,8 +451,8 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
           <div className="animate-ds-rise rounded-card border border-dashed border-ink/20 px-4 py-3">
             <Text variant="small" tone="soft">
               {tooMany
-                ? `For ${filters.guests} guests, our concierge brings neighbouring houses together, so everyone stays as one party.`
-                : "This combination is one for our concierge, who knows houses beyond the collection."}
+                ? `For ${filters.guests} guests, we can bring neighbouring houses together, so everyone stays as one party.`
+                : "This combination is one for us: we know houses beyond the collection."}
             </Text>
           </div>
         )}

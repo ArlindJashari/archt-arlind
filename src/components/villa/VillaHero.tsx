@@ -1,3 +1,4 @@
+import { askLink } from "@/lib/features";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, CalendarDays, Check, Images, Users } from "lucide-react";
 import type { Villa } from "@/data/villas";
@@ -163,9 +164,9 @@ export const VillaHero = ({ villa, photo, photos, onPhotos, stay, requested }: {
               <Link to={`/contact?villa=${villa.id}`}>Make an inquiry</Link>
             </Button>
             <Text as="p" variant="caption" tone="soft" className="text-center">
-              Or ask{" "}
-              <Link to="/concierge" className="font-medium text-ink underline-offset-4 hover:underline">
-                our concierge
+              Or{" "}
+              <Link to={askLink.to} className="font-medium text-ink underline-offset-4 hover:underline">
+                {askLink.label.toLowerCase()}
               </Link>
             </Text>
           </aside>

@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, BadgeCheck, Compass, ConciergeBell, Ruler } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Compass, MessageCircle, Ruler } from "lucide-react";
 import { photos, type Photo, type PhotoId } from "@/data/taste/imagery";
 import { Button, Container, cn } from "@/design-system";
 
@@ -15,7 +15,7 @@ const featured = photos.rivieraPool;
 const features = [
   { icon: BadgeCheck, label: "In-person visits" },
   { icon: Ruler, label: "Five criteria" },
-  { icon: ConciergeBell, label: "Concierge included" },
+  { icon: MessageCircle, label: "Real people reply" },
 ];
 
 // Fanned photos: centre point inside the card, rotation. Sizes are 68 x 88 board units.

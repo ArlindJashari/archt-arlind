@@ -248,7 +248,7 @@ const CollectionsPage = () => {
                 No villas match this combination
               </Text>
               <Text variant="body" tone="soft" className="mb-8">
-                Loosen a filter, or let our concierge search beyond the collection.
+                Loosen a filter, or write to us: we know houses beyond the collection.
               </Text>
               <Button variant="outline" shape="pill" onClick={() => setFilters({})}>
                 Clear filters

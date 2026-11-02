@@ -97,7 +97,7 @@ const VillaDetail = () => {
         strengths={strengths}
       />
 
-      <Services items={included.slice(0, 9)} promise="A house visited and chosen in person by our curators. Every stay arranged around you, by a concierge who knows the house." />
+      <Services items={included.slice(0, 9)} promise="A house visited and chosen in person by our curators, who know it well and answer your questions within 24 hours." />
 
       {gallery.length > 1 && <Gallery photos={all} onOpen={(i) => open(all, i)} />}
 

@@ -52,7 +52,7 @@ const ContactPage = () => {
             lead={
               owner
                 ? "archtaste is a curated portfolio, not a marketplace. Tell us about your villa and our curators will review it against our five criteria: architecture, design language, atmosphere, spatial experience and hospitality."
-                : "Tell us about your ideal stay and our concierge team will craft a tailored recommendation within 24 hours."
+                : "Tell us about your ideal stay and we'll reply with a tailored recommendation within 24 hours."
             }
           />
 

@@ -1,3 +1,4 @@
+import { conciergeOpen } from "@/lib/features";
 import { Link } from "react-router-dom";
 import { Container, Logo, Text } from "@/design-system";
 import meadow from "@/assets/footer-meadow.jpg";
@@ -14,7 +15,7 @@ const columns: { title: string; links: { to?: string; label: string }[] }[] = [
   {
     title: "Services",
     links: [
-      { to: "/concierge", label: "Concierge" },
+      ...(conciergeOpen ? [{ to: "/concierge", label: "Concierge" }] : []),
       { to: "/contact", label: "Plan my stay" },
       { to: "/contact?topic=property", label: "List your villa" },
     ],
