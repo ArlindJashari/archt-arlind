@@ -32,6 +32,16 @@
   --ds-spectrum-8: 110 168 250; /* ocean */
   --ds-spectrum-9: 206 172 252; /* lavender */
 
+  /* Moods: a pastel for each feeling, washed in at the top of its collection and faded into the page. Chosen to
+     sit softly on the cream (and, much fainter, on the warm dark). Surfaces only, never text. */
+  --ds-mood-celebrate: 246 200 188; /* peach-rose: a toast at golden hour */
+  --ds-mood-disconnect: 196 214 226; /* misty blue: sea and sky */
+  --ds-mood-inspired: 214 202 236; /* lavender: a studio at dusk */
+  --ds-mood-nature: 198 220 192; /* sage: leaves and morning grass */
+  --ds-mood-family: 246 216 178; /* apricot: long lunches in the sun */
+  --ds-mood-privacy: 216 206 188; /* warm sand: stone walls and silence */
+  --ds-mood-strength: 0.7; /* how strong the wash is where it begins */
+
   /* Radius */
   --ds-radius-frame: clamp(18px, 2.4vw, 32px); /* framed stage corners */
   --ds-radius-tile: clamp(10px, 1.2vw, 18px); /* images and media tiles */
@@ -46,7 +56,8 @@
   --ds-gutter: calc(36 * var(--ds-u)); /* page side padding */
   --ds-section-y: clamp(64px, 9vw, 140px); /* vertical rhythm between sections */
   --ds-container: none; /* no cap: as wide as the hero */
-  --ds-nav-h: 4rem; /* the fixed navbar on inner pages (5rem from md) */
+  /* The header every page shares, as the home hero draws it: 27 board pixels from the top, a row 56 tall. */
+  --ds-nav-h: calc(27 * var(--ds-u) + max(56px, calc(56 * var(--ds-u))));
 
   /* Type scale (fluid) */
   --ds-text-display-xl: clamp(2.75rem, 0.8rem + 5.4vw, 6.25rem);
@@ -75,13 +86,8 @@
   --ds-z-toast: 100;
 }
 
-@media (min-width: 768px) {
-  :root {
-    --ds-nav-h: 5rem;
-  }
-}
-
 .dark {
+  --ds-mood-strength: 0.16;
   --ds-backdrop: 43 40 36;
   --ds-canvas: 27 25 23;
   --ds-canvas-sunk: 43 40 36;

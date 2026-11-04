@@ -521,11 +521,7 @@ const HeroSection = () => {
             style={{ gridTemplateRows: searching ? "0fr" : "1fr", opacity: searching ? 0 : 1 }}
           >
           <div ref={vibesRef} className="min-h-0 overflow-hidden">
-          <p className="font-semibold animate-fade-in" style={{ marginTop: u(27), fontSize: text(8), lineHeight: 1.2, animationDelay: "0.25s" }}>
-            Showcasing the vibe
-          </p>
-
-          <div className="no-scrollbar flex items-start overflow-x-auto" style={{ marginTop: u(12), marginInline: `calc(-1 * ${u(36)})`, padding: `0 ${u(36)}`, gap: u(8) }}>
+          <div className="no-scrollbar flex items-start overflow-x-auto" style={{ marginTop: u(27), marginInline: `calc(-1 * ${u(36)})`, padding: `0 ${u(36)}`, gap: u(8) }}>
             {vibeCards.map((t, i) => (
               <Link
                 key={t.id}

@@ -11,20 +11,22 @@ export interface VillaResultProps extends Omit<ComponentPropsWithoutRef<typeof L
   /** Lit by the arrow keys (the hero's search). */
   active?: boolean;
   priority?: boolean;
+  /** The vibe cards' shape (Collections): a tall photograph, the details in captions under it. */
+  tall?: boolean;
 }
 
 /**
  * A villa as the hero's search and Collections show it: the photograph, then its name, place, size and price,
  * always in view. One crop for every villa, so the rows of a grid line up.
  */
-export const VillaResult = ({ villa, offerMonth, active, priority, className, ...link }: VillaResultProps) => (
+export const VillaResult = ({ villa, offerMonth, active, priority, tall, className, ...link }: VillaResultProps) => (
   <Link
     to={offerMonth ? `/villa/${villa.id}?offer=${offerMonth}` : `/villa/${villa.id}`}
     {...link}
     className={cn("group block min-w-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink", className)}
   >
     {/* Hover, or the arrow keys, lift the photograph. */}
-    <div className="relative aspect-[4/3] overflow-hidden rounded-tile bg-canvas-sunk">
+    <div className={cn("relative overflow-hidden rounded-tile bg-canvas-sunk", tall ? "aspect-[3/4]" : "aspect-[4/3]")}>
       <img src={villa.image} alt="" loading={priority ? "eager" : "lazy"} className={cn("size-full object-cover transition-transform duration-slow ease-ds-out group-hover:scale-105", active && "scale-105")} />
       {offerMonth && (
         <span className="absolute left-3 top-3 rounded-full bg-ink px-2.5 py-1 text-micro font-semibold text-canvas">
@@ -32,7 +34,7 @@ export const VillaResult = ({ villa, offerMonth, active, priority, className, ..
         </span>
       )}
     </div>
-    <Text variant="small" weight="semibold" className={cn("mt-3 truncate underline-offset-4", active && "underline")}>
+    <Text variant={tall ? "caption" : "small"} weight="semibold" className={cn("truncate underline-offset-4", tall ? "mt-2" : "mt-3", active && "underline")}>
       {villa.name}
     </Text>
     <Text variant="caption" tone="soft" className="truncate">

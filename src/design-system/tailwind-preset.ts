@@ -84,6 +84,12 @@ const preset: Partial<Config> = {
           "0%": { opacity: "0", transform: "translateY(8px) scale(0.92)" },
           "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
         },
+        // A wash of colour breathing: it reaches a little further down the page and draws back, softening as it
+        // goes (set transform-origin at the top). Slow and endless, never asking to be looked at.
+        "ds-breathe": {
+          "0%": { transform: "scaleY(1)", opacity: "1" },
+          "100%": { transform: "scaleY(1.16)", opacity: "0.82" },
+        },
         // One dot of a typing indicator; stagger three dots with animation-delay.
         "ds-typing": {
           "0%, 60%, 100%": { opacity: "0.35", transform: "translateY(0)" },
@@ -97,6 +103,7 @@ const preset: Partial<Config> = {
         "ds-drift": "ds-drift 14s var(--ds-ease-out) both",
         "ds-marquee": "ds-marquee 40s linear infinite",
         "ds-typing": "ds-typing 1.2s ease-in-out infinite",
+        "ds-breathe": "ds-breathe 9s ease-in-out infinite alternate",
       },
     },
   },

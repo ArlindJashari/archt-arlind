@@ -3,21 +3,19 @@ import { useSearchParams } from "react-router-dom";
 import PageLayout from "@/components/PageLayout";
 import FeelingIcon from "@/components/FeelingIcon";
 import { VillaResult } from "@/components/VillaResult";
-import { VibeStrip } from "@/components/VibeStrip";
+import { MoodWash } from "@/components/search/MoodWash";
 import { feelingName } from "@/components/VillaFilterFields";
-import { FeelingBurst } from "@/components/search/FeelingBurst";
 import { BarDivider, ChoiceChip, Choices, Control, GuestsStepper, ResultsHeading, Token, VillaGrid } from "@/components/search/SearchParts";
 import { euros, villaCount } from "@/components/search/format";
 import { lineGap, lineStyle, lineTop } from "@/components/search/line";
 import { feelings, tasteArchetypes } from "@/data/villas";
-import { pickVibes, vibesHeading } from "@/data/vibes";
 import { bedroomSteps, budgetSteps, companyLabel, countries, filterVillas, fromParams, mustHaves, priceBands, rankVillas, themeById, toParams, type Filters, type MustHave } from "@/lib/search";
 import { Button, Container, Section, Text } from "@/design-system";
 
 /**
  * Collections: the hero's search, as a page. The same line on top (what is being looked for, large and light),
  * the same quiet bar of what is chosen and the controls that change it, each opening its choices under the bar
- * as the hero's do (no drawer), then the vibe's moments and the villas that fit, in the same grid.
+ * as the hero's do (no drawer), then the villas that fit as tall cards, the feeling's pastel washed in behind the top.
  */
 
 // Only tastes the collection actually holds a villa for.
@@ -81,30 +79,27 @@ const CollectionsPage = () => {
     ? `${feelings.find((f) => f.id === filters.feeling)!.label}${filters.company ? `, ${companyLabel[filters.company].toLowerCase()}` : ""}`
     : (filters.taste ?? "Discover by architectural taste");
 
-  // As in the hero: a feeling or a party calls up its moments ("Inspired"), and the villas keep their own heading.
-  const vibed = !!(filters.feeling || filters.company);
-  const moods = useMemo(
-    () => (vibed && results.length ? pickVibes({ feeling: filters.feeling, company: filters.company, themes: filters.themes ?? [], notThemes: filters.notThemes, adultsOnly: filters.adultsOnly }) : null),
-    [vibed, results.length, filters.feeling, filters.company, filters.themes, filters.notThemes, filters.adultsOnly]
-  );
-  const vibeTitle = vibesHeading(filters.feeling, filters.company);
   const anyFilter = tokens.length > 0 || !!filters.guests || !!filters.maxPrice;
-  const title = moods ? "Villas that fit" : vibed ? vibeTitle : anyFilter ? "Villas that fit" : "Every villa";
+  const title = anyFilter ? "Villas that fit" : "Every villa";
 
   const budgetShown = filters.maxPrice ? `Under ${euros(filters.maxPrice)}` : "Any";
   const count = villaCount(results.length);
 
   return (
     <PageLayout>
-      {/* A moment of the chosen feeling, as the page opens on it or it is picked: its emoji, tossed up and gone. */}
-      <FeelingBurst feeling={filters.feeling} />
+      {/* The feeling's pastel, washed in at the top of the page (behind the header too) and faded into it. */}
+      {filters.feeling && <MoodWash key={filters.feeling} feeling={filters.feeling} />}
 
       {/* The line sits where the hero's does: the same height from the top of the page, under the fixed navbar. */}
-      <Section flush className="pb-section" style={{ paddingTop: `max(1.5rem, calc(${lineTop} - var(--ds-nav-h)))` }}>
+      <Section flush className="relative bg-transparent pb-section" style={{ paddingTop: `max(1.5rem, calc(${lineTop} - var(--ds-nav-h)))` }}>
         <Container>
-          {/* The line, as the hero draws it at rest: what is being looked for, light grey. */}
-          <div className="relative" style={{ containerType: "inline-size" }}>
-            <h1 key={sentence} className="animate-fade-in text-balance text-center font-light text-ink-ghost" style={{ ...lineStyle(), lineHeight: 1.15 }}>
+          {/* The line, in the hero's size and weight but in full ink, under a small label: a title for what is shown,
+              not a field to type in (the bar below is where it changes). */}
+          <div className="relative text-center" style={{ containerType: "inline-size" }}>
+            <Text as="p" variant="micro" tone="subtle" className="mb-3 uppercase tracking-eyebrow">
+              {filters.feeling || filters.taste ? "Collection" : "Collections"}
+            </Text>
+            <h1 key={sentence} className="animate-fade-in text-balance text-center font-light text-ink" style={{ ...lineStyle(), lineHeight: 1.15 }}>
               {sentence}
             </h1>
           </div>
@@ -209,18 +204,17 @@ const CollectionsPage = () => {
             )}
           </div>
 
-          {/* The hero's spacing: the bar's 24px, then 24px between the moments and the villas. */}
+          {/* The hero's spacing: the bar's 24px, then the villas. */}
           <div className="mt-6 flex flex-col gap-6">
-            {moods && <VibeStrip key={vibeTitle} vibes={moods} title={vibeTitle} />}
-
             {results.length > 0 && (
               <div role="group" aria-label={title}>
                 <ResultsHeading title={title} aside={count} />
-                <VillaGrid>
+                <VillaGrid cards="tall">
                   {visible.map((villa, i) => (
                     <VillaResult
                       key={villa.id}
                       villa={villa}
+                      tall
                       priority={i < 8}
                       // Villas added by "Show more" rise in, like the first page did on arrival.
                       className={i >= PAGE ? "animate-ds-rise" : undefined}

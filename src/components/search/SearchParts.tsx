@@ -122,6 +122,18 @@ export const ResultsHeading = ({ title, aside }: { title: string; aside: ReactNo
 );
 
 /** The villas, in a straight grid: one crop for every villa, rows that line up. */
-export const VillaGrid = ({ children }: { children: ReactNode }) => (
-  <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10">{children}</div>
+/**
+ * Villas in a grid. `tall` (Collections): the vibe cards' size and rhythm, tall photographs about 9, 11 and 13rem
+ * wide by breakpoint, as many to a row as fit, close together, so a collection reads like a wall of moments.
+ */
+export const VillaGrid = ({ children, cards = "wide" }: { children: ReactNode; cards?: "wide" | "tall" }) => (
+  <div
+    className={
+      cards === "tall"
+        ? "grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-x-3 gap-y-8 sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] lg:gap-x-4 lg:gap-y-10"
+        : "grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10"
+    }
+  >
+    {children}
+  </div>
 );

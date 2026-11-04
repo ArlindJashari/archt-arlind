@@ -1,26 +1,38 @@
 import { Link, useLocation } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { navLinks } from "@/lib/nav";
+import { LogoMark, cn } from "@/design-system";
 
-// The taste quiz is the bar's call to action, so it is not repeated among the links.
-const links = navLinks.filter((l) => l.to !== "/quiz");
-import { Button, Container, Logo, MenuButton, MenuOverlay, cn } from "@/design-system";
+/**
+ * Every page's header, drawn exactly as the home hero draws its own: the mark and "archtaste" on the left and a
+ * three-line menu on the right, at the hero's height and distance from the top, sized in the hero's board unit.
+ * The menu opens the hero's menu too: the pages in large light type on the cream, the theme switch at the foot.
+ *
+ * At the top of a page the header sits on the page, clear. Reading down, it slides away; any move back up brings
+ * it back, then as a bar on the page's own surface (the warm dark on a villa page, past its photograph).
+ */
+
+// The home hero's board unit (tokens.css: --ds-u) and its header's measures.
+const u = (n: number) => `calc(${n} * var(--ds-u))`;
+const ROW = `max(56px, ${u(56)})`;
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [atTop, setAtTop] = useState(true);
+  const [pastFold, setPastFold] = useState(false);
   const { pathname } = useLocation();
 
-  // Reading down, past the very top: on a villa page that hides the bar, and any move up brings it back. Small
-  // moves (under 6px) are ignored so a trackpad's jitter doesn't make it flicker.
+  // Reading down, past the very top, hides the bar, and any move up brings it back. Small moves (under 6px) are
+  // ignored so a trackpad's jitter doesn't make it flicker.
   const [readingDown, setReadingDown] = useState(false);
 
   useEffect(() => {
     let last = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
-      setScrolled(y > window.innerHeight - 120);
+      setAtTop(y < 8);
+      setPastFold(y > window.innerHeight - 120);
       if (y <= 80) setReadingDown(false);
       if (Math.abs(y - last) < 6) return;
       if (y > 80) setReadingDown(y > last);
@@ -31,69 +43,106 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // The home hero draws its own header, so the global bar only appears once the hero is scrolled past.
-  const overHero = pathname === "/" && !scrolled && !isOpen;
-  // A villa's full-screen photograph (at dusk) runs under the bar: until it is scrolled past, the bar is clear, in light ink.
+  // A new page opens with its header in place and the menu shut.
+  useEffect(() => setIsOpen(false), [pathname]);
+
+  // The menu holds the page still beneath it, and Escape shuts it.
+  useEffect(() => {
+    if (!isOpen) return;
+    const overflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setIsOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.documentElement.style.overflow = overflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [isOpen]);
+
+  // The home hero draws its own header, so this one only appears once the hero is scrolled past.
+  const overHero = pathname === "/" && !pastFold && !isOpen;
+  // A villa's full-screen photograph runs under the header: until it is scrolled past, the header is in light ink.
   const onVilla = pathname.startsWith("/villa/");
-  const overImage = onVilla && !scrolled && !isOpen;
-  // Past it, the villa page is on the warm dark, so the bar is too: warm dark glass, cream ink.
-  const night = onVilla && !overImage;
-  // On a villa page the bar isn't sticky: it slides away while reading down and returns on the way back up.
-  const tucked = onVilla && readingDown && !isOpen;
-  const active = navLinks.find((l) => pathname === l.to || pathname.startsWith(`${l.to}/`));
+  const overImage = onVilla && !pastFold && !isOpen;
+  // Past it, the villa page is on the warm dark, so the bar is too.
+  const night = onVilla && !overImage && !isOpen;
+  // Clear at the top of a page and over a villa's photograph; a bar on the page's surface once scrolled.
+  const clear = isOpen || atTop || overImage;
+  const tucked = readingDown && !isOpen;
+
+  const header: CSSProperties = { paddingTop: clear ? u(27) : 0 };
 
   return (
     <>
       <nav
+        aria-label="Site"
         className={cn(
-          "fixed inset-x-0 top-0 z-nav border-b transition-all duration-base ease-ds-out",
-          overImage
-            ? "border-transparent bg-transparent text-on-image"
+          "fixed inset-x-0 top-0 z-nav transition-[transform,opacity,background-color,padding] duration-base ease-ds-out",
+          clear
+            ? cn("bg-transparent", overImage ? "text-on-image" : "text-ink")
             : night
-              ? "border-on-deep/10 bg-night/85 text-on-deep backdrop-blur-md"
-              : "border-ink/10 bg-canvas/90 text-ink backdrop-blur-md",
+              ? "border-b border-on-deep/10 bg-night/85 text-on-deep backdrop-blur-md"
+              : "border-b border-ink/10 bg-canvas/90 text-ink backdrop-blur-md",
           (overHero || tucked) && "pointer-events-none -translate-y-full opacity-0"
         )}
+        style={header}
       >
-        <Container className="flex h-[var(--ds-nav-h)] items-center justify-between">
-          <Link to="/" aria-label="archtaste home">
-            <Logo />
+        <div className="flex items-center justify-between px-gutter" style={{ height: ROW }}>
+          <Link to="/" aria-label="archtaste home" className="flex items-center gap-2" onClick={() => setIsOpen(false)}>
+            <LogoMark style={{ height: `max(18px, ${u(20)})` }} />
+            <span className="font-semibold tracking-tight" style={{ fontSize: `max(10px, ${u(9)})` }}>
+              archtaste
+            </span>
           </Link>
-
-          <div className="hidden items-center gap-8 lg:flex">
-            {links.map((l) => (
-              <Link
-                key={l.to}
-                to={l.to}
-                aria-current={active?.to === l.to ? "page" : undefined}
-                className="line-reveal whitespace-nowrap py-1 text-small font-medium"
-              >
-                {l.label}
-              </Link>
-            ))}
-          </div>
-
-          {/* The villa page sets its own light and dark, so it offers no theme switch. */}
-          <div className="hidden items-center gap-2 lg:flex">
-            {!onVilla && <ThemeToggle />}
-            <Button asChild size="sm" variant={onVilla ? "inverse" : undefined}>
-              <Link to="/quiz">Discover your taste</Link>
-            </Button>
-          </div>
-
-          <div className="flex items-center gap-1 lg:hidden">
-            {!onVilla && <ThemeToggle />}
-            <MenuButton open={isOpen} onClick={() => setIsOpen(true)} />
-          </div>
-        </Container>
+          <button
+            type="button"
+            onClick={() => setIsOpen((o) => !o)}
+            aria-label={isOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isOpen}
+            className="-mr-2 flex flex-col justify-center gap-[0.28em] p-2"
+            style={{ fontSize: `max(14px, ${u(16)})` }}
+          >
+            {isOpen ? (
+              <span className="relative block h-[0.8em] w-[0.8em] before:absolute before:inset-x-0 before:top-1/2 before:h-[1.5px] before:rotate-45 before:bg-current after:absolute after:inset-x-0 after:top-1/2 after:h-[1.5px] after:-rotate-45 after:bg-current" />
+            ) : (
+              <>
+                <span className="block h-[1.5px] w-[0.8em] bg-current" />
+                <span className="block h-[1.5px] w-[0.8em] bg-current" />
+                <span className="block h-[1.5px] w-[0.8em] bg-current" />
+              </>
+            )}
+          </button>
+        </div>
       </nav>
 
-      <MenuOverlay
-        open={isOpen}
-        onClose={() => setIsOpen(false)}
-        activeKey={active?.to}
-        items={[...links.map((l) => ({ key: l.to, label: l.label, to: l.to })), { key: "/quiz", label: "Discover your taste", to: "/quiz" }]}
-      />
+      {/* The home hero's menu: every page in large light type on the cream, the current one in full ink. */}
+      {isOpen && (
+        <div role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-[calc(var(--ds-z-nav)-1)] flex animate-fade-in flex-col justify-center bg-canvas text-ink" style={{ padding: `0 ${u(36)}` }}>
+          <nav className="flex flex-col" style={{ gap: u(8) }}>
+            {navLinks.map((l) => {
+              const current = pathname === l.to || pathname.startsWith(`${l.to}/`);
+              return (
+                <Link
+                  key={l.to}
+                  to={l.to}
+                  aria-current={current ? "page" : undefined}
+                  onClick={() => setIsOpen(false)}
+                  className={cn("w-fit font-light tracking-[-0.03em] transition-colors duration-base hover:text-ink", current ? "text-ink" : "text-ink/40")}
+                  style={{ fontSize: `max(28px, ${u(34)})`, lineHeight: 1.1 }}
+                >
+                  {l.label}
+                </Link>
+              );
+            })}
+          </nav>
+          {/* The villa page sets its own light and dark, so it offers no theme switch. */}
+          {!onVilla && (
+            <div className="absolute" style={{ bottom: u(16), left: u(30) }}>
+              <ThemeToggle />
+            </div>
+          )}
+        </div>
+      )}
     </>
   );
 };
