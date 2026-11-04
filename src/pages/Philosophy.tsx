@@ -11,8 +11,9 @@ import pierJump from "@/assets/letter-pier-jump.jpg";
 import longTable from "@/assets/letter-long-table.jpg";
 import pastelSky from "@/assets/philosophy-sky.jpg";
 import crumpledPaper from "@/assets/philosophy-paper.jpg";
-import { navLinks } from "@/lib/nav";
-import { Button, HandNote, Logo, MenuButton, MenuOverlay, Stage, Text, cn, type HandNoteProps } from "@/design-system";
+import darkCrumpledPaper from "@/assets/philosophy-paper-dark.jpg";
+import Navbar from "@/components/Navbar";
+import { Button, HandNote, Logo, Stage, Text, cn, type HandNoteProps } from "@/design-system";
 
 /**
  * The philosophy as one long board read sideways, full screen and on its own (no site bar, no footer), held in place while the
@@ -23,8 +24,13 @@ import { Button, HandNote, Logo, MenuButton, MenuOverlay, Stage, Text, cn, type 
 
 // The sky: pastel clouds melting from blue at the top to pink below (from Pinterest, by Design & Art).
 const clouds = pastelSky;
+// Fine noise (an SVG turbulence tile), laid over a long dark fade to dither it: the usual cure for banding.
+const grain = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`;
 // The letter: a blank sheet of softly crumpled paper (from Pinterest, by Vinko Visuals).
 const oldPaper = crumpledPaper;
+// In dark mode, a dark letter instead: a sheet of black wrinkled paper (from Pinterest), close in tone to the warm
+// dark, so it sits on it as it is and only its creases show.
+const darkPaper = darkCrumpledPaper;
 
 // Below this the board is read downwards, as a story, rather than held and slid sideways.
 const PHONE = "(max-width: 767px)";
@@ -119,7 +125,6 @@ const PhilosophyPage = () => {
   const outer = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const [distance, setDistance] = useState(0);
-  const [menuOpen, setMenuOpen] = useState(false);
 
   // How far the board slides: from its start to the far edge of its last panel (which is exactly as wide as the
   // stage), less what the stage shows. Anything leaning or drifting past an edge never adds to it. On phones the
@@ -183,37 +188,34 @@ const PhilosophyPage = () => {
 
   return (
     <div className="bg-canvas text-ink">
+      {/* The header every page shares, as the home hero draws it. */}
+      <Navbar />
       {/* As tall as the slide is long, so scrolling down reads the board across; the stage stays put meanwhile.
           On phones it is simply the board's own height, read downwards. */}
       <div ref={outer} style={{ height: distance ? `calc(100svh + ${distance}px)` : undefined }}>
         <div className="md:sticky md:top-0 md:h-[100svh]">
           <Stage tone="canvas" className="md:h-full">
-            {/* The stage's own header, as on the reference board: the mark, a small pill, and the menu. */}
-            <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-5 md:px-10 md:py-7">
-              <Link to="/" aria-label="archtaste home">
-                <Logo />
-              </Link>
-              <div className="flex items-center gap-3">
-                <Button asChild size="sm" variant="outline" shape="pill" className="max-sm:hidden">
-                  <Link to="/quiz">Discover your taste</Link>
-                </Button>
-                <MenuButton open={menuOpen} onClick={() => setMenuOpen(true)} />
-              </div>
-            </header>
-
             <h1 className="sr-only">Our philosophy</h1>
 
             <div ref={track} className="flex flex-col md:h-full md:w-max md:flex-row md:will-change-transform">
               {/* 1 — Where you stay: the opening line, a small pill, two snapshots, and "read on". */}
               <Panel className="max-md:pt-28 md:w-[62rem]">
-                {/* Behind it all, a blank sheet of old paper, as the clouds are at the end: an aged letter with nothing
-                    written yet, its creases multiplied into the cream and faded out on every side. */}
+                {/* Behind it all, a blank sheet of paper, as the clouds are at the end: a letter with nothing written
+                    yet, faded out on every side. On the cream, white paper whose creases are multiplied in; on the warm
+                    dark, a sheet of black wrinkled paper, close in tone to the page (white paper only goes murky there). */}
                 <img
                   data-bg
                   src={oldPaper}
                   alt=""
                   aria-hidden
-                  className="pointer-events-none absolute left-[3rem] top-[9%] h-[80%] w-[32rem] rotate-[-5deg] object-cover opacity-50 mix-blend-multiply motion-safe:animate-ds-drift [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent),linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)] max-md:left-[5%] max-md:top-[2%] max-md:h-[62%] max-md:w-[90%]"
+                  className="pointer-events-none absolute left-[3rem] top-[9%] h-[80%] w-[32rem] rotate-[-5deg] object-cover opacity-50 mix-blend-multiply dark:hidden motion-safe:animate-ds-drift [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent),linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)] max-md:left-[5%] max-md:top-[2%] max-md:h-[62%] max-md:w-[90%]"
+                />
+                <img
+                  data-bg
+                  src={darkPaper}
+                  alt=""
+                  aria-hidden
+                  className="pointer-events-none absolute left-[3rem] top-[9%] hidden h-[80%] w-[32rem] rotate-[-5deg] object-cover opacity-50 dark:block motion-safe:animate-ds-drift [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent,black_22%,black_78%,transparent),linear-gradient(to_bottom,transparent,black_20%,black_80%,transparent)] max-md:left-[5%] max-md:top-[2%] max-md:h-[62%] max-md:w-[90%]"
                 />
                 <div className="absolute left-8 top-[34%] w-[17rem] md:left-14">
                   <Statement first={150} strong="Where you stay" rest="shapes the way you see the world, and yourself." />
@@ -288,8 +290,17 @@ const PhilosophyPage = () => {
                   src={clouds}
                   alt=""
                   loading="lazy"
-                  className="absolute inset-y-0 right-0 h-full w-[85%] object-cover object-[50%_55%] opacity-90 motion-safe:animate-ds-drift [mask-image:linear-gradient(to_right,transparent,black_55%),linear-gradient(to_bottom,black_70%,transparent)] [mask-composite:intersect]"
+                  className={cn(
+                    "absolute inset-y-0 right-0 h-full w-[85%] object-cover object-[50%_55%] opacity-90 motion-safe:animate-ds-drift [mask-composite:intersect]",
+                    "[mask-image:linear-gradient(to_right,transparent,black_55%),linear-gradient(to_bottom,black_70%,transparent)]",
+                    // On the warm dark: dimmed by its opacity alone (a filter and blend there broke the long dark fade
+                    // into visible bands), softened a touch to hide the photo's blocks, and faded on an eased curve.
+                    "dark:opacity-[0.42] dark:blur-[1px] dark:saturate-[1.25]",
+                    "dark:[mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,.04)_12%,rgba(0,0,0,.14)_24%,rgba(0,0,0,.32)_36%,rgba(0,0,0,.55)_48%,rgba(0,0,0,.78)_60%,rgba(0,0,0,.93)_72%,black_84%),linear-gradient(to_bottom,black_0%,black_52%,rgba(0,0,0,.85)_64%,rgba(0,0,0,.55)_76%,rgba(0,0,0,.25)_88%,transparent_100%)]"
+                  )}
                 />
+                {/* A fine grain over the ending on the warm dark: it dithers the long, low fade so it never steps. */}
+                <div data-bg aria-hidden className="pointer-events-none absolute inset-y-0 right-0 hidden w-[85%] opacity-[0.08] mix-blend-overlay [mask-image:linear-gradient(to_right,transparent,black_60%)] dark:block" style={{ backgroundImage: grain }} />
                 <div className="absolute left-[10%] top-[30%] w-[19rem]">
                   <Statement softFirst rest="Because sometimes the right place gives you space to reconnect, and to return with a different perspective." strong="" />
                 </div>
@@ -316,12 +327,6 @@ const PhilosophyPage = () => {
         </div>
       </div>
 
-      <MenuOverlay
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        activeKey="/philosophy"
-        items={navLinks.map((l) => ({ key: l.to, label: l.label, to: l.to }))}
-      />
     </div>
   );
 };
