@@ -12,8 +12,8 @@ import { usePageTitle } from "@/hooks/use-page-title";
 const scenes: PhotoId[] = ["olivePool", "mountainPool", "tuscanDusk", "jungleDeck"];
 
 const steps = [
-  { title: "Choose what draws you", description: "Twelve moments, told in photographs: a surface, a window, an evening. Tap the one you'd walk towards." },
-  { title: "Reveal your taste", description: "A personal profile built from your architectural language, materials, atmosphere, landscape and the way you like to travel." },
+  { title: "Choose what draws you", description: "Seven short questions, answered with photographs: where you stay, the architecture and rooms you love, the mood and the purpose of the trip. Skip any you're unsure of." },
+  { title: "See your taste profile", description: "A profile written from your own answers: your places, styles, atmosphere, the kind of stay and the one feature that matters most." },
   { title: "Share it, then wait for the places", description: "Send your profile card to friends. Leave your email and you'll be first to hear when places matched to your taste open." },
 ];
 
@@ -37,7 +37,7 @@ const QuizIntro = () => {
             <Eyebrow className="mb-5">The Archtaste quiz</Eyebrow>
             <DisplayXL className="max-w-[12ch]">Discover your taste in places.</DisplayXL>
             <Body className="mt-6 max-w-md">
-              Twelve images. About two minutes. A personal profile of how you feel about architecture, interiors and travel, and the kind of place you were made for.
+              Seven questions. Under a minute. A personal profile of how you feel about places, architecture, interiors and travel, written from your own answers.
             </Body>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
               <Button asChild size="lg" className="w-full sm:w-auto" onClick={() => track("cta_click", { location: "intro" })}>
@@ -76,7 +76,7 @@ const QuizIntro = () => {
         <Container>
           <SectionHeader
             title="Nine ways of loving a place."
-            lead="Most people are a blend of two. You'll get a primary taste and the quieter one that shapes it."
+            lead="A taste rarely fits one word. Browse the tastes we curate for; your own profile is written from your answers."
             action={{ label: "See all nine tastes →", to: "/profiles" }}
           />
         </Container>

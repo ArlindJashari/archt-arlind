@@ -84,7 +84,7 @@ export const useHeroSearch = (query: string) => {
   const closest = byValue && !accessible;
   const avoidedMonths = intent.avoid.months.filter((m) => !choices.kept.includes(`month:${m}`));
   const understood = !!(filters.feeling || filters.country || filters.guests || intent.budget || filters.themes?.length || intent.when || intent.browse || intent.sort || filters.notCountries?.length || filters.notThemes?.length || filters.adultsOnly || filters.company || avoidedMonths.length) || mode === "words";
-  // Where "Show N villas" goes: the same houses, by price when value leads, without the themes no house combines.
+  // Where Enter (the arrow beside the line) goes: the same houses, by price when value leads, without the themes no house combines.
   const target: Filters = byValue ? { ...filters, maxPrice: undefined, sort: "price" } : mode === "near" ? { ...filters, themes: undefined } : mode === "words" ? {} : filters;
   const regardless = filterVillas({ ...filters, maxPrice: undefined, themes: undefined });
 
@@ -171,8 +171,6 @@ const Heading = ({ children, aside }: { children: ReactNode; aside?: ReactNode }
   </div>
 );
 
-// How many villas the results show before "Show N villas" takes over.
-const SHOWN = 12;
 
 /** A villa in the results: the photograph, then its name, place, size and price, always in view. */
 const VillaTile = ({
@@ -211,7 +209,8 @@ export interface HeroSearchPanelProps {
   active: number;
   onHover: (index: number) => void;
   onPick: (option: SearchOption) => void;
-  onSubmit: () => void;
+  /** Kept for callers; the results filter in place, so the panel has no submit of its own. */
+  onSubmit?: () => void;
   /** Shown first (the tap-to-build composer); its line suggestions then stand aside. */
   top?: ReactNode;
   /** Questions are still being answered: hold the results back, keeping only the way to see them. */
@@ -220,7 +219,7 @@ export interface HeroSearchPanelProps {
   style?: CSSProperties;
 }
 
-export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, onSubmit, top, quiet, className, style }: HeroSearchPanelProps) => {
+export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, top, quiet, className, style }: HeroSearchPanelProps) => {
   const { kept, avoidedMonths } = search;
   const { update, understood, stuck, mode, byValue, closest, from, tooMany, filters, results, options, chosenMonth, whenShown, budgetShown, dropped } = search;
   // Which control's choices are showing under the bar.
@@ -266,7 +265,7 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
 
   // The villas show as photographs: the off-season offers first, then the rest of what fits.
   const offerIds = new Set(options.flatMap((o) => (o.kind === "offer" ? [o.villa.id] : [])));
-  const shown = quiet ? [] : [...results.filter((v) => offerIds.has(v.id)), ...results.filter((v) => !offerIds.has(v.id))].slice(0, SHOWN);
+  const shown = quiet ? [] : [...results.filter((v) => offerIds.has(v.id)), ...results.filter((v) => !offerIds.has(v.id))];
   const optionFor = (id: string) => options.find((o) => o.kind !== "line" && o.villa.id === id);
   // A plain fit takes the vibe's own heading ("Far from everything, the two of you"); the fallbacks keep theirs.
   const company = filters.company;
@@ -356,19 +355,9 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
     </>
   );
 
-  // The way on: every villa that fits, or the concierge when none does.
-  const showButton = results.length ? (
-    <Button shape="pill" onMouseDown={(e) => e.preventDefault()} onClick={onSubmit}>
-      <span>
-        Show{" "}
-        <span key={results.length} className="inline-block animate-ds-pop tabular-nums">
-          {results.length === villas.length ? "all" : results.length}
-        </span>{" "}
-        {results.length === 1 ? "villa" : "villas"}
-      </span>
-      <ArrowRight className="size-4" />
-    </Button>
-  ) : (
+  // The villas are filtered here, as the guest writes, so there is no "show the villas" step. Only when none fits
+  // is there a way on: the concierge.
+  const showButton = results.length ? null : (
     <Button asChild shape="pill">
       <Link to={askLink.to}>
         {askLink.label}
@@ -406,7 +395,7 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
               </>
             )}
             {/* Phones: the one main action, pinned to the bottom of the screen within the thumb's reach. */}
-            {understood && (
+            {understood && showButton && (
               // While the on-screen keyboard is up it would sit behind it: it steps aside, the keyboard's Search key
               // searches, and it comes back as soon as the keyboard goes (a touch on the results puts it away).
               <div className="ml-auto pl-2 max-sm:fixed max-sm:inset-x-4 max-sm:bottom-[max(1rem,env(safe-area-inset-bottom))] max-sm:z-nav max-sm:pl-0 max-sm:transition-[opacity,transform] max-sm:duration-base max-sm:ease-ds-out max-sm:[&>*]:w-full max-sm:[&>*]:shadow-float max-sm:[html[data-keyboard]_&]:pointer-events-none max-sm:[html[data-keyboard]_&]:translate-y-4 max-sm:[html[data-keyboard]_&]:opacity-0">
@@ -421,7 +410,7 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
       )}
 
       {/* A touch on the results puts the keyboard away (as apps do when a list is dragged), so they can be seen whole. */}
-      <div ref={list} onTouchStart={closeKeyboard} role="listbox" aria-label="Suggestions" className="no-scrollbar -mx-2 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-2 pb-6 max-sm:pb-24">
+      <div ref={list} onTouchStart={closeKeyboard} role="listbox" aria-label="Suggestions" className={cn("no-scrollbar -mx-2 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-2 pb-6", showButton && "max-sm:pb-24")}>
         <div ref={rows} className="flex flex-col gap-6">
 
         {/* A sentence we cannot place: what helps, a few lines to start from, and the concierge. */}

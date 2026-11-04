@@ -16,14 +16,14 @@ export const monthNames = ["January", "February", "March", "April", "May", "June
 // Regex fragments matched from a word start. When several feelings are named, the one written first leads:
 // "disappear … with my friends" is disconnect, "celebrate with 8 friends" is celebrate.
 const keywordToFeeling: { keywords: string[]; feeling: Feeling }[] = [
-  { keywords: ["privacy", "privat(?!e (?:chef|pool|beach|path|dock|jet|cinema|spa|gym|garden|driver|transfers?|boat|terrace|access|island))", "secluded", "romantic", "romance", "wife", "husband", "girlfriend", "boyfriend", "(?<!(?:\\d|two|three|four|five|six)\\s*)couple(?!s)", "honeymoon", "anniversary", "heal", "getaway for two", "propos(?:al|e)", "engage(?:ment|d)"], feeling: "privacy" },
+  { keywords: ["privacy", "privat(?!e (?:chef|pool|beach|path|dock|jet|cinema|spa|gym|garden|driver|transfers?|boat|terrace|access|island))", "secluded", "romantic", "romance", "(?<!(?:his|her|their)\\s)(?:wife|husband|girl ?friend(?!s)|boy ?friend(?!s))", "(?<!(?:\\d|two|three|four|five|six)\\s*)couple(?!s)", "honeymoon", "anniversary", "heal", "getaway for two", "propos(?:al|e)", "engage(?:ment|d)"], feeling: "privacy" },
   { keywords: ["famil", "kids?\\b", "child", "children", "toddler", "baby", "grandparent"], feeling: "family" },
   { keywords: ["celebrat", "part(?:y|ies)\\b", "gather", "friends", "birthday", "wedding", "bachelor", "hen\\b", "stag\\b", "reunion", "festive"], feeling: "celebrate" },
   { keywords: ["inspir", "creativ", "arts?\\b", "artist", "design", "daydream", "architect", "write", "paint", "magic", "dream(?:y|like)", "enchant", "fairy ?tale", "special", "unique", "unforgettable", "extraordinary", "wow"], feeling: "inspired" },
-  { keywords: ["nature", "jungle", "forest", "woods?\\b", "woodland", "outdoor", "breathe", "wander", "mountain", "lake", "hik(?:e|ing)", "wild", "countryside"], feeling: "nature" },
+  { keywords: ["nature", "jungle", "forest", "woods?\\b", "woodland", "outdoor", "breathe", "wander", "mountain", "lake", "hik(?:e|ing)", "wild", "countryside", "adventur"], feeling: "nature" },
   {
     // "quite" is the commonest slip for "quiet"; read it only where an adjective cannot follow ("somewhere quite", "peace and quite").
-    keywords: ["disconnect", "disappear", "escape", "silen", "quiet", "quite(?=\\s*(?:$|[,.!?]|with|in|for|and|place|spot|villa|house|getaway))", "peace", "alone", "unwind", "rest\\b", "relax", "detox", "slow", "hide", "tired", "exhausted", "burn(?:t|ed) out", "burnout", "stress", "a break", "breather", "recharge", "recover", "switch off", "off the grid", "sleep"],
+    keywords: ["disconnect", "disappear", "escape", "silen", "quiet", "quite(?=\\s*(?:$|[,.!?]|with|in|for|and|place|spot|villa|house|getaway))", "peace", "alone", "unwind", "rest\\b", "relax", "detox", "slow", "hide", "tired", "exhausted", "burn(?:t|ed) out", "burnout", "stress", "a break", "breather", "recharge", "recover", "switch off", "off the grid", "off[- ]?grid", "unplug", "vanish", "solitude", "get away from", "away from (?:it all|everything|everyone|the world)", "calm", "tranquil", "serene", "zen\\b", "sleep"],
     feeling: "disconnect",
   },
 ];
@@ -78,7 +78,7 @@ const KIDS = "(?:kids?|children|child|teens?|teenagers?)";
 const STAY = "(?!\\s*(?:nights?|days?|weeks?|months?|bedrooms?|rooms?|beds?|baths?|bathrooms?|pools?))";
 // Full names, three-letter forms and "sept"; longer forms first so the whole word is taken.
 const MONTH_WORDS = [...monthNames.map((m) => m.toLowerCase()), "sept", ...monthNames.map((m) => m.slice(0, 3).toLowerCase())].join("|");
-const PARTNER = "(?:wife|husband|partner|girlfriend|boyfriend|fianc[eé]e?)";
+const PARTNER = "(?:wife|wifey|husband|hubby|partner|spouse|girlfriend|boyfriend|gf|bf|fianc[eé]e?|other half|better half|significant other)";
 
 const guestPatterns: { re: RegExp; count: (m: RegExpMatchArray) => number }[] = [
   // "4 adults 2 children", "2 adults and 1 child", "2 adults + 2 kids"
@@ -111,13 +111,104 @@ const guestPatterns: { re: RegExp; count: (m: RegExpMatchArray) => number }[] = 
   { re: new RegExp(`\\b(?:for|with)\\s+${N}\\b${STAY}(?!\\s*(?:${MONTH_WORDS})\\b)(?!\\s*(?!(?:in|on|at|for|from|during|this|next|and|with|to|by|near|around|over|please)\\b)[a-z])`), count: (m) => toNumber(m[1]) },
 ];
 
+// Who is named ------------------------------------------------------------------------------------
+
+/**
+ * The people a line names, one by one ("my father", "my wife and her parents", "my two sons", "mum and dad",
+ * "my best friend", "my gf"), so the party can be counted and its kind told (a couple, a family, friends) even
+ * when no number is written. Each relation has the forms people type, slang and the usual slips included.
+ */
+type Member = "partner" | "friend" | "family" | "child";
+
+// [regex for the word, kind, how many it means on its own: a number, or 0 for "some" (a plural with no count)].
+const relations: [string, Member, number][] = [
+  // Partners. ("girlfriends", plural, are friends: "a weekend with my girlfriends".)
+  ["wife|wifey|husband|hubby|partner|spouse|girl ?friend|boy ?friend|gf|bf|fianc[eé]e?|other half|better half|significant other|lover|my love|sweetheart|babe|bae", "partner", 1],
+  // Friends, colleagues.
+  ["girl ?friends|boy ?friends", "friend", 0],
+  ["best ?friend|bestie|bff|friend|buddy|mate|pal|room ?mate|flat ?mate|house ?mate|class ?mate|team ?mate|colleague|co-?worker|work ?mate|boss|client", "friend", 1],
+  ["friends|besties|bffs|buddies|mates|pals|room ?mates|flat ?mates|house ?mates|class ?mates|team ?mates|colleagues|co-?workers|work ?mates|clients|team", "friend", 0],
+  // Adults of the family. (Before "sister", "brother": "sister-in-law".)
+  ["(?:mother|father|brother|sister|son|daughter)s?-in-law", "family", 1],
+  ["in-?laws", "family", 2],
+  ["parents|grand ?parents|folks", "family", 2],
+  ["mother|mom|mum|mommy|mummy|mama|mamma|momma|mam|father|dad|daddy|papa|pops|step ?(?:mom|mum|mother|dad|father)|grand ?(?:mother|ma|mom|mum|father|pa|dad)|granny|gran|nana|nan|grandad|gramps|brother|bro|sister|sis|sibling|aunt|auntie|aunty|uncle|cousin|nephew|niece|godmother|godfather", "family", 1],
+  ["brothers|sisters|siblings|aunts|uncles|cousins|nephews|nieces|relatives|family|the family|grand ?mothers|grand ?fathers", "family", 0],
+  // Children.
+  ["twins", "child", 2],
+  ["son|daughter|kid|kiddo|child|baby|toddler|infant|newborn|little one|grand ?son|grand ?daughter|grand ?kid|grand ?child|teen|teenager|step ?(?:son|daughter)", "child", 1],
+  ["sons|daughters|kids|kiddos|children|childs|babies|toddlers|infants|little ones|grand ?sons|grand ?daughters|grand ?kids|grand ?children|teens|teenagers", "child", 0],
+];
+
+// Words that may sit between "my" and the relation: "my two little boys", "my best friend", "my older sister".
+const ADJ = "(?:(?:best|old|oldest|close|closest|dear|dearest|little|small|young|younger|youngest|older|elder|eldest|big|teenage|grown[- ]up|adult|new|lovely|beautiful|amazing|sweet|elderly|retired|whole|entire|extended|own|two|2)\\s+){0,2}";
+// A relation counts only when attached to the writer ("my", "our", "with", "and", "+"), never in a bare description
+// ("15 friends birthday", "a group of friends": those are counted by the patterns above, as totals).
+const ATTACH = "(?:(?<![a-z])(?:my|our|his|her|their|with|and|plus|me)|[&+,])";
+const COUNT = `(?:${N}|a couple of|a few|some|both)`;
+const OWNED = /^(?:his|her|their)$/;
+
+interface Party {
+  /** Everyone named, the writer included when they are coming; undefined when someone is named without a count. */
+  total?: number;
+  kinds: Set<Member>;
+  /** A partner of the writer's own ("my wife"), not someone else's ("her husband"). */
+  ownPartner: boolean;
+}
+
+export const readParty = (q: string): Party | undefined => {
+  const kinds = new Set<Member>();
+  let ownPartner = false;
+  let total = 0;
+  let unknown = false;
+  const seen = new Set<string>();
+  // Longest forms first in each alternation are already in order; one pass per relation, earliest kinds kept.
+  const taken: [number, number][] = [];
+  for (const [words, kind, alone] of relations) {
+    const re = new RegExp(`(?<owner>${ATTACH})\\s+(?:(?<count>${COUNT})\\s+)?(?:of\\s+(?:my|our)\\s+)?${ADJ}(?:my\\s+|our\\s+)?\\b(?<word>${words})\\b(?!'s|-in-law| ?friends?\\b)`, "g");
+    for (const m of q.matchAll(re)) {
+      const { owner, count: counted, word: raw } = m.groups as { owner: string; count?: string; word: string };
+      const start = m.index! + m[0].length - raw.length;
+      const end = m.index! + m[0].length;
+      // ", 10 friends" after a comma is the party's size, as written ("30th birthday, 10 friends"): counted above.
+      if (owner === "," && counted) continue;
+      // A word already read as part of a longer one ("best friend" before "friend", "sister-in-law" before "sister").
+      if (taken.some(([a, b]) => start < b && end > a)) continue;
+      taken.push([start, end]);
+      const word = raw.replace(/\s+/g, " ");
+      let n: number | undefined;
+      if (counted) n = /couple/.test(counted) ? 2 : /both/.test(counted) ? 2 : /few|some/.test(counted) ? undefined : toNumber(counted);
+      else n = alone || undefined;
+      // The same person named twice ("my wife … my wife's birthday") counts once.
+      const key = `${kind}:${word}`;
+      if (!counted && alone === 1 && seen.has(key)) continue;
+      seen.add(key);
+      if (kind === "partner" && OWNED.test(owner)) kinds.add("family"); // someone else's partner: one more adult
+      else kinds.add(kind);
+      if (kind === "partner" && !OWNED.test(owner)) ownPartner = true;
+      if (n === undefined) unknown = true;
+      else total += n;
+    }
+  }
+  // "Another couple", "two couples": friends.
+  if (/\b(?:another|other|two|three|2|3) couples?\b/.test(q)) kinds.add("friend");
+  if (!kinds.size) return undefined;
+  // "Someone else's" partner was recorded as family above only when a family member is named; otherwise friends.
+  // The writer comes too, unless the line is a gift ("a villa for my parents") with no "with", "we" or "us".
+  const gift = /\bfor (?:my|our)\b/.test(q) && !/\b(?:with|we|us|me|together|join)\b/.test(q);
+  return { total: unknown ? undefined : total + (gift ? 0 : 1), kinds, ownPartner };
+};
+
 const findGuests = (q: string) => {
+  const party = readParty(q);
   for (const { re, count } of guestPatterns) {
     const m = q.match(re);
     if (!m) continue;
     const n = count(m);
-    if (n >= 1 && n <= 40) return n;
+    // A number written and the people named can each tell part of it ("my wife and 2 friends"): the larger holds.
+    if (n >= 1 && n <= 40) return party?.total ? Math.max(n, party.total) : n;
   }
+  if (party) return party.total;
   if (/\b(just me|solo|by myself|on my own|for one|travelling alone|traveling alone)\b/.test(q)) return 1;
   if (new RegExp(`\\b(couple|honeymoon|the two of us|just us two|us two|my ${PARTNER}( and (me|i))?|(me|i) and my ${PARTNER})\\b`).test(q)) return 2;
   return undefined;
@@ -224,9 +315,9 @@ const K = "(k\\b|thousand)?";
 const NOT_AFTER = `(?!\\s*(?:${PEOPLE}|${KIDS}|${MONTH_WORDS}|nights?\\b|days?\\b|weeks?\\b|bedrooms?|rooms?|pools?|beds?\\b|bathrooms?))`;
 const CUR = "(?:€|\\$|£|eur\\b|euros?\\b|usd\\b|dollars?\\b|bucks\\b|gbp\\b|pounds?\\b|chf\\b)";
 const BUDGET_WORD =
-  "(?:under|below|less than|lower than|no more than|not more than|max(?:imum)?\\.?|up to|upto|around|about|approx(?:imately)?\\.?|roughly|budget(?:\\s+(?:of|is|around|max|up to))?|spend(?:ing)?|pay(?:ing)?|price(?:\\s+(?:of|is|around|up to))?|cost(?:s|ing)?|<=?|≤|~)";
+  "(?:under|below|less than|lower than|no more than|not more than|max(?:imum)?\\.?|up to|upto|around|about|approx(?:imately)?\\.?|roughly|budget(?:\\s+(?:of|is|around|max|up to))?|spend(?:ing)?|pay(?:ing)?|have|got|afford|can do|willing to (?:spend|pay)|price(?:\\s+(?:of|is|around|up to))?|cost(?:s|ing)?|<=?|≤|~)";
 const PER_NIGHT = /(?:per|a|each|\/)\s*night|nightly|\bpn\b|\/\s*n\b/;
-const PER_WEEK = /(?:per|a|each|\/)\s*week|weekly|\bpw\b/;
+const PER_WEEK = /(?:per|a|each|\/)\s*week\b|weekly|\bpw\b/;
 const PER_MONTH = /(?:per|a|\/)\s*month|monthly/;
 const PER_PERSON = /(?:per|a|each|\/)\s*(?:person|head|guest|pax)|\bpp\b|\bpppn\b|each\b(?! night)/;
 const TOTAL = /\b(?:in total|total|altogether|all in|for the (?:whole|entire) (?:stay|trip|week|holiday))\b/;
@@ -257,6 +348,19 @@ const amountWords = (q: string) =>
     .replace(new RegExp(`\\b(${Object.keys(UNITS).join("|")})\\s+(hundred|thousand)\\b`, "g"), (_, u, scale) => String(UNITS[u] * (scale === "hundred" ? 100 : 1000)))
     .replace(new RegExp(`\\b(${Object.keys(TENS).join("|")})(?:[- ](${Object.keys(UNITS).filter((u) => u !== "a" && u !== "ten").join("|")}))?\\b`, "g"), (_, t, u) => String(TENS[t] + (u ? UNITS[u] : 0)));
 
+/** How long the stay is when the line says so in words ("for 2 weeks", "10 nights", "a fortnight", "a weekend"). */
+export const stayLength = (line: string): number | undefined => {
+  const q = line.toLowerCase();
+  if (/\bfortnight\b/.test(q)) return 14;
+  if (/\bweekend\b/.test(q)) return 2;
+  const m = q.match(new RegExp(`\\b(?<count>a|one|${N})\\s+(?<unit>nights?|days?|weeks?)\\b`));
+  if (!m?.groups) return undefined;
+  const { count: raw, unit } = m.groups;
+  const count = raw === "a" || raw === "one" ? 1 : toNumber(raw);
+  const nights = unit.startsWith("week") ? count * 7 : unit.startsWith("day") ? Math.max(count - 1, 1) : count;
+  return nights > 0 && nights < 90 ? nights : undefined;
+};
+
 export const readBudget = (line: string, context: { guests?: number; nights?: number } = {}): Budget | undefined => {
   const q = amountWords(line.toLowerCase().replace(/:/g, " "));
   if (NO_LIMIT.test(q)) return undefined;
@@ -273,7 +377,10 @@ export const readBudget = (line: string, context: { guests?: number; nights?: nu
       q.match(new RegExp(`${CUR}\\s*${NUM}\\s*${K}${NOT_AFTER}`)) ??
       q.match(new RegExp(`\\b${NUM}\\s*${K}\\s*(?:${CUR}|budget|max\\b|or less|tops\\b|per night|a night|/\\s*night|nightly|pn\\b|per week|a week|/\\s*week|weekly|per person|pp\\b|total\\b)`)) ??
       // A bare "4.5k", "20k" or "20 thousand" is money.
-      q.match(/\b(\d+(?:[.,]\d+)?)\s*(k|thousand)\b/);
+      q.match(/\b(\d+(?:[.,]\d+)?)\s*(k|thousand|grand)\b/) ??
+      // So is a figure of hundreds or thousands standing on its own ("a weekend for 3000", "italy 8000"), never a
+      // year ("summer 2027"), a date, a size or a head count.
+      q.match(new RegExp(`(?<![\\d.,/-])\\b(?!20[2-3]\\d\\b)(\\d{3,6}|\\d{1,3}(?:[.,]\\d{3})+)\\b(?![.,/-]\\d)(?!\\s*(?:m2|sqm|m²|km|m\\b|meters|metres|ft))${NOT_AFTER}`));
     if (m) amount = parseAmount(m[1], m[2]);
   }
 
@@ -284,6 +391,10 @@ export const readBudget = (line: string, context: { guests?: number; nights?: nu
   const perHead = perPerson ? " pp" : "";
 
   if (PER_MONTH.test(q)) return { weekly: Math.round((amount * party) / 4.35), label: `${sym}${compact(amount)}${perHead} / month` };
+  // A sum for a stay the line gives the length of ("20k for 2 weeks", "8000 for 10 nights") is for all of it.
+  const length = stayLength(q);
+  if (!TOTAL.test(q) && !PER_WEEK.test(q) && !PER_NIGHT.test(q) && length && length !== 7 && amount >= 1000)
+    return { weekly: Math.round(((amount * party) / length) * 7), label: `${sym}${compact(amount)}${perHead} for ${length % 7 === 0 ? `${length / 7} weeks` : `${length} nights`}` };
   if (TOTAL.test(q) && context.nights) return { weekly: Math.round(((amount * party) / context.nights) * 7), label: `${sym}${compact(amount)}${perHead} total` };
   // A small figure is nightly, whether said ("150 a night") or not ("150 budget"); villas are priced by the week.
   const nightly = PER_NIGHT.test(q) || (!PER_WEEK.test(q) && !TOTAL.test(q) && amount < 1000);
@@ -315,6 +426,14 @@ export type Company = "alone" | "couple" | "friends" | "family";
 
 // Words first ("my wife", "the kids", "with friends"); a bare party of one or two says it too.
 const readCompany = (q: string, guests?: number): Company | undefined => {
+  // The people named say it best: a child or a parent is a family, a friend is friends, only a partner a couple.
+  const party = readParty(q);
+  if (party) {
+    const { kinds } = party;
+    if (kinds.has("child") || (kinds.has("family") && !kinds.has("friend"))) return "family";
+    if (kinds.has("friend")) return "friends";
+    if (party.ownPartner) return "couple";
+  }
   if (new RegExp(`\\b(?:famil\\w*|${KIDS}|toddlers?|bab(?:y|ies)|grand(?:parents|kids|children)|parents)\\b`).test(q)) return "family";
   if (!/\bcouples\b/.test(q) && new RegExp(`\\b(?:${PARTNER}|couple|honeymoon|anniversary|romantic|romance|the two of us|us two|for two(?! (?:weeks?|nights?|days?|months?)))\\b`).test(q)) return "couple";
   if (/\b(?:alone|solo|just me|by myself|on my own|for one|me time)\b/.test(q)) return "alone";
@@ -350,7 +469,25 @@ const slips: [RegExp, string][] = [
   // A stray digit stuck to a word ("near the sea2") is not part of it.
   [/\b([a-z]{3,})(\d+)\b/g, "$1 $2"],
   [/\b(?:somwhere|somewere|somewher)\b/g, "somewhere"],
-  [/\b(?:frends|freinds)\b/g, "friends"],
+  [/\b(?:frends?|freinds?|firends?|frineds?|frinds?)\b/g, (m: string) => (m.endsWith("s") ? "friends" : "friend")] as unknown as [RegExp, string],
+  [/\b(?:disconect|diconnect|disconet|disconnet|disconnnect|dissconnect)/g, "disconnect"],
+  [/\b(?:celabrat|celebret|selebrat|celbrat|celebrat)/g, "celebrat"],
+  [/\b(?:relaxe|relex|rilax|relaks)(?=\w*)/g, "relax"],
+  [/\b(?:escpae|excape|escap)\b/g, "escape"],
+  [/\b(?:fahter|fater|fathr|fathe)\b/g, "father"],
+  [/\b(?:mohter|mther|mothr|mather|mothe)\b/g, "mother"],
+  [/\b(?:daugther|doughter|daugter|dauther|daughte)(s?)\b/g, "daughter$1"],
+  [/\b(?:husbend|huband|husbnd|hasband|husban)\b/g, "husband"],
+  [/\b(?:wfie|wief|wiife)\b/g, "wife"],
+  [/\b(?:girlfreind|girlfrend|grilfriend|girlfirend)(s?)\b/g, "girlfriend$1"],
+  [/\b(?:boyfreind|boyfrend|boyfirend)(s?)\b/g, "boyfriend$1"],
+  [/\b(?:childern|childen|chidren|childrens|chlidren)\b/g, "children"],
+  [/\b(?:brohter|borther|brothr)(s?)\b/g, "brother$1"],
+  [/\b(?:sistr|sistar)(s?)\b/g, "sister$1"],
+  [/\b(?:parnts|parrents|perents|parens)\b/g, "parents"],
+  [/\b(?:colegue|collegue|colleage|coleague|collegues|colegues|colleages)\b/g, (m: string) => (m.endsWith("s") ? "colleagues" : "colleague")] as unknown as [RegExp, string],
+  [/\b(?:granma|grandmom)\b/g, "grandma"],
+  [/\b(?:famili|famiy|fmaily|faimly)\b/g, "family"],
   [/\b(?:romantik|romantc)\b/g, "romantic"],
   [/\b(?:chalets?)\b/g, (m) => m] as unknown as [RegExp, string],
   [/\b(?:wanna|want to)\b/g, "want to"],
@@ -358,7 +495,7 @@ const slips: [RegExp, string][] = [
 ];
 const correct = (q: string) => slips.reduce((text, [re, to]) => text.replace(re, to), q);
 
-const PREMIUM = /\b(most (?:exclusive|expensive|luxurious|beautiful|spectacular)|the best(?: you have)?|finest|ultimate|top[- ]end|the very best|no expense spared)\b/;
+const PREMIUM = /\b(most (?:exclusive|expensive|luxurious|beautiful|spectacular)|the best(?: you have)?|finest|ultimate|top[- ]end|high[- ]end|the very best|no expense spared|luxur(?:y|ious)|no budget|no limit|any budget|money (?:is )?no object|price (?:is )?no object|unlimited budget|whatever it costs|sky'?s the limit)\b/;
 const BROWSE = /\b(surprise me|inspire me|show me (?:everything|all|what you have)|anything|whatever|any villa|all (?:the )?villas|what (?:do )?you have|what have you got|options|anywhere|wherever|any ?time|open to (?:anything|ideas)|just looking|browsing|look(?:ing)? around|ideas|inspiration|recommend\w*|suggest\w*|help(?: me)?|^villas?$|^\?+$)\b/;
 
 // Negations ---------------------------------------------------------------------------------------
@@ -407,7 +544,8 @@ export const readIntent = (line: string, now = new Date()): Intent => {
     budget: readBudget(q, { guests, nights: when && nightsOf(when) }),
     themes: findThemes(wanted),
     avoid: readAvoid(q),
-    sort: PREMIUM.test(wanted) ? "premium" : undefined,
+    // "No budget", "money no object": no ceiling, and the finest first.
+    sort: PREMIUM.test(wanted) || NO_LIMIT.test(q) ? "premium" : undefined,
     browse: BROWSE.test(wanted) || undefined,
     company: readCompany(wanted, guests),
   };

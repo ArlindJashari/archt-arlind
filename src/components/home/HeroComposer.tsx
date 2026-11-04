@@ -5,17 +5,35 @@ import { closeKeyboard, touchScreen } from "@/lib/touch";
 
 /**
  * For the guest who would rather not type: the search sentence built one question at a time, the way the
- * taste quiz asks (feeling first, then where, who, when). Each answer adds its phrase to the line ("I want to
- * disappear, by the sea, just the two of us, next summer"), so the reading and results follow as if typed.
- * One short row is shown at a time; the four names above it say where you are and take you back to change a
- * part. A small microphone lets the guest say it instead, and the last search waits quietly on the first step.
+ * taste quiz asks. Each answer adds its phrase to the line ("I want to disappear, by the sea, just the two of us,
+ * next summer, a minimalist house, with a spa"), so the reading and results follow as if typed.
+ *
+ * The four essentials come first (feeling, where, who, when) and the results wait for them. Then the rest of the
+ * taste quiz's questions (purpose, architecture, interior, kind of stay, the feature that matters most) carry on
+ * above the results, each answer narrowing them; every one can be skipped. One short row is shown at a time; the
+ * names above it say where you are and take you back to change a part. A small microphone lets the guest say it
+ * instead, and the last search waits quietly on the first step.
+ *
+ * Every phrase is one the search reads (see `intent.ts` and `themes.ts`), and none holds a comma, which joins parts.
  */
 
 const steps = [
-  { id: "feeling", name: "Feeling", ask: "How do you want to feel?", phrases: ["I want to disappear", "I want to breathe", "I want to celebrate", "I want time with family", "I want privacy"] },
-  { id: "where", name: "Where", ask: "Where would you like to be?", phrases: ["by the sea", "in the mountains", "by a lake", "in the countryside", "anywhere"] },
-  { id: "who", name: "Who", ask: "Who is coming?", phrases: ["just the two of us", "for 4", "for 6", "for 10"] },
-  { id: "when", name: "When", ask: "When?", phrases: ["this winter", "in spring", "next summer", "at Christmas"] },
+  {
+    id: "feeling",
+    name: "Feeling",
+    ask: "How do you want to feel?",
+    phrases: ["I want to disappear", "I want to breathe", "I want to celebrate", "I want time with family", "I want privacy", "I want romance", "I want adventure"],
+    essential: true,
+  },
+  { id: "where", name: "Where", ask: "Where would you like to be?", phrases: ["by the sea", "in the mountains", "by a lake", "in the countryside", "near a town", "anywhere"], essential: true },
+  { id: "who", name: "Who", ask: "Who is coming?", phrases: ["just me", "just the two of us", "for 4", "for 6", "for 10"], essential: true },
+  { id: "when", name: "When", ask: "When?", phrases: ["this winter", "in spring", "next summer", "at Christmas"], essential: true },
+  // The rest of the taste quiz, to narrow what is shown.
+  { id: "purpose", name: "Purpose", ask: "What is the trip for?", phrases: ["to rest", "to explore", "for wellness", "for adventure"], essential: false },
+  { id: "style", name: "Style", ask: "Which architecture draws you?", phrases: ["a minimalist house", "a traditional house", "a contemporary house", "an organic house"], essential: false },
+  { id: "interior", name: "Interior", ask: "And inside?", phrases: ["natural interiors", "rustic interiors", "refined modern interiors", "eclectic interiors"], essential: false },
+  { id: "stay", name: "Stay", ask: "What kind of place?", phrases: ["a villa of our own", "a chalet", "a farmhouse", "an architectural landmark"], essential: false },
+  { id: "feature", name: "Must-have", ask: "What matters most?", phrases: ["with a private pool", "with a spa", "with a view", "with beautiful architecture"], essential: false },
 ] as const;
 
 type StepId = (typeof steps)[number]["id"];
@@ -110,8 +128,18 @@ export const HeroComposer = ({ query, onLine, recent, onAsking }: HeroComposerPr
   const next = steps.find((s) => !parts[s.id] && !skipped.includes(s.id));
   const step = steps.find((s) => s.id === chosen) ?? next;
   const advance = () => setChosen(null);
-  const asking = !!step;
+  // Only the essentials hold the results back; the questions after them refine what is already shown.
+  const asking = !!next?.essential;
   useEffect(() => onAsking?.(asking), [asking, onAsking]);
+  // On a narrow screen the names scroll sideways: the one on show is kept in view (sideways only, never the page).
+  const tabs = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = tabs.current;
+    const tab = row?.querySelector<HTMLElement>("[aria-selected=true]");
+    if (!row || !tab) return;
+    const left = tab.offsetLeft - row.offsetLeft;
+    if (left < row.scrollLeft || left + tab.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollTo({ left: left - row.clientWidth / 2 + tab.offsetWidth / 2, behavior: "smooth" });
+  }, [step?.id]);
 
   const answer = (phrase: string) => {
     onLine(build({ ...parts, [step!.id]: parts[step!.id] === phrase ? undefined : phrase }));
@@ -124,9 +152,9 @@ export const HeroComposer = ({ query, onLine, recent, onAsking }: HeroComposerPr
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Where you are: the four parts, each a way back to change it. */}
+      {/* Where you are: the parts, each a way back to change it (one row that scrolls sideways when narrow). */}
       <div className="flex items-center justify-between gap-3">
-        <div role="tablist" aria-label="Build your search" className="flex items-center gap-4">
+        <div ref={tabs} role="tablist" aria-label="Build your search" className="no-scrollbar -mx-2 flex min-w-0 items-center gap-4 overflow-x-auto px-2 [&>*]:shrink-0">
           {steps.map((s) => {
             const current = step?.id === s.id;
             return (

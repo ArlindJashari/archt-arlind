@@ -21,6 +21,9 @@ export type ThemeId =
   | "view"
   | "modern"
   | "traditional"
+  | "organic"
+  | "art"
+  | "landmark"
   | "fireplace"
   | "cinema"
   | "gym"
@@ -76,7 +79,7 @@ export const themes: Theme[] = [
   {
     id: "village",
     label: "Near a village",
-    words: /\b(village|town|city|city break|walk(?:ing)? (?:distance )?to (?:the )?(?:town|village|restaurants|shops|bars)|restaurants nearby|close to (?:town|restaurants|shops)|nightlife|central|in town)\b/,
+    words: /\b(village|town|city|city break|walk(?:ing)? (?:distance )?to (?:the )?(?:town|village|restaurants|shops|bars)|restaurants nearby|close to (?:town|restaurants|shops)|nightlife|central|in town|near (?:a )?town|explor(?:e|ing|ation)|sightseeing|culture)\b/,
     villa: has(/village|\btown\b|centre|center|heart of|steps from/),
   },
   { id: "pool", label: "Pool", words: /\b(pool|pools|swim(?:ming)?|infinity)\b/, villa: has(/pool/) },
@@ -100,6 +103,25 @@ export const themes: Theme[] = [
     words: /\b(rustic|traditional|historic(?:al)?|authentic|stone house|old[- ]world|old stone|heritage|classic(?:al)?|timber|wooden|log cabin|cabin|charming|charm|ch[aâ]teau|castle|manor|palazzo|mansion|masseria|finca|quinta)\b/,
     villa: has(/rustic|traditional|historic|stone|farmhouse|classic|timber|century|terracotta/),
   },
+  {
+    // Warm, natural materials and houses grown from their land: the taste quiz's "organic" and "warm and natural".
+    id: "organic",
+    label: "Natural & organic",
+    words: /\b(organic|natural (?:interiors?|materials?|house|style|design|textures?)|earthy|wood and stone|stone and wood|raw materials?)\b/,
+    villa: (text, v) => ["Nature Immersion", "Minimal Zen", "Sculptural Escape"].includes(v.archetype) || /organic|earthy|natural materials|clay|lime plaster|linen|raw wood/.test(text),
+  },
+  {
+    id: "art",
+    label: "Art & character",
+    words: /\b(eclectic|artful|art[- ]filled|art collection|artworks?|galler(?:y|ies)|collector'?s?|curated|characterful|quirky|bohemian|boho)\b/,
+    villa: (text, v) => v.archetype === "Art House Living" || v.secondaryArchetype === "Art House Living" || /eclectic|\bart\b|artwork|gallery|collector|curated|bohemian/.test(text),
+  },
+  {
+    id: "landmark",
+    label: "Architectural landmark",
+    words: /\b(architectural (?:landmark|stay|gem|icon|house|masterpiece)|landmark|iconic (?:house|villa|architecture)|award[- ]winning|statement (?:house|villa|architecture)|(?:striking|beautiful|great|amazing|stunning|remarkable|unique) architecture|architect[- ]designed|designed by an architect)\b/,
+    villa: (text, v) => ["Sculptural Escape", "Modern Statement"].includes(v.archetype) || /landmark|iconic|award|architect|sculpt|statement/.test(text),
+  },
   { id: "fireplace", label: "Fireplace", words: /\b(fireplaces?|fire ?place|log fires?|wood ?burner|fire ?pit|cosy|cozy)\b/, villa: has(/fireplace|cosy/) },
   { id: "cinema", label: "Cinema", words: /\b(cinema|movies?|films?|home theat(?:er|re)|screening room)\b/, villa: has(/cinema|movie/) },
   { id: "gym", label: "Gym", words: /\b(gym|fitness|work ?out)\b/, villa: has(/\bgym\b|fitness/) },
@@ -118,7 +140,7 @@ export const themes: Theme[] = [
     // Anywhere but the snow.
     villa: (text) => !/alpine|\bski|chalet|verbier|courchevel|val d'is/.test(text),
   },
-  { id: "outdoors", label: "Outdoors", words: /\b(hik(?:e|es|ing)|trails?|walks?|walking|cycling|bik(?:e|es|ing)|outdoors?)\b/, villa: has(/mountain|alpine|hills|nature|woods|trail|garden|outdoor/) },
+  { id: "outdoors", label: "Outdoors", words: /\b(hik(?:e|es|ing)|trails?|walks?|walking|cycling|bik(?:e|es|ing)|outdoors?|adventur(?:e|es|ous))\b/, villa: has(/mountain|alpine|hills|nature|woods|trail|garden|outdoor/) },
 ];
 
 export const themeById = Object.fromEntries(themes.map((t) => [t.id, t])) as Record<ThemeId, Theme>;

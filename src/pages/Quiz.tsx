@@ -1,154 +1,206 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Check, ChevronLeft, X } from "lucide-react";
 import { ImageFrame, Button, Caption, Chip, Eyebrow, Logo, StepBar, Text, cn } from "@/design-system";
 import { TastePhoto } from "@/components/taste/TastePhoto";
 import { RevealInterlude } from "@/components/taste/RevealInterlude";
-import { questions } from "@/data/taste/questions";
-import { photos } from "@/data/taste/imagery";
-import { traitLabels, type TraitKey } from "@/data/taste/traits";
-import { buildVector, type Answers } from "@/lib/taste-engine";
-import { clearProgress, loadProgress, saveProgress, saveResult } from "@/lib/taste-store";
+import { tasteQuestions, choiceFor, dimensionOrder } from "@/data/taste/quiz";
+import { photos, type PhotoId } from "@/data/taste/imagery";
+import {
+  answersOf,
+  chosenLabels,
+  completeProfile,
+  emptyProfile,
+  loadQuizDraft,
+  loadTasteProfile,
+  saveQuizDraft,
+  toggleChoice,
+  withAnswers,
+  withSkipped,
+  type TasteProfile,
+} from "@/lib/taste-profile";
 import { track } from "@/lib/analytics";
 
-const ADVANCE_MS = 620;
-const REVEAL_MS = 2900;
+const ADVANCE_MS = 420;
+const REVEAL_MS = 2600;
+const BLOCKED_MS = 2200;
 
 /** Photo cards stand on one line at different heights: the row has a rhythm instead of a grid's sameness. */
 const rhythm = [0.86, 1, 0.92, 0.98, 0.88];
 
-/** The strongest traits so far, one per dimension so the list reads as a taste, not a repeat. */
-const topTraits = (answers: Answers, limit: number): TraitKey[] => {
-  const entries = (Object.entries(buildVector(answers)) as [TraitKey, number][]).sort((a, b) => b[1] - a[1]);
-  const seen = new Set<string>();
-  const out: TraitKey[] = [];
-  for (const [trait] of entries) {
-    const dim = trait.split(":")[0];
-    if (seen.has(dim)) continue;
-    seen.add(dim);
-    out.push(trait);
-    if (out.length === limit) break;
-  }
-  return out;
-};
-
+/**
+ * /quiz/play: the Taste Quiz, one question at a time. Answers are kept as the guest goes (a reload, Back or a
+ * later edit from the results finds them as they were). `?step=3&edit=1` opens a finished profile at a question
+ * to change it: Save there returns straight to the results with the rest of the profile as it was.
+ */
 const QuizPage = () => {
   const navigate = useNavigate();
-  const [answers, setAnswers] = useState<Answers>(() => loadProgress()?.answers ?? {});
-  const [step, setStep] = useState(() => {
-    const saved = loadProgress()?.step ?? 0;
-    return Math.min(Math.max(saved, 0), questions.length - 1);
+  const [params] = useSearchParams();
+  const editing = params.has("edit");
+
+  // An unfinished quiz carries on where it was left (same answers, same question). A finished profile is
+  // opened only to change it (from the results); otherwise a new quiz starts empty, and the finished profile
+  // stays as it is until the new one is finished.
+  const [start] = useState(() => {
+    const draft = loadQuizDraft();
+    const resume = draft && draft.editing === editing ? draft : null;
+    const asked = Number(params.get("step"));
+    const step = Number.isInteger(asked) && asked >= 1 && asked <= tasteQuestions.length ? asked - 1 : (resume?.step ?? 0);
+    const profile = resume?.profile ?? (editing ? (loadTasteProfile() ?? emptyProfile()) : emptyProfile());
+    return { profile, step, resumed: !!resume };
   });
+  const [profile, setProfile] = useState<TasteProfile>(start.profile);
+  const [step, setStep] = useState(start.step);
   const [leaving, setLeaving] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
-  const [revealing, setRevealing] = useState<Answers | null>(null);
+  const [blocked, setBlocked] = useState(false);
+  const [revealing, setRevealing] = useState<PhotoId[] | null>(null);
   const timer = useRef<number>();
+  const blockTimer = useRef<number>();
+  // Once finished, the draft is gone for good: a last state update must not write it back.
+  const finished = useRef(false);
 
-  const q = questions[step];
-  const picked = answers[q.id] ?? [];
-  const isLast = step === questions.length - 1;
+  const q = tasteQuestions[step];
+  const picked = answersOf(profile, q.dimension);
+  const isLast = step === tasteQuestions.length - 1;
   const focus = hovered ?? picked[picked.length - 1] ?? null;
-  const soFar = useMemo(() => topTraits(answers, 4), [answers]);
+  const soFar = chosenLabels(profile);
 
   useEffect(() => {
-    track("quiz_start", { resumed: Object.keys(loadProgress()?.answers ?? {}).length > 0 });
-    return () => window.clearTimeout(timer.current);
+    track("quiz_start", { resumed: start.resumed, editing });
+    return () => {
+      window.clearTimeout(timer.current);
+      window.clearTimeout(blockTimer.current);
+    };
+    // Once, on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => saveProgress(answers, step), [answers, step]);
+  // Every change is kept at once, so nothing is lost on a reload or a step back.
+  useEffect(() => {
+    if (!finished.current) saveQuizDraft({ profile, step, editing });
+  }, [profile, step, editing]);
+  useEffect(() => setBlocked(false), [step]);
 
   // Warm the next screen's images so the transition never shows empty frames.
   useEffect(() => {
-    questions[step + 1]?.options.forEach((o) => {
+    tasteQuestions[step + 1]?.choices.forEach((c) => {
       const img = new Image();
-      img.src = photos[o.photo].src;
+      img.src = photos[c.photo].src;
     });
   }, [step]);
 
   const finish = useCallback(
-    (final: Answers) => {
-      saveResult(final);
-      clearProgress();
-      track("quiz_complete", { questions: questions.length });
-      setRevealing(final);
-      timer.current = window.setTimeout(() => navigate("/result"), REVEAL_MS);
-    },
-    [navigate]
-  );
-
-  const goTo = useCallback((next: number) => {
-    setLeaving(true);
-    timer.current = window.setTimeout(() => {
-      setStep(next);
-      setHovered(null);
-      setLeaving(false);
-    }, ADVANCE_MS);
-  }, []);
-
-  const choose = useCallback(
-    (optionId: string) => {
-      if (leaving || revealing) return;
-      if (q.max === 1) {
-        const next = { ...answers, [q.id]: [optionId] };
-        setAnswers(next);
-        track("quiz_answer", { question: q.id, step: step + 1 });
-        if (isLast) {
-          setLeaving(true);
-          timer.current = window.setTimeout(() => finish(next), ADVANCE_MS);
-        } else goTo(step + 1);
+    (final: TasteProfile) => {
+      finished.current = true;
+      const done = completeProfile(final);
+      track("quiz_complete", { answered: dimensionOrder.filter((d) => answersOf(done, d).length).length, skipped: done.skipped.length, editing });
+      // A moment with their own choices before the results; straight there when there is nothing to show.
+      const chosen = dimensionOrder.flatMap((d) => answersOf(done, d).map((v) => choiceFor(d, v)?.photo).filter((p): p is PhotoId => !!p));
+      if (editing || !chosen.length) {
+        navigate("/result");
         return;
       }
-      const current = answers[q.id] ?? [];
-      const next = current.includes(optionId) ? current.filter((id) => id !== optionId) : [...current, optionId].slice(-q.max);
-      setAnswers({ ...answers, [q.id]: next });
+      setRevealing(chosen);
+      timer.current = window.setTimeout(() => navigate("/result"), REVEAL_MS);
     },
-    [answers, finish, goTo, isLast, leaving, q, revealing, step]
+    [editing, navigate]
   );
 
-  const advanceMulti = () => {
-    track("quiz_answer", { question: q.id, step: step + 1 });
-    if (isLast) {
+  const goTo = useCallback(
+    (next: number) => {
+      if (leaving || revealing) return;
       setLeaving(true);
-      timer.current = window.setTimeout(() => finish(answers), ADVANCE_MS);
-    } else goTo(step + 1);
-  };
+      timer.current = window.setTimeout(() => {
+        setStep(next);
+        setHovered(null);
+        setLeaving(false);
+      }, ADVANCE_MS);
+    },
+    [leaving, revealing]
+  );
 
-  // Number keys choose, left arrow goes back.
+  const choose = useCallback(
+    (value: string) => {
+      if (leaving || revealing) return;
+      const { next, blocked: refused } = toggleChoice(picked, value, q.max);
+      if (refused) {
+        // Two are already chosen: say so, rather than silently swapping one out.
+        setBlocked(true);
+        window.clearTimeout(blockTimer.current);
+        blockTimer.current = window.setTimeout(() => setBlocked(false), BLOCKED_MS);
+        return;
+      }
+      setBlocked(false);
+      setProfile((p) => withAnswers(p, q.dimension, next));
+    },
+    [leaving, picked, q, revealing]
+  );
+
+  const advance = useCallback(
+    (from: TasteProfile) => {
+      track("quiz_answer", { question: q.dimension, step: step + 1, answers: answersOf(from, q.dimension).length });
+      // Changing one answer from the results: done once that answer is saved.
+      if (isLast || editing) finish(from);
+      else goTo(step + 1);
+    },
+    [editing, finish, goTo, isLast, q.dimension, step]
+  );
+
+  const proceed = useCallback(() => {
+    if (leaving || revealing || !picked.length) return;
+    advance(profile);
+  }, [advance, leaving, picked.length, profile, revealing]);
+
+  const skip = useCallback(() => {
+    if (leaving || revealing) return;
+    const next = withSkipped(profile, q.dimension);
+    setProfile(next);
+    track("quiz_skip", { question: q.dimension, step: step + 1 });
+    advance(next);
+  }, [advance, leaving, profile, q.dimension, revealing, step]);
+
+  const back = useCallback(() => {
+    if (step > 0 && !editing) goTo(step - 1);
+  }, [editing, goTo, step]);
+
+  // Number keys choose, Enter continues, left arrow goes back.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const n = Number(e.key);
-      if (n >= 1 && n <= q.options.length) choose(q.options[n - 1].id);
-      if (e.key === "ArrowLeft" && step > 0 && !leaving && !revealing) goTo(step - 1);
+      if (n >= 1 && n <= q.choices.length) choose(q.choices[n - 1].value);
+      else if (e.key === "Enter") proceed();
+      else if (e.key === "ArrowLeft") back();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [choose, goTo, leaving, q, revealing, step]);
+  }, [back, choose, proceed, q]);
 
-  const revealTraits = revealing ? topTraits(revealing, 3).map((t) => traitLabels[t]) : [];
-  const revealPhotos = revealing ? questions.flatMap((qq) => (revealing[qq.id] ?? []).map((id) => qq.options.find((o) => o.id === id)?.photo).filter((p): p is NonNullable<typeof p> => Boolean(p))) : [];
+  const rule = q.max === 1 ? "Choose one" : "Choose up to 2";
 
   return (
     <div className="relative flex h-[100dvh] flex-col overflow-hidden bg-canvas text-ink">
       {/* The page takes on the colour of the photo you're looking at. */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        {q.options.map((o) => (
+        {q.choices.map((c) => (
           <TastePhoto
-            key={o.id}
-            id={o.photo}
-            className={cn("absolute inset-0 scale-125 blur-3xl transition-opacity duration-slow ease-ds-out", focus === o.id ? "opacity-25" : "opacity-0")}
+            key={c.value}
+            id={c.photo}
+            className={cn("absolute inset-0 scale-125 blur-3xl transition-opacity duration-slow ease-ds-out", focus === c.value ? "opacity-25" : "opacity-0")}
           />
         ))}
       </div>
 
       <header className="relative mx-auto w-full max-w-6xl px-gutter pt-4">
         <div className="flex h-10 items-center justify-between">
-          {step > 0 ? (
-            <Button variant="ghost" size="icon" shape="pill" aria-label="Previous question" onClick={() => !leaving && !revealing && goTo(step - 1)}>
+          {/* Changing one answer, the way out is back to the results as they were. */}
+          {step > 0 && !editing ? (
+            <Button variant="ghost" size="icon" shape="pill" aria-label="Previous question" onClick={back}>
               <ChevronLeft className="size-5" />
             </Button>
           ) : (
-            <Button asChild variant="ghost" size="icon" shape="pill" aria-label="Leave the quiz">
-              <Link to="/quiz">
+            <Button asChild variant="ghost" size="icon" shape="pill" aria-label={editing ? "Back to your profile" : "Leave the quiz"}>
+              <Link to={editing ? "/result" : "/quiz"}>
                 <X className="size-5" />
               </Link>
             </Button>
@@ -157,66 +209,75 @@ const QuizPage = () => {
             <Logo />
           </Link>
           <Text variant="small" tone="soft" className="w-12 text-right tabular-nums" aria-live="polite">
-            {String(step + 1).padStart(2, "0")}/{questions.length}
+            {String(step + 1).padStart(2, "0")}/{tasteQuestions.length}
           </Text>
         </div>
-        <StepBar total={questions.length} current={step} className="mt-3" />
+        <StepBar total={tasteQuestions.length} current={step} className="mt-3" />
       </header>
 
       <main
-        key={q.id}
+        key={q.dimension}
         className={cn(
-          "relative mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col pb-3 pt-5 transition-[opacity,transform] duration-base ease-ds-out md:pt-8",
+          "relative mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col pb-3 pt-5 transition-[opacity,transform] duration-base ease-ds-out max-md:overflow-y-auto md:pt-8",
           leaving ? "-translate-y-2 opacity-0" : ""
         )}
       >
-        <h1 className="px-gutter md:text-center">
-          <Text variant="display" tone="ink" as="span" balance className="block">
-            {q.prompt.split(" ").map((w, i) => (
-              <span key={i} className="inline-block animate-ds-rise" style={{ animationDelay: `${i * 70}ms` }}>
-                {w}&nbsp;
-              </span>
-            ))}
+        <div className="px-gutter md:text-center">
+          <Eyebrow className="mb-2">{q.name}</Eyebrow>
+          <h1>
+            <Text variant="display" tone="ink" as="span" balance className="block">
+              {q.prompt.split(" ").map((w, i) => (
+                <span key={i} className="inline-block animate-ds-rise" style={{ animationDelay: `${i * 70}ms` }}>
+                  {w}&nbsp;
+                </span>
+              ))}
+            </Text>
+          </h1>
+          {/* How many may be chosen, always in view; it says so plainly when a third is tried. */}
+          <Text variant="small" tone={blocked ? "ink" : "soft"} className={cn("mt-2", blocked && "font-semibold")} aria-live="polite">
+            {blocked ? "Up to 2. Tap a chosen photo to remove it first." : `${rule}${q.max === 2 && picked.length ? ` · ${picked.length} of 2` : ""}`}
           </Text>
-        </h1>
+        </div>
 
         <div className="my-auto flex min-h-0 items-center py-4">
+          {/* Phones: all four in a 2 × 2 grid, so every choice (and both picks) is in view at once. */}
           <div
             role="group"
-            aria-label={q.prompt}
-            className="no-scrollbar flex h-[min(54svh,31rem)] w-full snap-x snap-mandatory scroll-px-gutter items-end gap-3 overflow-x-auto px-gutter md:justify-center md:gap-6 md:overflow-visible"
+            aria-label={`${q.prompt} ${rule}.`}
+            className="grid w-full grid-cols-2 gap-x-3 gap-y-4 px-gutter md:flex md:h-[min(50svh,29rem)] md:items-end md:justify-center md:gap-6"
           >
-            {q.options.map((o, i) => {
-              const selected = picked.includes(o.id);
-              const dimmed = !selected && (leaving || (hovered !== null && hovered !== o.id));
+            {q.choices.map((c, i) => {
+              const selected = picked.includes(c.value);
+              const full = q.max === 2 && picked.length >= 2 && !selected;
+              const dimmed = !selected && (leaving || full || (hovered !== null && hovered !== c.value));
               return (
                 <button
-                  key={o.id}
+                  key={c.value}
                   type="button"
                   aria-pressed={selected}
-                  onClick={() => choose(o.id)}
-                  onMouseEnter={() => setHovered(o.id)}
+                  onClick={() => choose(c.value)}
+                  onMouseEnter={() => setHovered(c.value)}
                   onMouseLeave={() => setHovered(null)}
-                  onFocus={() => setHovered(o.id)}
+                  onFocus={() => setHovered(c.value)}
                   onBlur={() => setHovered(null)}
                   className={cn(
-                    "group h-full w-[62vw] max-w-64 shrink-0 snap-center text-left outline-none md:w-auto md:max-w-60 md:flex-1",
+                    "group min-w-0 text-left outline-none md:h-full md:max-w-60 md:flex-1",
                     "transition-[opacity,transform] duration-base ease-ds-out",
-                    selected ? "-translate-y-3" : "hover:-translate-y-2 focus-visible:-translate-y-2",
+                    selected ? "md:-translate-y-3" : "md:hover:-translate-y-2 md:focus-visible:-translate-y-2",
                     dimmed && "opacity-50"
                   )}
                 >
                   {/* The entrance animation lives on this wrapper so it can't override the button's hover, lift and dim. */}
-                  <span className="flex h-full animate-ds-rise flex-col justify-end" style={{ animationDelay: `${150 + i * 90}ms` }}>
+                  <span className="flex animate-ds-rise flex-col justify-end md:h-full" style={{ animationDelay: `${150 + i * 90}ms` }}>
                     <ImageFrame
                       className={cn(
-                        "w-full transition-shadow duration-base ease-ds-out",
+                        "aspect-square w-full transition-shadow duration-base ease-ds-out md:aspect-auto md:h-[var(--card-h)]",
                         "group-focus-visible:ring-2 group-focus-visible:ring-ink group-focus-visible:ring-offset-4 group-focus-visible:ring-offset-canvas",
                         selected && "ring-2 ring-ink ring-offset-4 ring-offset-canvas"
                       )}
-                      style={{ height: `calc((100% - 3.75rem) * ${rhythm[i % rhythm.length]})` }}
+                      style={{ ["--card-h" as string]: `calc((100% - 3.75rem) * ${rhythm[i % rhythm.length]})` }}
                     >
-                      <TastePhoto id={o.photo} eager={step === 0} className="size-full" imgClassName="transition-transform duration-slow ease-ds-out group-hover:scale-105" />
+                      <TastePhoto id={c.photo} eager={step === 0} className="size-full" imgClassName="transition-transform duration-slow ease-ds-out group-hover:scale-105" />
                       <span
                         aria-hidden
                         className={cn(
@@ -227,9 +288,9 @@ const QuizPage = () => {
                         <Check className="size-4" strokeWidth={2.5} />
                       </span>
                     </ImageFrame>
-                    <span className="mt-3 flex h-[2.75rem] items-start gap-2 text-small font-semibold leading-snug">
+                    <span className="mt-2 flex items-start gap-2 text-small font-semibold leading-snug md:mt-3 md:h-[2.75rem]">
                       <span className="hidden text-ink-subtle tabular-nums md:inline">{i + 1}</span>
-                      <span>{o.label}</span>
+                      <span>{c.label}</span>
                     </span>
                   </span>
                 </button>
@@ -239,31 +300,42 @@ const QuizPage = () => {
         </div>
 
         <footer className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-gutter pb-2 md:flex-row md:items-center md:justify-between">
-          <div className="flex min-h-9 flex-wrap items-center gap-2">
+          {/* (phones: the grid already shows what is chosen, and the room is short) */}
+          <div className="hidden min-h-9 flex-wrap items-center gap-2 md:flex">
             {soFar.length === 0 ? (
               <Caption>Pick what draws you. Your taste appears here as you go.</Caption>
             ) : (
               <>
                 <Eyebrow className="mr-1">Your taste so far</Eyebrow>
-                {soFar.map((t) => (
-                  <Chip key={t} variant="soft" className="animate-ds-rise">
-                    {traitLabels[t]}
+                {soFar.map((label) => (
+                  <Chip key={label} variant="soft" className="animate-ds-rise">
+                    {label}
                   </Chip>
                 ))}
               </>
             )}
           </div>
-          {q.max === 2 ? (
-            <Button size="lg" className="w-full md:w-auto md:min-w-56" disabled={picked.length === 0 || leaving} onClick={advanceMulti}>
-              {isLast ? "Reveal my taste" : "Continue"}
-            </Button>
-          ) : (
-            <Caption className="hidden md:block">Click a photo, or press 1 to {q.options.length}.</Caption>
-          )}
+          <div className="flex items-center gap-2">
+            {step > 0 && !editing && (
+              <Button variant="ghost" size="lg" className="hidden md:inline-flex" onClick={back}>
+                Back
+              </Button>
+            )}
+            {/* Unsure? Skip leaves this one empty; once something is chosen, Continue takes over. */}
+            {picked.length === 0 ? (
+              <Button variant="outline" size="lg" className="w-full md:w-auto md:min-w-56" disabled={leaving} onClick={skip}>
+                {editing ? "Save without an answer" : isLast ? "Skip and see my profile" : "Skip this question"}
+              </Button>
+            ) : (
+              <Button size="lg" className="w-full md:w-auto md:min-w-56" disabled={leaving} onClick={proceed}>
+                {editing ? "Save" : isLast ? "See my taste profile" : "Continue"}
+              </Button>
+            )}
+          </div>
         </footer>
       </main>
 
-      {revealing && <RevealInterlude photoIds={revealPhotos} traits={revealTraits} />}
+      {revealing && <RevealInterlude photoIds={revealing} traits={soFar.slice(0, 3)} />}
     </div>
   );
 };

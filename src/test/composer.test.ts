@@ -28,4 +28,16 @@ describe("building the line by tapping", () => {
     const j = readIntent("I want to disappear, by the sea, just the two of us, next summer", now);
     expect([j.feeling, j.themes, j.guests, j.when?.month]).toEqual(["disconnect", ["sea"], 2, 7]);
   });
+
+  it("asks the taste quiz's questions too, and reads each answer", () => {
+    const line = "I want to disappear, by the sea, just the two of us, next summer, to rest, a minimalist house, natural interiors, a villa of our own, with a spa";
+    expect(composedParts(line)).toMatchObject({ purpose: "to rest", style: "a minimalist house", interior: "natural interiors", stay: "a villa of our own", feature: "with a spa" });
+    const i = readIntent(line, now);
+    expect(i.feeling).toBe("disconnect");
+    expect(i.themes).toEqual(["sea", "modern", "organic", "spa"]);
+    expect(i.guests).toBe(2);
+    expect(readIntent("an architectural landmark").themes).toEqual(["landmark"]);
+    expect(readIntent("eclectic interiors").themes).toEqual(["art"]);
+    expect(readIntent("a chalet").themes).toEqual(["mountains"]);
+  });
 });

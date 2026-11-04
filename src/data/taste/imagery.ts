@@ -84,6 +84,10 @@ export const photos = {
   poolCurve: { src: curved, alt: "A curved pool edge in sunlight", pos: "70% 80%", zoom: 2 },
   stringLights: { src: whitewash, alt: "String lights above a white terrace", pos: "60% 12%", zoom: 2.2 },
   bedLinen: { src: seaBed, alt: "A bed dressed in pale linen facing the sea", pos: "80% 85%", zoom: 1.9 },
+
+  // Taste Quiz slots still waiting for their own photograph (placeholders cropped from the scenes above).
+  // TODO(photography): a city scene (a street, rooftops or a town-house window) for "In a city".
+  cityLife: { src: art, alt: "A high-ceilinged city room under an old chandelier", pos: "50% 20%", zoom: 1.6 },
 } satisfies Record<string, Photo>;
 
 export type PhotoId = keyof typeof photos;
