@@ -82,7 +82,9 @@ const Navbar = () => {
             ? cn("bg-transparent", overImage ? "text-on-image" : "text-ink")
             : night
               ? "border-b border-on-deep/10 bg-night/85 text-on-deep backdrop-blur-md"
-              : "border-b border-ink/10 bg-canvas/90 text-ink backdrop-blur-md",
+              : // Frosted glass: lightly tinted and blurred, so the bar takes the colour of what runs under it (a
+                // collection's pastel, the cream, a photograph) instead of laying a pale band across it.
+                "border-b border-ink/5 bg-canvas/40 text-ink backdrop-blur-xl backdrop-saturate-150",
           (overHero || tucked) && "pointer-events-none -translate-y-full opacity-0"
         )}
         style={header}

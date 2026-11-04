@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import PageLayout from "@/components/PageLayout";
 import FeelingIcon from "@/components/FeelingIcon";
 import { VillaResult } from "@/components/VillaResult";
@@ -7,8 +8,9 @@ import { MoodWash } from "@/components/search/MoodWash";
 import { feelingName } from "@/components/VillaFilterFields";
 import { BarDivider, ChoiceChip, Choices, Control, GuestsStepper, ResultsHeading, Token, VillaGrid } from "@/components/search/SearchParts";
 import { euros, villaCount } from "@/components/search/format";
-import { lineGap, lineStyle, lineTop } from "@/components/search/line";
+import { lineGap, lineTop } from "@/components/search/line";
 import { feelings, tasteArchetypes } from "@/data/villas";
+import { feelingIntro } from "@/data/feelingIntros";
 import { bedroomSteps, budgetSteps, companyLabel, countries, filterVillas, fromParams, mustHaves, priceBands, rankVillas, themeById, toParams, type Filters, type MustHave } from "@/lib/search";
 import { Button, Container, Section, Text } from "@/design-system";
 
@@ -53,11 +55,10 @@ const CollectionsPage = () => {
   const visible = results.slice(0, shown);
   const countWith = (patch: Partial<Filters>) => filterVillas({ ...filters, ...patch }).length;
 
-  // The rest of what is chosen (some arrive with the home search's link), as tokens after the feeling and taste.
+  // What is chosen that no control in the bar shows (some arrive with the home search's link), as removable
+  // tokens. Mood, taste, place and bedrooms already read in their own controls, so they are not repeated here.
   const otherFilters = [
     filters.company && { key: "company", label: companyLabel[filters.company], clear: () => update({ company: undefined }) },
-    filters.country && { key: "country", label: filters.country, clear: () => update({ country: undefined }) },
-    filters.bedrooms && { key: "bedrooms", label: `${filters.bedrooms}+ bedrooms`, clear: () => update({ bedrooms: undefined }) },
     ...(filters.themes ?? []).map((t) => ({ key: `theme-${t}`, label: themeById[t].label, clear: () => update({ themes: filters.themes?.filter((x) => x !== t) }) })),
     filters.adultsOnly && { key: "adults", label: "Adults only", negative: true, clear: () => update({ adultsOnly: undefined }) },
     ...(filters.notCountries ?? []).map((c) => ({ key: `not-${c}`, label: `Not ${c}`, negative: true, clear: () => update({ notCountries: filters.notCountries?.filter((x) => x !== c) }) })),
@@ -67,42 +68,52 @@ const CollectionsPage = () => {
     ...(filters.must ?? []).map((id) => ({ key: id, label: mustHaves.find((m) => m.id === id)!.label, clear: () => update({ must: filters.must?.filter((m) => m !== id) }) })),
   ].filter(Boolean) as { key: string; label: string; negative?: boolean; clear: () => void }[];
 
-  // Everything chosen, as the hero shows what it understood: removable tokens, the feeling and taste first.
-  const tokens: { key: string; label: string; icon?: ReactNode; negative?: boolean; clear: () => void }[] = [
-    ...(filters.feeling ? [{ key: "feeling", label: feelingName(filters.feeling), icon: <FeelingIcon id={filters.feeling} className="size-3.5" />, clear: () => update({ feeling: undefined }) }] : []),
-    ...(filters.taste ? [{ key: "taste", label: filters.taste, clear: () => update({ taste: undefined }) }] : []),
-    ...otherFilters,
-  ];
+  const tokens: { key: string; label: string; icon?: ReactNode; negative?: boolean; clear: () => void }[] = otherFilters;
 
-  // The line, as the hero writes it: "I want to be inspired, for two"; a taste alone names itself.
-  const sentence = filters.feeling
-    ? `${feelings.find((f) => f.id === filters.feeling)!.label}${filters.company ? `, ${companyLabel[filters.company].toLowerCase()}` : ""}`
-    : (filters.taste ?? "Discover by architectural taste");
-
-  const anyFilter = tokens.length > 0 || !!filters.guests || !!filters.maxPrice;
-  const title = anyFilter ? "Villas that fit" : "Every villa";
+  const anyFilter = tokens.length > 0 || !!(filters.feeling || filters.taste || filters.country || filters.bedrooms || filters.guests || filters.maxPrice);
+  // With nothing chosen, the page title already says "Every villa", so the villas go without a heading of their own.
+  const title = "Villas that fit";
 
   const budgetShown = filters.maxPrice ? `Under ${euros(filters.maxPrice)}` : "Any";
   const count = villaCount(results.length);
+
+  // The page's title: the feeling's name ("Celebrate"), else the taste's, else the whole collection; and a line
+  // about it, mentioning who is coming when that is set.
+  const filtered = !!(filters.feeling || filters.taste);
+  const heading = filters.feeling ? feelingName(filters.feeling) : (filters.taste ?? "Every villa");
+  const party = filters.company ? `, ${companyLabel[filters.company].toLowerCase()}` : "";
+  const intro = filters.feeling
+    ? `${feelingIntro[filters.feeling].replace(/\.$/, "")}${party}.`
+    : filters.taste
+      ? `Villas in the ${filters.taste} taste${party}, each visited and chosen in person.`
+      : `Our whole collection: ${count}, each visited and chosen in person.`;
 
   return (
     <PageLayout>
       {/* The feeling's pastel, washed in at the top of the page (behind the header too) and faded into it. */}
       {filters.feeling && <MoodWash key={filters.feeling} feeling={filters.feeling} />}
 
-      {/* The line sits where the hero's does: the same height from the top of the page, under the fixed navbar. */}
+      {/* The header starts where the hero's line does: the same height from the top of the page. */}
       <Section flush className="relative bg-transparent pb-section" style={{ paddingTop: `max(1.5rem, calc(${lineTop} - var(--ds-nav-h)))` }}>
         <Container>
-          {/* The line, in the hero's size and weight but in full ink, under a small label: a title for what is shown,
-              not a field to type in (the bar below is where it changes). */}
-          <div className="relative text-center" style={{ containerType: "inline-size" }}>
-            <Text as="p" variant="micro" tone="subtle" className="mb-3 uppercase tracking-eyebrow">
-              {filters.feeling || filters.taste ? "Collection" : "Collections"}
+          {/* A page header, not the hero's line: where you are (a trail back to every villa), the collection's name
+              set solid and left-aligned, and a line about it. Nothing here looks like a field to type
+              in; the bar below is where the search changes. */}
+          <header key={heading} className="animate-fade-in">
+            {/* The way back up, once inside a collection (the title already says which one). */}
+            {filtered && (
+              <Link to="/collections" className="mb-3 inline-flex items-center gap-1.5 text-small text-ink-soft underline-offset-4 transition-colors duration-fast hover:text-ink hover:underline">
+                <ArrowLeft className="size-3.5" />
+                Collections
+              </Link>
+            )}
+            <Text as="h1" variant="display" weight="regular" balance className="max-w-4xl" style={{ letterSpacing: "-0.03em", lineHeight: 1.05 }}>
+              {heading}
             </Text>
-            <h1 key={sentence} className="animate-fade-in text-balance text-center font-light text-ink" style={{ ...lineStyle(), lineHeight: 1.15 }}>
-              {sentence}
-            </h1>
-          </div>
+            <Text as="p" variant="body" tone="soft" className="mt-3 max-w-2xl">
+              {intro}
+            </Text>
+          </header>
 
           {/* What is chosen, the controls that change it, and the count: one quiet line. */}
           <div role="group" aria-label="Refine" className="flex flex-col gap-3" style={{ marginTop: lineGap }}>
@@ -118,9 +129,6 @@ const CollectionsPage = () => {
               <Control label="Bedrooms" value={filters.bedrooms ? `${filters.bedrooms}+` : "Any"} open={editing === "bedrooms"} onToggle={() => toggle("bedrooms")} />
               <Control label="Budget" value={budgetShown} open={editing === "budget"} onToggle={() => toggle("budget")} />
               <Control label="Must-haves" value={must.length || "Any"} open={editing === "must"} onToggle={() => toggle("must")} />
-              <Text as="span" variant="small" weight="semibold" aria-live="polite" className="ml-auto pl-2">
-                {count}
-              </Text>
             </div>
 
             {editing === "mood" && (
@@ -207,8 +215,8 @@ const CollectionsPage = () => {
           {/* The hero's spacing: the bar's 24px, then the villas. */}
           <div className="mt-6 flex flex-col gap-6">
             {results.length > 0 && (
-              <div role="group" aria-label={title}>
-                <ResultsHeading title={title} aside={count} />
+              <div role="group" aria-label={anyFilter ? title : heading}>
+                {anyFilter && <ResultsHeading title={title} aside={count} />}
                 <VillaGrid cards="tall">
                   {visible.map((villa, i) => (
                     <VillaResult
