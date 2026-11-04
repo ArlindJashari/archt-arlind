@@ -84,11 +84,17 @@ const preset: Partial<Config> = {
           "0%": { opacity: "0", transform: "translateY(8px) scale(0.92)" },
           "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
         },
-        // A wash of colour breathing: it reaches a little further down the page and draws back, softening as it
+        // A wash of colour breathing: it reaches further down the page and draws back, softening as it
         // goes (set transform-origin at the top). Slow and endless, never asking to be looked at.
         "ds-breathe": {
           "0%": { transform: "scaleY(1)", opacity: "1" },
-          "100%": { transform: "scaleY(1.16)", opacity: "0.82" },
+          "100%": { transform: "scaleY(1.32)", opacity: "0.7" },
+        },
+        // A soft glow wandering slowly from side to side and back, a little larger as it crosses the middle.
+        "ds-wander": {
+          "0%": { transform: "translateX(-18%) scale(1)" },
+          "50%": { transform: "translateX(4%) scale(1.12)" },
+          "100%": { transform: "translateX(18%) scale(1)" },
         },
         // One dot of a typing indicator; stagger three dots with animation-delay.
         "ds-typing": {
@@ -103,7 +109,8 @@ const preset: Partial<Config> = {
         "ds-drift": "ds-drift 14s var(--ds-ease-out) both",
         "ds-marquee": "ds-marquee 40s linear infinite",
         "ds-typing": "ds-typing 1.2s ease-in-out infinite",
-        "ds-breathe": "ds-breathe 9s ease-in-out infinite alternate",
+        "ds-breathe": "ds-breathe 7s ease-in-out infinite alternate",
+        "ds-wander": "ds-wander 13s ease-in-out infinite alternate",
       },
     },
   },

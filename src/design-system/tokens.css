@@ -40,7 +40,7 @@
   --ds-mood-nature: 198 220 192; /* sage: leaves and morning grass */
   --ds-mood-family: 246 216 178; /* apricot: long lunches in the sun */
   --ds-mood-privacy: 216 206 188; /* warm sand: stone walls and silence */
-  --ds-mood-strength: 0.7; /* how strong the wash is where it begins */
+  --ds-mood-strength: 0.5; /* how strong the wash is where it begins: soft */
 
   /* Radius */
   --ds-radius-frame: clamp(18px, 2.4vw, 32px); /* framed stage corners */
@@ -87,7 +87,7 @@
 }
 
 .dark {
-  --ds-mood-strength: 0.16;
+  --ds-mood-strength: 0.12;
   --ds-backdrop: 43 40 36;
   --ds-canvas: 27 25 23;
   --ds-canvas-sunk: 43 40 36;
