@@ -38,7 +38,7 @@ const Stepper = ({ guests, max, onChange, tone }: { guests: number; max: number;
       aria-label="Fewer guests"
       disabled={guests <= 1}
       onClick={() => onChange(guests - 1)}
-      className={cn("flex size-8 items-center justify-center rounded-full border transition-colors duration-fast disabled:opacity-30", tone === "deep" ? "border-on-deep/20 hover:border-on-deep/50" : "border-ink/15 hover:border-ink/40")}
+      className={cn("relative flex size-8 items-center justify-center rounded-full border transition-colors duration-fast after:absolute after:-inset-1 after:content-[''] disabled:opacity-30", tone === "deep" ? "border-on-deep/20 hover:border-on-deep/50" : "border-ink/15 hover:border-ink/40")}
     >
       <Minus className="size-3.5" />
     </button>
@@ -50,7 +50,7 @@ const Stepper = ({ guests, max, onChange, tone }: { guests: number; max: number;
       aria-label="More guests"
       disabled={guests >= max}
       onClick={() => onChange(guests + 1)}
-      className={cn("flex size-8 items-center justify-center rounded-full border transition-colors duration-fast disabled:opacity-30", tone === "deep" ? "border-on-deep/20 hover:border-on-deep/50" : "border-ink/15 hover:border-ink/40")}
+      className={cn("relative flex size-8 items-center justify-center rounded-full border transition-colors duration-fast after:absolute after:-inset-1 after:content-[''] disabled:opacity-30", tone === "deep" ? "border-on-deep/20 hover:border-on-deep/50" : "border-ink/15 hover:border-ink/40")}
     >
       <Plus className="size-3.5" />
     </button>

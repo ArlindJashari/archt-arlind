@@ -38,7 +38,8 @@ const columns: { title: string; links: { to?: string; label: string }[] }[] = [
   },
 ];
 
-const linkClass = "w-fit text-small opacity-80 transition-opacity duration-base hover:opacity-100";
+// On phones each link is a comfortable target (taller, the list tighter so the column keeps its height).
+const linkClass = "inline-block w-fit text-small opacity-80 transition-opacity duration-base hover:opacity-100 max-sm:py-1.5";
 
 const Footer = () => (
   <footer className="relative isolate overflow-hidden bg-canvas text-on-image">
@@ -76,7 +77,7 @@ const Footer = () => (
           {columns.map((col) => (
             <div key={col.title}>
               <p className="mb-3 text-small font-semibold">{col.title}</p>
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-col gap-2 max-sm:gap-0">
                 {col.links.map((l) => (
                   <li key={l.label}>
                     {l.to ? (

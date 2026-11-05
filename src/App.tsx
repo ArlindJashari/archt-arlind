@@ -32,7 +32,7 @@ const App = () => {
   // First-touch attribution (utm_source, ref) is captured on whichever page a visitor lands.
   useEffect(() => captureAttribution(), []);
   return (
-  <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="archtaste-theme">
+  <ThemeProvider attribute="class" defaultTheme="system" enableSystem storageKey="archtaste-theme">
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Sonner />

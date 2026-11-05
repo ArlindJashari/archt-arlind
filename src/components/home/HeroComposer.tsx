@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Mic, Square } from "lucide-react";
 import { Text, cn } from "@/design-system";
 import { closeKeyboard, touchScreen } from "@/lib/touch";
+import { composerPhotos } from "@/data/composerPhotos";
 
 /**
  * For the guest who would rather not type: the search sentence built one question at a time, the way the
@@ -11,8 +11,8 @@ import { closeKeyboard, touchScreen } from "@/lib/touch";
  * The four essentials come first (feeling, where, who, when) and the results wait for them. Then the rest of the
  * taste quiz's questions (purpose, architecture, interior, kind of stay, the feature that matters most) carry on
  * above the results, each answer narrowing them; every one can be skipped. One short row is shown at a time; the
- * names above it say where you are and take you back to change a part. A small microphone lets the guest say it
- * instead, and the last search waits quietly on the first step.
+ * names above it say where you are and take you back to change a part. The last search waits quietly on the first
+ * step. (Saying it instead is the hero's microphone, under the line: see `useSpeech`.)
  *
  * Every phrase is one the search reads (see `intent.ts` and `themes.ts`), and none holds a comma, which joins parts.
  */
@@ -37,6 +37,7 @@ const steps = [
 ] as const;
 
 type StepId = (typeof steps)[number]["id"];
+
 type Parts = Partial<Record<StepId, string>>;
 
 const SEP = ", ";
@@ -57,46 +58,6 @@ export const composedParts = (line: string): Parts | null => {
   return build(parts) === trimmed ? parts : null;
 };
 
-// The browser's speech recognition, where it has one (Chrome, Edge, Safari).
-type Recognition = {
-  lang: string;
-  interimResults: boolean;
-  continuous: boolean;
-  start: () => void;
-  stop: () => void;
-  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-  onend: (() => void) | null;
-  onerror: (() => void) | null;
-};
-const SpeechRecognition = (): (new () => Recognition) | undefined =>
-  typeof window === "undefined" ? undefined : ((window as unknown as Record<string, unknown>).SpeechRecognition ?? (window as unknown as Record<string, unknown>).webkitSpeechRecognition) as never;
-
-const useSpeech = (onText: (text: string) => void) => {
-  const [listening, setListening] = useState(false);
-  const rec = useRef<Recognition | null>(null);
-  const supported = !!SpeechRecognition();
-
-  const start = () => {
-    const Ctor = SpeechRecognition();
-    if (!Ctor) return;
-    const r = new Ctor();
-    r.lang = "en-US";
-    r.interimResults = true;
-    r.continuous = false;
-    // The line fills as the guest speaks; the reading and results follow it live.
-    r.onresult = (e) => onText(Array.from(e.results, (res) => res[0].transcript).join(" "));
-    r.onend = () => setListening(false);
-    r.onerror = () => setListening(false);
-    rec.current = r;
-    setListening(true);
-    r.start();
-  };
-  const stop = () => rec.current?.stop();
-  useEffect(() => () => rec.current?.stop(), []);
-
-  return { supported, listening, start, stop };
-};
-
 // With a mouse, tapping a choice keeps the line in focus (the guest can carry on typing). On a touch screen it puts
 // the keyboard away instead, so the questions it covered can be seen.
 const keepFocus = (e: { preventDefault: () => void }) => (touchScreen() ? closeKeyboard() : e.preventDefault());
@@ -108,12 +69,13 @@ export interface HeroComposerProps {
   recent: string[];
   /** Told whether a question is still on show, so the results can wait until the questions are done. */
   onAsking?: (asking: boolean) => void;
+  /** The guest is saying the line out loud: the question gives way to "Listening…". */
+  listening?: boolean;
 }
 
-export const HeroComposer = ({ query, onLine, recent, onAsking }: HeroComposerProps) => {
+export const HeroComposer = ({ query, onLine, recent, onAsking, listening }: HeroComposerProps) => {
   const parts = composedParts(query) ?? {};
   const empty = !query.trim();
-  const speech = useSpeech(onLine);
   // Steps passed over without an answer; a fresh line starts the questions again.
   const [skipped, setSkipped] = useState<StepId[]>([]);
   const [chosen, setChosen] = useState<StepId | null>(null);
@@ -154,7 +116,7 @@ export const HeroComposer = ({ query, onLine, recent, onAsking }: HeroComposerPr
     <div className="flex flex-col gap-3">
       {/* Where you are: the parts, each a way back to change it (one row that scrolls sideways when narrow). */}
       <div className="flex items-center justify-between gap-3">
-        <div ref={tabs} role="tablist" aria-label="Build your search" className="no-scrollbar -mx-2 flex min-w-0 items-center gap-4 overflow-x-auto px-2 [&>*]:shrink-0">
+        <div ref={tabs} role="tablist" aria-label="Build your search" className="no-scrollbar -mx-2 -my-3.5 flex min-w-0 items-center gap-4 overflow-x-auto px-2 py-3.5 [&>*]:shrink-0">
           {steps.map((s) => {
             const current = step?.id === s.id;
             return (
@@ -166,7 +128,8 @@ export const HeroComposer = ({ query, onLine, recent, onAsking }: HeroComposerPr
                 onMouseDown={keepFocus}
                 onClick={() => setChosen(s.id)}
                 className={cn(
-                  "border-b pb-0.5 text-micro uppercase tracking-eyebrow transition-colors duration-base ease-ds-out",
+                  // A thumb-sized target around the small name, without moving it.
+                  "relative border-b pb-0.5 text-micro uppercase tracking-eyebrow transition-colors duration-base ease-ds-out after:absolute after:-inset-x-2 after:-inset-y-3.5 after:content-['']",
                   current ? "border-ink text-ink" : parts[s.id] ? "border-transparent text-ink-soft hover:text-ink" : "border-transparent text-ink-subtle hover:text-ink"
                 )}
               >
@@ -181,22 +144,6 @@ export const HeroComposer = ({ query, onLine, recent, onAsking }: HeroComposerPr
               Skip
             </button>
           )}
-          {speech.supported && (
-            <button
-              type="button"
-              onMouseDown={keepFocus}
-              onClick={speech.listening ? speech.stop : speech.start}
-              aria-label={speech.listening ? "Stop listening" : "Say it instead"}
-              aria-pressed={speech.listening}
-              className={cn(
-                "flex size-8 items-center justify-center rounded-full transition-colors duration-base ease-ds-out",
-                "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
-                speech.listening ? "animate-pulse bg-ink text-canvas" : "text-ink-soft hover:bg-ink/5 hover:text-ink"
-              )}
-            >
-              {speech.listening ? <Square className="size-3 fill-current" /> : <Mic className="size-4" />}
-            </button>
-          )}
         </div>
       </div>
 
@@ -204,10 +151,48 @@ export const HeroComposer = ({ query, onLine, recent, onAsking }: HeroComposerPr
       {step ? (
         <div key={step.id} className="flex animate-ds-rise flex-col gap-3">
           <Text variant="title" weight="regular">
-            {speech.listening ? "Listening…" : step.ask}
+            {listening ? "Listening…" : step.ask}
           </Text>
           <div className="flex flex-wrap gap-2">
-            {step.phrases.map((p) => (
+            {step.phrases.map((p, i) => {
+              const photo = composerPhotos[p];
+              const picked = parts[step.id] === p;
+              return photo ? (
+                // Every answer is a pill filled with its photograph (see composerPhotos): darkened for the words,
+                // brighter and closer on hover, ringed once chosen. The pills arrive one after another.
+                <button
+                  key={p}
+                  type="button"
+                  aria-pressed={picked}
+                  onMouseDown={keepFocus}
+                  onClick={() => answer(p)}
+                  className={cn(
+                    "group relative inline-flex h-12 animate-ds-pop items-center gap-2 overflow-hidden rounded-full px-6 text-small font-medium text-on-image",
+                    "transition-transform duration-base ease-ds-out hover:-translate-y-0.5",
+                    "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+                    picked && "ring-2 ring-ink ring-offset-2 ring-offset-canvas"
+                  )}
+                  style={{ animationDelay: `${i * 45}ms` }}
+                >
+                  {/* A detail photograph is a crop of a larger one: drawn in towards its subject (`zoom`). */}
+                  <span aria-hidden className="absolute inset-0" style={photo.zoom ? { transform: `scale(${photo.zoom})`, transformOrigin: photo.pos } : undefined}>
+                    <img
+                      src={photo.src}
+                      alt=""
+                      loading="lazy"
+                      className="size-full scale-105 object-cover transition-transform duration-slow ease-ds-out group-hover:scale-125"
+                      style={{ objectPosition: photo.pos }}
+                    />
+                  </span>
+                  <span aria-hidden className={cn("absolute inset-0 transition-colors duration-base ease-ds-out", picked ? "bg-black/40" : "bg-gradient-to-t from-black/50 via-black/25 to-black/5 group-hover:from-black/40 group-hover:via-black/10 group-hover:to-transparent")} />
+                  <span className="relative [text-shadow:0_1px_8px_rgb(0_0_0/0.35)]">{short(p)}</span>
+                  {picked && (
+                    <svg aria-hidden viewBox="0 0 12 12" className="relative size-3 fill-none stroke-current" strokeWidth={1.75}>
+                      <path d="M2.5 6.2 5 8.5 9.5 3.5" />
+                    </svg>
+                  )}
+                </button>
+              ) : (
               <button
                 key={p}
                 type="button"
@@ -222,7 +207,8 @@ export const HeroComposer = ({ query, onLine, recent, onAsking }: HeroComposerPr
               >
                 {short(p)}
               </button>
-            ))}
+              );
+            })}
           </div>
         </div>
       ) : (

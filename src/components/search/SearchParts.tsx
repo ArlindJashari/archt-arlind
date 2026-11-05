@@ -90,7 +90,7 @@ export const GuestsStepper = ({ value, onChange }: { value?: number; onChange: (
       disabled={!value}
       onMouseDown={keepFocus}
       onClick={() => onChange(value && value > 1 ? value - 1 : null)}
-      className="ml-1 flex size-7 items-center justify-center rounded-full transition-colors duration-fast hover:bg-ink/5 disabled:opacity-30"
+      className="ml-1 relative flex size-7 items-center justify-center rounded-full transition-colors duration-fast after:absolute after:-inset-1.5 after:content-[''] hover:bg-ink/5 disabled:opacity-30"
     >
       <Minus className="size-3.5" />
     </button>
@@ -102,7 +102,7 @@ export const GuestsStepper = ({ value, onChange }: { value?: number; onChange: (
       aria-label="More guests"
       onMouseDown={keepFocus}
       onClick={() => onChange((value ?? 0) + 1)}
-      className="flex size-7 items-center justify-center rounded-full transition-colors duration-fast hover:bg-ink/5"
+      className="relative flex size-7 items-center justify-center rounded-full transition-colors duration-fast after:absolute after:-inset-1.5 after:content-[''] hover:bg-ink/5"
     >
       <Plus className="size-3.5" />
     </button>
@@ -123,14 +123,14 @@ export const ResultsHeading = ({ title, aside }: { title: string; aside: ReactNo
 
 /** The villas, in a straight grid: one crop for every villa, rows that line up. */
 /**
- * Villas in a grid. `tall` (Collections): the vibe cards' size and rhythm, tall photographs about 9, 11 and 13rem
- * wide by breakpoint, as many to a row as fit, close together, so a collection reads like a wall of moments.
+ * Villas in a grid. `tall` (Collections): the vibe cards' tall photographs, large: four to a row at most (three on
+ * a tablet, two on a phone), so a short collection still fills the page with its houses.
  */
 export const VillaGrid = ({ children, cards = "wide" }: { children: ReactNode; cards?: "wide" | "tall" }) => (
   <div
     className={
       cards === "tall"
-        ? "grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-x-3 gap-y-8 sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] lg:gap-x-4 lg:gap-y-10"
+        ? "grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-12"
         : "grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10"
     }
   >

@@ -34,7 +34,7 @@ export const VillaResult = ({ villa, offerMonth, active, priority, tall, classNa
         </span>
       )}
     </div>
-    <Text variant={tall ? "caption" : "small"} weight="semibold" className={cn("truncate underline-offset-4", tall ? "mt-2" : "mt-3", active && "underline")}>
+    <Text variant="small" weight="semibold" className={cn("mt-3 truncate underline-offset-4", active && "underline")}>
       {villa.name}
     </Text>
     <Text variant="caption" tone="soft" className="truncate">

@@ -1,6 +1,6 @@
 import { askLink } from "@/lib/features";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, CalendarDays, Check, Images, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, Images, Users } from "lucide-react";
 import type { Villa } from "@/data/villas";
 import { bookingHref, openBooking, stayLabel, stayPhase, type Stay } from "@/lib/booking";
 import { Button, Text, cn } from "@/design-system";
@@ -9,8 +9,8 @@ import { Button, Text, cn } from "@/design-system";
  * The villa page's opening: the house itself, full screen, its photograph left clear, with everything anchored to
  * the foot. Bottom left, in the homepage's type (sentence case, light, tight): the kind of house and its place, its
  * name large, one short paragraph, and the facts on one line with the photographs. Bottom right, lined up with
- * them, and a row of the house's own photographs to open. Bottom right, the card with the rate, the dates and an inquiry (on narrower screens, "Check availability" stands in for
- * it). Each fact is said once.
+ * them, and a row of the house's own photographs to open. Bottom right, the card with the rate, the dates and an inquiry (on narrower screens the
+ * booking bar at the foot of the screen carries the rate and the booking instead). Each fact is said once.
  */
 
 /**
@@ -44,8 +44,9 @@ const PhotoThumbs = ({ photos, name, onOpen }: { photos: string[]; name: string;
           </li>
         );
       })}
-      <li>
-        <button type="button" onClick={() => onOpen(0)} className="ml-2 flex items-center gap-1.5 text-small font-semibold underline-offset-4 hover:underline">
+      {/* On phones the veiled last thumbnail already opens them all, and there is no room for both. */}
+      <li className="max-sm:hidden">
+        <button type="button" onClick={() => onOpen(0)} className="ml-2 flex whitespace-nowrap items-center gap-1.5 text-small font-semibold underline-offset-4 hover:underline">
           <Images className="size-4" />
           All {photos.length}
           <span className="sr-only"> photos</span>
@@ -82,22 +83,16 @@ export const VillaHero = ({ villa, photo, photos, onPhotos, stay, requested }: {
               {villa.feelsLike}
             </Text>
 
-            {/* The facts on one quiet line. The price shows here only where there is no card to carry it. */}
+            {/* The facts on one quiet line (the rate is the card's, or on narrower screens the booking bar's). */}
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-small font-semibold">
               {facts.map((f) => (
                 <span key={f} className="opacity-80">
                   {f}
                 </span>
               ))}
-              {villa.priceFrom && <span className="opacity-80 lg:hidden">from €{villa.priceFrom.toLocaleString()} a week</span>}
             </div>
 
             {photos.length > 1 && <PhotoThumbs photos={photos} name={villa.name} onOpen={onPhotos} />}
-
-            <Button variant="inverse" shape="pill" onClick={openBooking} className="mt-6 lg:hidden">
-              Check availability
-              <ArrowUpRight className="size-4" />
-            </Button>
           </div>
 
           {/* The rate card, in the site's own style: a canvas card, the search's pills, the primary and outline buttons. */}

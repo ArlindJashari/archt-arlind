@@ -54,7 +54,8 @@ const TasteSection = () => {
       <Container>
         <SectionHeader title="What kind of space are you drawn to?" lead="Begin your journey through architectural character, not geography. Filter by how you want to feel." />
 
-        <div role="group" aria-label="Filter by feeling" className="mb-8 flex flex-wrap gap-2 md:mb-10">
+        {/* Phones: one row that scrolls sideways, rather than a wall of pills before the first photograph. */}
+        <div role="group" aria-label="Filter by feeling" className="no-scrollbar mb-8 flex flex-wrap gap-2 max-sm:-mx-gutter max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-gutter max-sm:[&>*]:shrink-0 md:mb-10">
           <ToggleChip size="lg" pressed={!feeling} onClick={() => setFeeling(null)}>
             All
           </ToggleChip>
@@ -70,7 +71,7 @@ const TasteSection = () => {
           <PinGrid
             end={
               <div className="flex w-full flex-col items-center justify-center gap-4 rounded-tile bg-canvas-sunk/60 p-6 text-center md:p-8">
-                <Text variant="micro" tone="subtle" className="uppercase tracking-eyebrow">
+                <Text variant="micro" tone="soft" className="uppercase tracking-eyebrow">
                   {total} {total === 1 ? "villa" : "villas"} · {spaces.length} {spaces.length === 1 ? "taste" : "tastes"}
                 </Text>
                 <Text variant="title" className="max-w-xs text-balance">

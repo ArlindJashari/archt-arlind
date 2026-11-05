@@ -34,7 +34,8 @@ export const Dots = ({ count, active, onSelect, tone, shape, label = "Slide", cl
         aria-selected={onSelect ? i === active : undefined}
         data-active={i === active}
         onClick={() => onSelect?.(i)}
-        className={cn(dot({ tone, shape }), shape === "pill" && (i === active ? "w-4" : "w-1.5"), "disabled:cursor-default")}
+        // When they can be pressed, each dot gets a thumb-sized target around it, without growing.
+        className={cn(dot({ tone, shape }), shape === "pill" && (i === active ? "w-4" : "w-1.5"), "disabled:cursor-default", onSelect && "relative after:absolute after:-inset-[14px] after:content-['']")}
       />
     ))}
   </div>

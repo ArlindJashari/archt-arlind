@@ -71,7 +71,9 @@ const AIConcierge = () => {
       {/* Floating trigger */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`fixed bottom-6 right-6 z-nav w-14 h-14 rounded-full max-sm:[html[data-hero-searching]_&]:hidden max-lg:[html[data-booking-bar]_&]:bottom-24 bg-ink text-canvas flex items-center justify-center shadow-float hover:opacity-90 transition-all duration-base ${
+        // Phones: it steps aside while the hero's results take the screen, and on a villa page, whose booking bar is
+        // the one action pinned to the foot (it would otherwise sit over the gallery's arrows and the text).
+        className={`fixed bottom-6 right-6 z-nav w-14 h-14 rounded-full max-sm:[html[data-hero-searching]_&]:hidden max-lg:[html[data-booking-bar]_&]:bottom-24 max-sm:[html[data-booking-bar]_&]:hidden [html[data-menu-open]_&]:hidden bg-ink text-canvas flex items-center justify-center shadow-float hover:opacity-90 transition-all duration-base ${
           isOpen ? "scale-0 opacity-0" : "scale-100 opacity-100"
         }`}
         aria-label="Open AI Concierge"
@@ -79,9 +81,13 @@ const AIConcierge = () => {
         <MessageCircle className="w-6 h-6" />
       </button>
 
-      {/* Chat panel */}
+      {/* Chat panel: a card in the corner; on phones, the whole screen. Shut, it can't be reached at all. */}
       <div
-        className={`fixed bottom-6 right-6 z-nav w-[380px] max-w-[calc(100vw-2rem)] h-[560px] max-h-[calc(100vh-3rem)] bg-canvas border border-ink/10 rounded-card shadow-float flex flex-col transition-all duration-base origin-bottom-right ${
+        role="dialog"
+        aria-label="AI Concierge"
+        aria-hidden={!isOpen}
+        {...{ inert: isOpen ? undefined : "" }}
+        className={`fixed bottom-6 right-6 z-nav w-[380px] max-w-[calc(100vw-2rem)] h-[560px] max-h-[calc(100vh-3rem)] max-sm:inset-0 max-sm:h-[100dvh] max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0 bg-canvas border border-ink/10 rounded-card shadow-float flex flex-col transition-all duration-base origin-bottom-right ${
           isOpen
             ? "scale-100 opacity-100 pointer-events-auto"
             : "scale-95 opacity-0 pointer-events-none"
@@ -93,7 +99,7 @@ const AIConcierge = () => {
             <Sparkles className="w-4 h-4 text-ink" />
             <span className="text-micro uppercase text-ink-subtle">AI Concierge</span>
           </div>
-          <button onClick={() => setIsOpen(false)} className="text-ink-soft hover:text-ink transition-colors" aria-label="Close AI Concierge">
+          <button onClick={() => setIsOpen(false)} className="-m-2 flex size-10 items-center justify-center rounded-full text-ink-soft hover:text-ink transition-colors" aria-label="Close AI Concierge">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -152,19 +158,20 @@ const AIConcierge = () => {
             e.preventDefault();
             send(input);
           }}
-          className="px-4 py-3 border-t border-ink/10 flex gap-2"
+          className="px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] border-t border-ink/10 flex items-center gap-2"
         >
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="How do you want to feel?"
-            className="flex-1 bg-transparent text-small text-ink focus:outline-none placeholder:text-ink-soft"
+            // 16px on phones: smaller type makes iOS zoom the page in on focus.
+            className="min-h-10 flex-1 bg-transparent text-body sm:text-small text-ink focus:outline-none placeholder:text-ink-soft"
             disabled={isLoading}
           />
           <button
             type="submit"
             disabled={!input.trim() || isLoading}
-            className="text-ink disabled:opacity-30 hover:opacity-70 transition-opacity"
+            className="-mr-2 flex size-10 items-center justify-center text-ink disabled:opacity-30 hover:opacity-70 transition-opacity"
             aria-label="Send message"
           >
             <Send className="w-4 h-4" />

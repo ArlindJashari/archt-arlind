@@ -98,7 +98,7 @@ const ReadySection = () => (
       <Link to="/collections" className="group relative block overflow-hidden" style={{ height: r(360), borderRadius: r(24) }}>
         <img data-parallax src={cardPhoto.src} alt={cardPhoto.alt} loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-slow ease-ds-out group-hover:scale-105" style={{ objectPosition: cardPhoto.pos }} />
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-deep/60 to-transparent" />
-        <p className="absolute font-medium text-on-image" style={{ left: r(24), bottom: r(28), fontSize: r(20), letterSpacing: "-0.03em", maxWidth: r(300) }}>
+        <p className="absolute font-medium text-on-image" style={{ left: r(24), bottom: r(28), fontSize: r(20), letterSpacing: "-0.03em", maxWidth: `min(${r(300)}, calc(100% - ${r(110)}))` }}>
           See the villas in our collection.
         </p>
         <span className="absolute grid place-items-center rounded-full bg-canvas text-ink" style={{ right: r(24), bottom: r(24), width: r(42), height: r(42) }}>

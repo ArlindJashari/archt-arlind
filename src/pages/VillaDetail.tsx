@@ -62,6 +62,8 @@ const VillaDetail = () => {
 
   const all: LightboxPhoto[] = villaGallery.map(({ src, caption }) => ({ src, caption }));
   const open = (set: LightboxPhoto[], index: number) => setViewing({ set, index });
+  // The house's own photographs, as the profile captions them: words in its text that name one show it.
+  const own: LightboxPhoto[] = [...(profile?.architecture ?? []), ...(profile?.amenities ?? [])].flatMap(({ i, caption }) => (villa.gallery?.[i] ? [{ src: villa.gallery[i], caption }] : []));
 
   // Arriving from an off-season offer in the search (?offer=<month>): honoured only if that month really is
   // the villa's quiet season and it has a published price.
@@ -95,6 +97,8 @@ const VillaDetail = () => {
         statement={`${villa.name} is more than a house to stay in — it's ${lowerFirst(villa.feelsLike).replace(/\.$/, "")}.`}
         note={[villa.longStory, `Best for ${lowerFirst(villa.bestFor)}.`]}
         strengths={strengths}
+        photos={own.map((p) => ({ src: p.src, caption: p.caption ?? "" }))}
+        onPhoto={(i) => open(own, i)}
       />
 
       <Services items={included.slice(0, 9)} promise="A house visited and chosen in person by our curators, who know it well and answer your questions within 24 hours." />

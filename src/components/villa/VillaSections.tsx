@@ -23,6 +23,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { RevealWords } from "@/components/villa/Editorial";
+import { photoWords, type WordPhoto } from "@/components/villa/PhotoWords";
 import { Text, cn } from "@/design-system";
 
 /**
@@ -43,9 +44,9 @@ const SideLabel = ({ icon: Icon, children }: { icon: LucideIcon; children: React
 /** A line between hairlines, parting the hero from the page: "• Our largest house  • …". */
 export const FactsStrip = ({ facts }: { facts: string[] }) => (
   <div className="border-y border-on-deep/10 bg-night px-gutter py-6 text-on-deep">
-    <ul className="flex flex-wrap items-center justify-center gap-x-10 gap-y-2">
+    <ul className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-x-10">
       {facts.map((f) => (
-        <li key={f} className="text-small opacity-85">
+        <li key={f} className="flex text-small opacity-85">
           <span className="mr-2 opacity-60">•</span>
           {f}
         </li>
@@ -63,7 +64,27 @@ export interface Strength {
  * The house in a sentence, large, over a photograph fading into the dark, with a short note; then its
  * strengths as numbered rows across the page: "/01  the cantilevered pool ………  Deep privacy".
  */
-export const Statement = ({ photo, statement, note, strengths }: { photo: string; statement: string; note: string[]; strengths: Strength[] }) => (
+export const Statement = ({
+  photo,
+  statement,
+  note,
+  strengths,
+  photos = [],
+  onPhoto = () => {},
+}: {
+  photo: string;
+  statement: string;
+  note: string[];
+  strengths: Strength[];
+  /** The house's own captioned photographs: words in the text that name one carry it (see PhotoWords). */
+  photos?: WordPhoto[];
+  onPhoto?: (index: number) => void;
+}) => {
+  // The strengths, large, take their photographs first; the note takes what is left.
+  const words = photoWords(photos, onPhoto);
+  const titles = strengths.map((s) => words(s.title, 1));
+  const paragraphs = note.map((p) => words(p, 2));
+  return (
   <section className="relative isolate overflow-hidden bg-night text-on-deep">
     {/* The photograph in full, under a light veil: a little more where the words sit. It is masked to nothing
         over its lower part, so it melts into the page with no edge, wherever the parallax has moved it. */}
@@ -81,9 +102,9 @@ export const Statement = ({ photo, statement, note, strengths }: { photo: string
         <RevealWords text={statement} tone="inherit" className="font-light" style={{ lineHeight: 1.04, letterSpacing: "-0.025em" }} />
         {/* Small copy on a frosted cream panel, so it reads over the photograph. */}
         <div className="mt-10 grid gap-5 rounded-card bg-night/70 p-5 backdrop-blur-md sm:max-w-md">
-          {note.map((p) => (
-            <Text key={p} as="p" variant="small" tone="inherit" className="leading-relaxed opacity-80">
-              {p}
+          {note.map((p, i) => (
+            <Text key={p} as="p" variant="small" tone="inherit" className="leading-relaxed text-on-deep/80">
+              {paragraphs[i]}
             </Text>
           ))}
         </div>
@@ -98,8 +119,8 @@ export const Statement = ({ photo, statement, note, strengths }: { photo: string
             <Text as="span" variant="caption" tone="inherit" className="italic opacity-50">
               /{String(i + 1).padStart(2, "0")}
             </Text>
-            <Text as="p" variant="headline" weight="light" tone="inherit" className="mt-4 lowercase opacity-90" style={{ letterSpacing: "-0.02em" }}>
-              {s.title}
+            <Text as="p" variant="headline" weight="light" tone="inherit" className="mt-4 lowercase text-on-deep/90" style={{ letterSpacing: "-0.02em" }}>
+              {titles[i]}
             </Text>
           </div>
           <div className="md:col-span-3 md:col-start-10 md:pt-1">
@@ -111,7 +132,8 @@ export const Statement = ({ photo, statement, note, strengths }: { photo: string
       ))}
     </ol>
   </section>
-);
+  );
+};
 
 // The icon for an amenity, by what it names (first match wins, so the specific rules come first).
 const iconRules: [RegExp, LucideIcon][] = [

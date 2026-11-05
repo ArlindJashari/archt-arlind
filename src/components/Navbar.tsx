@@ -51,10 +51,13 @@ const Navbar = () => {
     if (!isOpen) return;
     const overflow = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
+    // Floating buttons (the chat) step aside while the menu covers the page.
+    document.documentElement.dataset.menuOpen = "";
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setIsOpen(false);
     window.addEventListener("keydown", onKey);
     return () => {
       document.documentElement.style.overflow = overflow;
+      delete document.documentElement.dataset.menuOpen;
       window.removeEventListener("keydown", onKey);
     };
   }, [isOpen]);
@@ -90,9 +93,9 @@ const Navbar = () => {
         style={header}
       >
         <div className="flex items-center justify-between px-gutter" style={{ height: ROW }}>
-          <Link to="/" aria-label="archtaste home" className="flex items-center gap-2" onClick={() => setIsOpen(false)}>
+          <Link to="/" aria-label="archtaste home" className="flex min-h-11 items-center gap-2" onClick={() => setIsOpen(false)}>
             <LogoMark style={{ height: `max(18px, ${u(20)})` }} />
-            <span className="font-semibold tracking-tight" style={{ fontSize: `max(10px, ${u(9)})` }}>
+            <span className="font-semibold tracking-tight" style={{ fontSize: `max(12px, ${u(9)})` }}>
               archtaste
             </span>
           </Link>
@@ -101,7 +104,7 @@ const Navbar = () => {
             onClick={() => setIsOpen((o) => !o)}
             aria-label={isOpen ? "Close menu" : "Open menu"}
             aria-expanded={isOpen}
-            className="-mr-2 flex flex-col justify-center gap-[0.28em] p-2"
+            className="-mr-3 flex min-h-11 min-w-11 flex-col items-center justify-center gap-[0.28em]"
             style={{ fontSize: `max(14px, ${u(16)})` }}
           >
             {isOpen ? (

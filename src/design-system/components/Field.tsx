@@ -2,8 +2,9 @@ import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type Selec
 import { cn } from "../cn";
 import { Button } from "./Button";
 
+// 16px (text-body) on phones: any smaller and iOS zooms the page in when a field is tapped.
 const control =
-  "w-full rounded-control border border-ink/15 bg-transparent px-4 text-small text-ink placeholder:text-ink-soft transition-colors duration-base " +
+  "w-full rounded-control border border-ink/15 bg-transparent px-4 text-body sm:text-small text-ink placeholder:text-ink-soft transition-colors duration-base " +
   "hover:border-ink/30 focus-visible:border-ink/60 focus-visible:outline-none disabled:opacity-50 aria-[invalid=true]:border-danger";
 
 export const TextField = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(({ className, ...props }, ref) => (
@@ -64,7 +65,7 @@ export const InlineField = forwardRef<HTMLInputElement, InlineFieldProps>(({ but
     <label className="sr-only" htmlFor={props.id}>
       {label}
     </label>
-    <input ref={ref} className="h-full min-w-0 flex-1 bg-transparent text-small text-ink outline-none placeholder:text-ink-soft" {...props} />
+    <input ref={ref} className="h-full min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-soft sm:text-small" {...props} />
     <Button type="submit" size="sm" disabled={loading} className="h-9 rounded-chip">
       {loading ? "Sending…" : buttonLabel}
     </Button>

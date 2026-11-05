@@ -8,8 +8,9 @@ const ThemeToggle = ({ className = "" }: { className?: string }) => {
     <button
       type="button"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-      aria-label="Toggle dark mode"
-      className={`p-2 hover:bg-ink/10 rounded-full transition-colors ${className}`}
+      // Says what pressing it does, and is a thumb-sized target.
+      aria-label={resolvedTheme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+      className={`flex size-11 items-center justify-center hover:bg-ink/10 rounded-full transition-colors ${className}`}
     >
       <Moon className="w-4 h-4 dark:hidden" />
       <Sun className="w-4 h-4 hidden dark:block" />

@@ -13,8 +13,9 @@
 
   /* Ink (text and strokes) */
   --ds-ink: 29 27 25;
-  --ds-ink-soft: 143 137 131; /* secondary copy */
-  --ds-ink-subtle: 169 163 157; /* captions, meta */
+  /* Secondary ink reads at WCAG AA (4.5:1 or more) on the cream: soft 5.6:1, subtle 4.7:1. */
+  --ds-ink-soft: 98 92 86; /* secondary copy */
+  --ds-ink-subtle: 110 104 98; /* captions, meta */
   --ds-ink-ghost: 183 177 171; /* display placeholder text */
   --ds-on-deep: 241 236 230; /* text on the deep surface */
   --ds-on-image: 255 255 255; /* text on photography */  /* Feedback (use sparingly) */
@@ -34,7 +35,7 @@
 
   /* Moods: a pastel for each feeling, washed in at the top of its collection and faded into the page. Chosen to
      sit softly on the cream (and, much fainter, on the warm dark). Surfaces only, never text. */
-  --ds-mood-celebrate: 246 200 188; /* peach-rose: a toast at golden hour */
+  --ds-mood-celebrate: 242 228 172; /* champagne: a toast at golden hour (soft gold, never red) */
   --ds-mood-disconnect: 196 214 226; /* misty blue: sea and sky */
   --ds-mood-inspired: 214 202 236; /* lavender: a studio at dusk */
   --ds-mood-nature: 198 220 192; /* sage: leaves and morning grass */
@@ -94,8 +95,9 @@
   --ds-deep: 18 17 15; /* a shade under the dark canvas, still warm */
 
   --ds-ink: 241 236 230;
-  --ds-ink-soft: 143 137 131;
-  --ds-ink-subtle: 125 119 113;
+  /* On the warm dark, AA too: soft 7.6:1, subtle 6:1 (5:1 on raised surfaces). */
+  --ds-ink-soft: 176 170 164;
+  --ds-ink-subtle: 156 150 144;
   --ds-ink-ghost: 111 106 101;
 
   --ds-danger: 240 120 110;
