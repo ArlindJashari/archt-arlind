@@ -87,10 +87,11 @@ const HeroSection = () => {
     if (searchOpen) setRecent(recentSearches());
   }, [searchOpen]);
   // The panel shows while the line has focus and there is something to show: the composer, or what is typed.
-  const panelOpen = searchOpen && (composing || search.visible);
+  // (The composer's questions stay while typing, so there is always something to show.)
+  const panelOpen = searchOpen;
   // Searching (words typed, or the composer's questions answered): the landing below steps aside and the
   // results fill this screen. While the composer is still asking, the vibe row stays under it.
-  const searching = panelOpen && (!composing || (!asking && search.understood));
+  const searching = panelOpen && (composing ? !asking && search.understood : search.visible);
   // The landing below (the vibe row, the links) stays until something takes its place: it folds away only once
   // the villas that fit are there to show, never while the line is half written ("I want…" only offers endings).
   const replaced = searching && search.results.length > 0;
@@ -527,8 +528,9 @@ const HeroSection = () => {
             onPick={pick}
             onSubmit={runSearch}
             quiet={composing && asking}
+            tapped={composing}
             top={
-              composing ? (
+              (
                 <HeroComposer
                   query={query}
                   recent={recent}
@@ -540,7 +542,7 @@ const HeroSection = () => {
                     if (!touchScreen()) searchRef.current?.focus({ preventScroll: true });
                   }}
                 />
-              ) : undefined
+              )
             }
             // Spans the page under the line, with no box: opening it pushes the vibe row and links down.
             style={{

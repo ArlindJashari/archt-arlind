@@ -1,5 +1,7 @@
 import whitePalms from "@/assets/villa-white-palms.jpg";
 import armchairStairs from "@/assets/interior-armchair-stairs.jpg";
+import type { Villa } from "@/data/villas";
+import type { VillaProfile } from "@/data/villaProfiles";
 
 /**
  * The mood photographs shared by every villa page: a white house among palms for the hero, a gallery in the same
@@ -39,3 +41,28 @@ export const villaGallery: MoodPhoto[] = [
 ];
 
 export const villaInteriorPhoto: MoodPhoto ={ src: armchairStairs, caption: "An armchair by the stone stairs", credit: "Jason Wang, Unsplash" };
+
+const INTERIOR = /living|lounge|salon|sitting|interior|library|kitchen|bedroom|suite|fireplace|fireside|room/i;
+
+/**
+ * The photographs a villa page shows. A house with its own photo shoot (`villa.gallery`) shows only its own
+ * pictures: the profile's chosen hero first, then the photos the profile captions, its moments, and the rest
+ * of the shoot; behind "about the house", a captioned interior. A house without one keeps the mood set above.
+ */
+export const villaPhotos = (villa: Villa, profile?: VillaProfile): { hero: string; gallery: MoodPhoto[]; interior: string; real: boolean } => {
+  const shoot = villa.gallery ?? [];
+  if (shoot.length < 2) return { hero: villaHeroPhoto.src, gallery: villaGallery, interior: villaInteriorPhoto.src, real: false };
+
+  const captioned = [...(profile?.architecture ?? []), ...(profile?.amenities ?? [])].filter((p) => shoot[p.i]);
+  const captions = new Map(captioned.map((p) => [p.i, p.caption]));
+  const heroAt = profile?.hero !== undefined && shoot[profile.hero] ? profile.hero : 0;
+  const order = [heroAt, ...captioned.map((p) => p.i), ...(profile?.moments ?? []), ...shoot.keys()].filter((i, at, list) => shoot[i] && list.indexOf(i) === at);
+  const inside = captioned.find((p) => p.i !== heroAt && INTERIOR.test(p.caption)) ?? captioned.find((p) => p.i !== heroAt);
+
+  return {
+    hero: shoot[heroAt],
+    gallery: order.map((i) => ({ src: shoot[i], caption: captions.get(i) ?? "", credit: villa.name })),
+    interior: shoot[inside?.i ?? order[1]],
+    real: true,
+  };
+};

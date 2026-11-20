@@ -213,13 +213,15 @@ export interface HeroSearchPanelProps {
   onSubmit?: () => void;
   /** Shown first (the tap-to-build composer); its line suggestions then stand aside. */
   top?: ReactNode;
+  /** The line was built by tapping the questions in `top`: those stand in for the line's endings, tokens and controls. */
+  tapped?: boolean;
   /** Questions are still being answered: hold the results back, keeping only the way to see them. */
   quiet?: boolean;
   className?: string;
   style?: CSSProperties;
 }
 
-export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, top, quiet, className, style }: HeroSearchPanelProps) => {
+export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, top, tapped = !!top, quiet, className, style }: HeroSearchPanelProps) => {
   const { kept, avoidedMonths } = search;
   const { update, understood, stuck, mode, byValue, closest, from, tooMany, filters, results, options, chosenMonth, whenShown, budgetShown, dropped } = search;
   // Which control's choices are showing under the bar.
@@ -260,7 +262,7 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
       : mode === "words"
         ? "Closest to what you wrote"
         : "Villas that fit";
-  const lines = top ? [] : options.filter((o) => o.kind === "line");
+  const lines = tapped ? [] : options.filter((o) => o.kind === "line");
   const indexOf = (o: SearchOption) => options.indexOf(o);
 
   // The villas show as photographs: the off-season offers first, then the rest of what fits.
@@ -285,7 +287,7 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
   const bar = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number>();
   // What was understood, shown as tokens (the composer shows its own parts instead) and controls.
-  const refining = (!top && tokens.length > 0) || understood;
+  const refining = (!tapped && tokens.length > 0) || understood;
   const hasBar = !!top || refining;
   useEffect(() => {
     const measure = () => {
@@ -313,8 +315,8 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
   // When, who and how much: filled from the words, changeable by hand (the composer asks the first two itself).
   const controls = (
     <>
-      {!top && <Control label="When" value={whenShown} open={editing === "when"} onToggle={() => toggle("when")} />}
-      {!top && <GuestsStepper value={filters.guests} onChange={(guests) => update({ guests })} />}
+      {!tapped && <Control label="When" value={whenShown} open={editing === "when"} onToggle={() => toggle("when")} />}
+      {!tapped && <GuestsStepper value={filters.guests} onChange={(guests) => update({ guests })} />}
       <Control label="Budget" value={budgetShown} open={editing === "budget"} onToggle={() => toggle("budget")} />
     </>
   );
@@ -387,10 +389,10 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
         <div role="group" aria-label="Refine" className="flex flex-col gap-3">
           {/* Phones: one row that scrolls sideways, rather than three rows pushing the villas off the screen. */}
           <div className="no-scrollbar flex flex-wrap items-center gap-2 max-sm:-mx-2 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-2 max-sm:[&>*]:shrink-0">
-            {!top && tokens.map((t) => <Token key={`${t.key}-${t.label}`} label={t.label} icon={t.icon} negative={t.negative} onClear={t.clear} />)}
+            {!tapped && tokens.map((t) => <Token key={`${t.key}-${t.label}`} label={t.label} icon={t.icon} negative={t.negative} onClear={t.clear} />)}
             {understood && !quiet && (
               <>
-                {!top && tokens.length > 0 && <BarDivider />}
+                {!tapped && tokens.length > 0 && <BarDivider />}
                 {controls}
               </>
             )}

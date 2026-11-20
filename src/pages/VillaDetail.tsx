@@ -9,7 +9,7 @@ import { StayInvite } from "@/components/villa/StayInvite";
 import { useStay } from "@/components/villa/useStay";
 import { VillaHero } from "@/components/villa/VillaHero";
 import { FactsStrip, Gallery, Services, Statement } from "@/components/villa/VillaSections";
-import { villaGallery, villaHeroPhoto, villaInteriorPhoto } from "@/data/villaMood";
+import { villaPhotos } from "@/data/villaMood";
 import { villas } from "@/data/villas";
 import { villaProfiles } from "@/data/villaProfiles";
 import { highlights } from "@/lib/highlights";
@@ -56,11 +56,12 @@ const VillaDetail = () => {
   }
 
   const profile = villaProfiles[villa.id];
-  // The photographs are the villa pages' shared gallery, in the hero's spirit.
-  const gallery = villaGallery.map((p) => p.src);
+  // The house's own photo shoot where it has one, otherwise the shared mood set.
+  const photos = villaPhotos(villa, profile);
+  const gallery = photos.gallery.map((p) => p.src);
   const amenities = profile?.amenities ?? [];
 
-  const all: LightboxPhoto[] = villaGallery.map(({ src, caption }) => ({ src, caption }));
+  const all: LightboxPhoto[] = photos.gallery.map(({ src, caption }) => ({ src, caption }));
   const open = (set: LightboxPhoto[], index: number) => setViewing({ set, index });
   // The house's own photographs, as the profile captions them: words in its text that name one show it.
   const own: LightboxPhoto[] = [...(profile?.architecture ?? []), ...(profile?.amenities ?? [])].flatMap(({ i, caption }) => (villa.gallery?.[i] ? [{ src: villa.gallery[i], caption }] : []));
@@ -77,7 +78,7 @@ const VillaDetail = () => {
 
   return (
     <PageLayout>
-      <VillaHero villa={villa} photo={villaHeroPhoto.src} photos={gallery} onPhotos={(i) => open(all, i)} stay={stayState.stay} requested={stayState.requested} />
+      <VillaHero villa={villa} photo={photos.hero} photos={gallery} onPhotos={(i) => open(all, i)} stay={stayState.stay} requested={stayState.requested} />
 
       {facts.length > 0 && <FactsStrip facts={facts} />}
 
@@ -93,7 +94,7 @@ const VillaDetail = () => {
       )}
 
       <Statement
-        photo={villaInteriorPhoto.src}
+        photo={photos.interior}
         statement={`${villa.name} is more than a house to stay in — it's ${lowerFirst(villa.feelsLike).replace(/\.$/, "")}.`}
         note={[villa.longStory, `Best for ${lowerFirst(villa.bestFor)}.`]}
         strengths={strengths}

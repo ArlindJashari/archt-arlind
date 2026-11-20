@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Text, cn } from "@/design-system";
 import { closeKeyboard, touchScreen } from "@/lib/touch";
 import { composerPhotos } from "@/data/composerPhotos";
+import { readIntent, type Intent } from "@/lib/intent";
 
 /**
  * For the guest who would rather not type: the search sentence built one question at a time, the way the
@@ -12,7 +13,10 @@ import { composerPhotos } from "@/data/composerPhotos";
  * taste quiz's questions (purpose, architecture, interior, kind of stay, the feature that matters most) carry on
  * above the results, each answer narrowing them; every one can be skipped. One short row is shown at a time; the
  * names above it say where you are and take you back to change a part. The last search waits quietly on the first
- * step. (Saying it instead is the hero's microphone, under the line: see `useSpeech`.)
+ * step.
+ *
+ * Typing does not put the questions away: what the words already say is read as answers (see `readParts`) and lit,
+ * so the questions carry on from what is still unsaid, and a tapped answer joins the typed words. (Saying it instead is the hero's microphone, under the line: see `useSpeech`.)
  *
  * Every phrase is one the search reads (see `intent.ts` and `themes.ts`), and none holds a comma, which joins parts.
  */
@@ -58,6 +62,81 @@ export const composedParts = (line: string): Parts | null => {
   return build(parts) === trimmed ? parts : null;
 };
 
+// Reading a typed line as answers ---------------------------------------------------------------------
+
+/**
+ * Whether a typed line already gives an answer, per phrase: what the search reads from the line (feeling, themes,
+ * party, month) or the words themselves. Within a step the tests do not overlap, so one answer at most is lit.
+ */
+type Reads = (i: Intent, q: string) => boolean;
+const theme = (t: Intent["themes"][number]): Reads => (i) => i.themes.includes(t);
+const words = (re: RegExp): Reads => (_, q) => re.test(q);
+const ROMANCE = /romanc|romantic|honeymoon|anniversar/;
+const ADVENTURE = /\b(?:want|need|crave|feel|feeling|up for|looking for)\s+(?:an?\s+|some\s+)?adventur|adventurous|^\s*adventure/;
+const month = (...ms: number[]): Reads => (i) => !!i.when && ms.includes(i.when.month);
+
+const reads: Record<string, Reads> = {
+  "I want to disappear": (i) => i.feeling === "disconnect",
+  "I want to breathe": (i, q) => i.feeling === "nature" && !ADVENTURE.test(q),
+  "I want to celebrate": (i) => i.feeling === "celebrate",
+  "I want time with family": (i) => i.feeling === "family",
+  "I want privacy": (i, q) => i.feeling === "privacy" && !ROMANCE.test(q),
+  "I want romance": (i, q) => i.feeling === "privacy" && ROMANCE.test(q),
+  "I want adventure": words(ADVENTURE),
+  "by the sea": theme("sea"),
+  "in the mountains": theme("mountains"),
+  "by a lake": theme("lake"),
+  "in the countryside": theme("countryside"),
+  "near a town": (i, q) => i.themes.includes("village") && !/explor|sightseeing|culture/.test(q),
+  anywhere: words(/\banywhere\b/),
+  "just me": (i) => i.guests === 1 || i.company === "alone",
+  "just the two of us": (i) => i.guests === 2,
+  "for 4": (i) => i.guests === 4,
+  "for 6": (i) => i.guests === 6,
+  "for 10": (i) => i.guests === 10,
+  "this winter": (i, q) => month(12, 1, 2)(i, q) && !/christmas|xmas/.test(q),
+  "in spring": month(3, 4, 5),
+  "next summer": month(6, 7, 8),
+  "at Christmas": words(/christmas|xmas/),
+  "to rest": words(/\b(?:rest|relax\w*|recharge|unwind\w*|recover)\b/),
+  "to explore": words(/explor|sightseeing|culture/),
+  "for wellness": words(/wellness|yoga|meditat|detox|retreat/),
+  "for adventure": words(/\bfor (?:an? |some )?adventures?\b/),
+  "a minimalist house": words(/minimal/),
+  "a traditional house": words(/traditional|historic|old[- ]world|heritage|classic/),
+  "a contemporary house": words(/contemporary|modern(?! interiors?)|sleek|concrete|glass house/),
+  "an organic house": words(/organic/),
+  "natural interiors": words(/natural (?:interiors?|materials?|textures?)|warm and natural|earthy|wood and stone/),
+  "rustic interiors": words(/rustic/),
+  "refined modern interiors": words(/refined|elegant|modern interiors?/),
+  "eclectic interiors": words(/eclectic|artful|bohemian|boho|quirky|art[- ]filled/),
+  "a villa of our own": words(/(?:villa|house|place) (?:of|to) (?:our|my) own|(?:whole|entire|private) (?:villa|house)|exclusive use/),
+  "a chalet": words(/chalet|cabin|lodge/),
+  "a farmhouse": words(/farm ?house|\bfarm\b|masseria|finca|quinta|\bestate\b/),
+  "an architectural landmark": words(/landmark|iconic|architectural (?:stay|gem|house)|architect[- ]designed|award[- ]winning/),
+  "with a private pool": words(/\bpools?\b|swim/),
+  "with a spa": words(/\b(?:spa|sauna|hammam|hot ?tubs?|jacuzzi)\b/),
+  "with a view": words(/\bviews?\b|panoram|overlooking/),
+  "with beautiful architecture": words(/(?:beautiful|striking|stunning|amazing|great|remarkable|unique|interesting) architecture/),
+};
+
+/**
+ * The answers a line gives: its own parts when it was built by tapping, else what the typed words already say
+ * ("with my wife by the sea in july" answers Where, Who and When), so the questions carry on from there.
+ */
+export const readParts = (line: string): Parts => {
+  const tapped = composedParts(line);
+  if (tapped) return tapped;
+  const q = line.toLowerCase();
+  const i = readIntent(line);
+  const parts: Parts = {};
+  for (const s of steps) {
+    const hit = (s.phrases as readonly string[]).find((p) => reads[p]?.(i, q));
+    if (hit) parts[s.id] = hit;
+  }
+  return parts;
+};
+
 // With a mouse, tapping a choice keeps the line in focus (the guest can carry on typing). On a touch screen it puts
 // the keyboard away instead, so the questions it covered can be seen.
 const keepFocus = (e: { preventDefault: () => void }) => (touchScreen() ? closeKeyboard() : e.preventDefault());
@@ -74,7 +153,9 @@ export interface HeroComposerProps {
 }
 
 export const HeroComposer = ({ query, onLine, recent, onAsking, listening }: HeroComposerProps) => {
-  const parts = composedParts(query) ?? {};
+  // A typed line keeps the questions too: what it already says is answered (lit), and the next question follows.
+  const typed = composedParts(query) === null;
+  const parts = readParts(query);
   const empty = !query.trim();
   // Steps passed over without an answer; a fresh line starts the questions again.
   const [skipped, setSkipped] = useState<StepId[]>([]);
@@ -91,7 +172,8 @@ export const HeroComposer = ({ query, onLine, recent, onAsking, listening }: Her
   const step = steps.find((s) => s.id === chosen) ?? next;
   const advance = () => setChosen(null);
   // Only the essentials hold the results back; the questions after them refine what is already shown.
-  const asking = !!next?.essential;
+  // (A typed line shows its results as it goes: it is never held back.)
+  const asking = !typed && !!next?.essential;
   useEffect(() => onAsking?.(asking), [asking, onAsking]);
   // On a narrow screen the names scroll sideways: the one on show is kept in view (sideways only, never the page).
   const tabs = useRef<HTMLDivElement>(null);
@@ -104,7 +186,12 @@ export const HeroComposer = ({ query, onLine, recent, onAsking, listening }: Her
   }, [step?.id]);
 
   const answer = (phrase: string) => {
-    onLine(build({ ...parts, [step!.id]: parts[step!.id] === phrase ? undefined : phrase }));
+    if (!typed) onLine(build({ ...parts, [step!.id]: parts[step!.id] === phrase ? undefined : phrase }));
+    else {
+      // Typed: a tapped answer joins the words (", by the sea"); tapped again, it leaves them.
+      const pieces = query.trim().split(SEP);
+      onLine(pieces.includes(phrase) ? pieces.filter((x) => x !== phrase).join(SEP) : `${query.trim().replace(/[,\s]+$/, "")}${SEP}${phrase}`);
+    }
     advance();
   };
   const skip = () => {
