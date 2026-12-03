@@ -1,7 +1,7 @@
 import { askLink } from "@/lib/features";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { villas, type Feeling, type Villa } from "@/data/villas";
 import { budgetSteps, completeLine, starterLines, filterVillas, findVillas, isLowSeason, monthNames, readIntent, themeById, whenLabel, companyLabel, type Filters, type ThemeId } from "@/lib/search";
 import type { Company } from "@/lib/intent";
@@ -449,19 +449,17 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
         )}
 
         {lines.length > 0 && (
-          <div role="group" aria-label="Finish the thought">
-            <Heading>Finish the thought</Heading>
-            {/* Side by side, wrapping: a quiet line of ways on rather than a list. */}
-            <div className="-mx-3 flex flex-wrap gap-x-2">
-              {lines.map((o) => (
-                <div key={o.line} {...optionProps(o)} className={cn("group flex min-w-0 max-w-full animate-ds-rise items-center gap-2 px-3 py-2", optionClass(active === indexOf(o)))}>
-                  <ArrowUpRight className="size-4 shrink-0 text-ink-subtle transition-transform duration-base ease-ds-out group-hover:-translate-y-px group-hover:translate-x-px" />
-                  <Text as="span" variant="body" className="min-w-0 truncate">
-                    <Completion line={o.line} typed={query} />
-                  </Text>
-                </div>
-              ))}
-            </div>
+          // Unsplash's autocomplete: a card under the line, a row for each way to finish it, a magnifier first, the
+          // part not yet typed in bold. (Phones: no card, the rows fill the screen with hairlines between.)
+          <div role="group" aria-label="Finish the thought" className="mx-auto flex w-full max-w-3xl flex-col py-1 sm:rounded-card sm:border sm:border-ink/15 sm:bg-canvas sm:p-2 sm:shadow-float">
+            {lines.map((o) => (
+              <div key={o.line} {...optionProps(o)} className={cn("flex min-h-12 min-w-0 animate-ds-rise items-center gap-4 px-3 py-2 max-sm:min-h-14 max-sm:rounded-none max-sm:border-b max-sm:border-ink/10 max-sm:px-0 max-sm:py-3", optionClass(active === indexOf(o)))}>
+                <Search className="size-5 shrink-0 text-ink-soft" strokeWidth={2} />
+                <Text as="span" variant="body" className="min-w-0 truncate">
+                  <Completion line={o.line} typed={query} />
+                </Text>
+              </div>
+            ))}
           </div>
         )}
 

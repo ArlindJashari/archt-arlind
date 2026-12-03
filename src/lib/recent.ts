@@ -15,7 +15,15 @@ export const recentSearches = (): string[] => {
   }
 };
 
-export const rememberSearch = (line: string) => {
+export const clearRecentSearches = () => {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // Storage blocked: there was nothing kept.
+  }
+};
+
+export const rememberSearch =(line: string) => {
   const clean = line.trim().replace(/\s+/g, " ");
   if (clean.length < 3) return;
   try {

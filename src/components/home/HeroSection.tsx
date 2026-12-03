@@ -1,7 +1,7 @@
 import { conciergeOpen } from "@/lib/features";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronRight, LayoutGrid, Menu, MessageCircle, Mic, Search, Sparkles, Square, X } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { feelings, type Feeling } from "@/data/villas";
 import { photos, type PhotoId } from "@/data/taste/imagery";
@@ -11,13 +11,14 @@ import { navLinks } from "@/lib/nav";
 import { subscribe } from "@/lib/subscribe";
 import { cn } from "@/design-system";
 import { HeroSearchPanel, useHeroSearch, type SearchOption } from "./HeroSearch";
-import { HeroComposer, composedParts } from "./HeroComposer";
-import { recentSearches, rememberSearch } from "@/lib/recent";
+import { HeroSuggestions } from "./HeroSuggestions";
+import { clearRecentSearches, recentSearches, rememberSearch } from "@/lib/recent";
 import { touchScreen } from "@/lib/touch";
 import { HeroNotes } from "@/components/home/HeroNotes";
 import { HeroVoice } from "./HeroVoice";
+import { HeroFeed, HeroTabs } from "./HeroFeed";
 import { useSpeech } from "./useSpeech";
-import { hairlineOffset, lineGap, lineStyle, longestPrompt, promptPrefix, promptWords } from "@/components/search/line";
+import { hairlineOffset, lineStyle, longestPrompt, promptPrefix, promptWords } from "@/components/search/line";
 
 // Every size in the hero is expressed in "reference pixels": the layout was drawn on a 744x544 board,
 // and --u is the length of one of those pixels, scaled to whichever viewport side is the limiting one.
@@ -55,6 +56,15 @@ const footerLinks = [
 const MAX_LINE = 240;
 const WARN_AT = MAX_LINE - 40;
 
+// Phones follow Unsplash's mobile layout (a plain header, a pill search, tabs and a feed, a drop-down menu). These
+// measures differ there; everything else in the hero reads them, so wide screens keep the board-scaled values.
+const heroMeasures =
+  "[--hero-top:calc(27*var(--u))] [--hero-edge:calc(36*var(--u))] [--hero-line-mt:calc(24*var(--u))] [--hero-panel-gap:calc(28*var(--u))] " +
+  "max-sm:[--hero-top:0px] max-sm:[--hero-edge:16px] max-sm:[--hero-line-mt:8px] max-sm:[--hero-panel-gap:12px]";
+
+// The phone menu's row icons.
+const menuIcons = { "/collections": LayoutGrid, "/quiz": Sparkles, "/concierge": MessageCircle, "/philosophy": BookOpen } as const;
+
 const heroVars = {
   // The design system's board pixel (tokens.css), which also sets every page's gutter.
   "--u": "var(--ds-u)",
@@ -78,11 +88,17 @@ const HeroSection = () => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const search = useHeroSearch(query);
-  // For the guest who would rather not type: an empty line, or one built by tapping, shows the composer.
-  const composing = composedParts(query) !== null;
+  // Phones (the hero's `sm` breakpoint): opening the search gives it the whole screen, as on Unsplash, so the
+  // landing below (tabs, feed, links) steps aside for as long as it is open.
+  const [phone, setPhone] = useState(() => window.matchMedia("(max-width: 639px)").matches);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const onChange = () => setPhone(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  // An empty line shows Unsplash's menu of ways in (recent and trending searches, feelings, places).
   const [recent, setRecent] = useState<string[]>([]);
-  // While the composer is still asking, the results wait.
-  const [asking, setAsking] = useState(false);
   useEffect(() => {
     if (searchOpen) setRecent(recentSearches());
   }, [searchOpen]);
@@ -90,11 +106,12 @@ const HeroSection = () => {
   // (The composer's questions stay while typing, so there is always something to show.)
   const panelOpen = searchOpen;
   // Searching (words typed, or the composer's questions answered): the landing below steps aside and the
-  // results fill this screen. While the composer is still asking, the vibe row stays under it.
-  const searching = panelOpen && (composing ? !asking && search.understood : search.visible);
+  // results fill this screen. 
+  const searching = panelOpen && search.visible;
   // The landing below (the vibe row, the links) stays until something takes its place: it folds away only once
   // the villas that fit are there to show, never while the line is half written ("I want…" only offers endings).
   const replaced = searching && search.results.length > 0;
+  const landingAway = replaced || (phone && searchOpen);
   // Saying it instead: the spoken words fill the line as they come, and the panel follows them as if typed.
   // (Here, not in the composer, which steps aside as soon as the line is no longer built by tapping.)
   const speech = useSpeech((line) => {
@@ -318,23 +335,23 @@ const HeroSection = () => {
 
   return (
     <section
-      className="flex bg-[#f1ece6] dark:bg-[#1b1917]"
+      className={cn("flex bg-[#f1ece6] dark:bg-[#1b1917]", heroMeasures)}
       style={{
         ...heroVars,
         minHeight: "max(100svh, calc(544 * var(--u)))",
         // Searching, no bottom margin: the results run off the screen's edge.
-        padding: `${u(27)} 0 ${replaced ? "0px" : u(23)}`,
+        padding: `var(--hero-top) 0 ${replaced ? "0px" : u(23)}`,
       }}
     >
       <div
         className="relative flex-1 flex flex-col overflow-hidden text-[#1d1b19] dark:text-[#f1ece6]">
-        <header className="flex items-center justify-between relative z-20" style={{ height: `max(56px, ${u(56)})`, padding: "0 var(--ds-gutter)" }}>
+        <header className="flex items-center justify-between relative z-20" style={{ height: `max(56px, ${u(56)})`, padding: "0 var(--hero-edge)" }}>
           <Link to="/" aria-label="archtaste home" className="flex min-h-11 items-center gap-2">
-            <svg viewBox="0 0 14 20" aria-hidden="true" style={{ height: `max(18px, ${u(20)})` }} className="w-auto fill-current">
+            <svg viewBox="0 0 14 20" aria-hidden="true" style={{ height: `max(18px, ${u(20)})` }} className="w-auto fill-current max-sm:!h-6">
               <path d="M7 0C3.1 0 0 3 0 6.8c0 2.2 1 4 2.6 5.3L3.4 20h7.2l.8-7.9C13 10.800 14 9 14 6.8 14 3 10.900 0 7 0Z" />
               <path d="M7 5.200c-1.500 0-2.600 1-2.600 2.300S5.500 9.800 7 9.800s2.600-1 2.600-2.300S8.500 5.200 7 5.200Z" className="fill-[#f1ece6] dark:fill-[#1b1917]" />
             </svg>
-            <span className="font-semibold tracking-tight" style={{ fontSize: text(9) }}>
+            <span className="font-semibold tracking-tight max-sm:!text-[17px]" style={{ fontSize: text(9) }}>
               archtaste
             </span>
           </Link>
@@ -346,20 +363,50 @@ const HeroSection = () => {
             className="-mr-3 flex min-h-11 min-w-11 flex-col items-center justify-center gap-[0.28em]"
             style={{ fontSize: `max(14px, ${u(16)})` }}
           >
+            {/* Phones: Unsplash's heavier hamburger. */}
+            {menuOpen ? <X className="size-6 sm:hidden" strokeWidth={2} /> : <Menu className="size-6 sm:hidden" strokeWidth={2} />}
             {menuOpen ? (
-              <span className="block relative w-[0.8em] h-[0.8em] before:absolute before:inset-x-0 before:top-1/2 before:h-[1.5px] before:bg-current before:rotate-45 after:absolute after:inset-x-0 after:top-1/2 after:h-[1.5px] after:bg-current after:-rotate-45" />
+              <span className="block relative w-[0.8em] h-[0.8em] max-sm:hidden before:absolute before:inset-x-0 before:top-1/2 before:h-[1.5px] before:bg-current before:rotate-45 after:absolute after:inset-x-0 after:top-1/2 after:h-[1.5px] after:bg-current after:-rotate-45" />
             ) : (
               <>
-                <span className="block w-[0.8em] h-[1.5px] bg-current" />
-                <span className="block w-[0.8em] h-[1.5px] bg-current" />
-                <span className="block w-[0.8em] h-[1.5px] bg-current" />
+                <span className="block w-[0.8em] h-[1.5px] bg-current max-sm:hidden" />
+                <span className="block w-[0.8em] h-[1.5px] bg-current max-sm:hidden" />
+                <span className="block w-[0.8em] h-[1.5px] bg-current max-sm:hidden" />
               </>
             )}
           </button>
         </header>
 
+        {/* Phones: a card that drops under the header with a row for every page (the press anywhere outside shuts it),
+            rather than the page-wide menu below. */}
         {menuOpen && (
-          <div className="absolute inset-0 z-10 flex flex-col justify-center bg-[#f1ece6] dark:bg-[#1b1917] animate-fade-in" style={{ padding: `0 ${u(36)}` }}>
+          <>
+            <button type="button" aria-label="Close menu" tabIndex={-1} onClick={() => setMenuOpen(false)} className="absolute inset-0 z-10 cursor-default sm:hidden" />
+            <div role="dialog" aria-label="Menu" className="absolute inset-x-2 top-14 z-20 animate-fade-in rounded-[14px] border border-[#1d1b19]/15 bg-[#f1ece6] shadow-float dark:border-[#f1ece6]/20 dark:bg-[#1b1917] sm:hidden">
+              <ul className="py-2">
+                {navLinks.map((l) => {
+                  const Icon = menuIcons[l.to as keyof typeof menuIcons] ?? LayoutGrid;
+                  return (
+                    <li key={l.to}>
+                      <Link to={l.to} onClick={() => setMenuOpen(false)} className="flex min-h-14 items-center gap-4 px-5">
+                        <Icon className="size-6 shrink-0 text-ink-soft" />
+                        <span className="flex-1 text-[16px] font-medium">{l.label}</span>
+                        <ChevronRight className="size-5 text-ink-subtle" />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="flex items-center justify-between border-t border-[#1d1b19]/15 py-1 pl-5 pr-2 dark:border-[#f1ece6]/20">
+                <span className="text-[14px] text-ink-soft">Appearance</span>
+                <ThemeToggle />
+              </div>
+            </div>
+          </>
+        )}
+
+        {menuOpen && (
+          <div className="absolute inset-0 z-10 flex flex-col max-sm:hidden justify-center bg-[#f1ece6] dark:bg-[#1b1917] animate-fade-in" style={{ padding: "0 var(--hero-edge)" }}>
             <nav className="flex flex-col" style={{ gap: u(8) }}>
               {navLinks.map((l) => (
                 <Link
@@ -379,32 +426,39 @@ const HeroSection = () => {
           </div>
         )}
 
-        <div className="relative flex flex-col flex-1" style={{ padding: `0 ${u(36)}` }}>
+        <div className="relative flex flex-col flex-1" style={{ padding: "0 var(--hero-edge)" }}>
           <h1 className="sr-only">Find a villa by architectural taste</h1>
           <form
             ref={formRef}
             data-hero-search
             onSubmit={handleSubmit}
-            className="relative animate-fade-in cursor-text"
+            className={cn(
+              "relative animate-fade-in cursor-text max-sm:flex max-sm:min-h-11 max-sm:items-center max-sm:gap-2 max-sm:rounded-[1.375rem] max-sm:px-3 max-sm:py-1.5 max-sm:transition-[background-color,box-shadow] max-sm:duration-base",
+              // Open, Unsplash's field turns from grey to clear with a ring around it.
+              panelOpen ? "max-sm:bg-transparent max-sm:ring-1 max-sm:ring-[#1d1b19]/80 max-sm:dark:ring-[#f1ece6]/80" : "max-sm:bg-[#1d1b19]/[0.07] max-sm:dark:bg-[#f1ece6]/10"
+            )}
             onClick={(e) => {
               if ((e.target as HTMLElement).closest("button")) return;
               searchRef.current?.focus({ preventScroll: true });
               setSearchOpen(true);
             }}
-            style={{ marginTop: u(24), animationDelay: "0.1s", containerType: "inline-size" }}
+            style={{ marginTop: "var(--hero-line-mt)", animationDelay: "0.1s", containerType: "inline-size" }}
           >
+            {/* Phones: the line is Unsplash's search pill, a magnifier first. */}
+            <Search aria-hidden className="size-5 shrink-0 text-ink-soft sm:hidden" strokeWidth={2} />
             <div
-              className={cn("relative font-light", !query && "h-[2.2em] sm:h-[1em]")}
-              // Sized for the longest prompt; a long line written in shrinks with its length, then wraps.
+              className={cn("relative font-light max-sm:min-w-0 max-sm:flex-1 max-sm:!text-[16px] max-sm:!font-normal max-sm:!tracking-normal", !query ? "h-[2.2em] sm:h-[1em] max-sm:!h-6" : "")}
+              // Sized for the longest prompt; a long line written in shrinks with its length, then wraps. (On phones the
+              // pill's own 16px text, which is also what keeps iOS from zooming in on focus.)
               style={lineStyle(Math.max(longestPrompt, query.length + 6))}
             >
-              <div className={cn("flex justify-center", query ? "items-center" : "absolute inset-0 items-start sm:items-center")}>
+              <div className={cn("flex justify-center max-sm:justify-start", query ? "items-center" : "absolute inset-0 items-start sm:items-center max-sm:items-center")}>
                 {/* Empty: the line spans the width. Typing: it shrinks to the text (wrapping when long), the buttons right after
                     it. On phones the text takes the full width, kept clear of the × in its corner; the keyboard's Search key
                     and "Show N villas" (pinned to the bottom of the screen) do the searching. */}
-                <span className={`relative inline-grid min-w-0 ${query ? "max-w-[calc(100%-2.2em)] max-sm:max-w-full max-sm:px-10" : "w-full"}`}>
+                <span className={`relative inline-grid min-w-0 ${query ? "max-w-[calc(100%-2.2em)] max-sm:max-w-full" : "w-full"}`}>
                   {/* An invisible copy of the text sizes the field, so it grows a line at a time as the text wraps. */}
-                  <span aria-hidden="true" className="invisible col-start-1 row-start-1 whitespace-pre-wrap pr-[0.08em] text-center [overflow-wrap:anywhere]" style={{ lineHeight: 1.15 }}>
+                  <span aria-hidden="true" className="invisible col-start-1 row-start-1 whitespace-pre-wrap pr-[0.08em] text-center max-sm:text-left [overflow-wrap:anywhere]" style={{ lineHeight: 1.15 }}>
                     {query || " "}
                   </span>
                   <textarea
@@ -431,7 +485,7 @@ const HeroSection = () => {
                     aria-label="Find a villa by architectural taste. Describe the stay you're looking for"
                     enterKeyHint="search"
                     autoComplete="off"
-                    className="col-start-1 row-start-1 block w-full resize-none overflow-hidden border-0 bg-transparent p-0 pr-[0.08em] text-center outline-none text-[#1d1b19] dark:text-[#f1ece6] [overflow-wrap:anywhere] cursor-text"
+                    className="col-start-1 row-start-1 block w-full resize-none overflow-hidden border-0 bg-transparent p-0 pr-[0.08em] text-center max-sm:text-left outline-none text-[#1d1b19] dark:text-[#f1ece6] [overflow-wrap:anywhere] cursor-text"
                     style={{ font: "inherit", letterSpacing: "inherit", lineHeight: 1.15, caretColor: query ? undefined : "transparent" }}
                   />
                 </span>
@@ -451,7 +505,7 @@ const HeroSection = () => {
                     type="button"
                     onClick={clearSearch}
                     aria-label="Clear the search"
-                    className="shrink-0 ml-[0.1em] flex items-center justify-center rounded-full text-ink-soft hover:text-[#1d1b19] dark:hover:text-[#f1ece6] transition-colors animate-fade-in max-sm:absolute max-sm:-right-2 max-sm:-top-2.5 max-sm:ml-0 max-sm:!size-11 max-sm:[&>svg]:!size-[18px]"
+                    className="shrink-0 ml-[0.1em] flex items-center justify-center rounded-full text-ink-soft hover:text-[#1d1b19] dark:hover:text-[#f1ece6] transition-colors animate-fade-in max-sm:ml-1 max-sm:!size-8 max-sm:[&>svg]:!size-[18px]"
                     style={{ width: "0.9em", height: "0.9em" }}
                   >
                     <X style={{ width: "0.45em", height: "0.45em" }} strokeWidth={1.5} />
@@ -462,9 +516,9 @@ const HeroSection = () => {
                 <div
                   aria-hidden="true"
                   onClick={() => searchRef.current?.focus({ preventScroll: true })}
-                  className="pointer-events-none absolute inset-0 flex items-start sm:items-center justify-center text-[#b7b1ab] dark:text-[#6f6a65]"
+                  className="pointer-events-none absolute inset-0 flex items-start sm:items-center justify-center max-sm:items-center max-sm:justify-start text-[#b7b1ab] dark:text-[#6f6a65] max-sm:text-[#767676] max-sm:dark:text-[#9a948e]"
                 >
-                  <span className="text-center sm:whitespace-nowrap" style={{ lineHeight: 1.05 }}>
+                  <span className="text-center sm:whitespace-nowrap max-sm:whitespace-nowrap max-sm:text-left max-sm:text-[clamp(12px,4cqw,15px)]" style={{ lineHeight: 1.05 }}>
                     <span
                       className="caret-blink inline-block bg-[#2a2724] dark:bg-[#f1ece6] align-[-0.1em]"
                       style={{ width: "max(1.5px, 0.045em)", height: "0.95em", marginRight: "0.06em" }}
@@ -493,17 +547,43 @@ const HeroSection = () => {
                 </div>
               )}
             </div>
+            {/* Phones: with the search open and nothing written, the field's X closes it. */}
+            {panelOpen && !query && (
+              <button type="button" onClick={clearSearch} aria-label="Close search" className="-mr-1 flex size-9 shrink-0 items-center justify-center rounded-full text-ink-soft sm:hidden">
+                <X className="size-5" strokeWidth={2} />
+              </button>
+            )}
+            {/* Phones: saying it instead lives in the pill, where Unsplash keeps its visual search. */}
+            {speech.supported && (
+              <button
+                type="button"
+                // Pressing it keeps the line's focus (and its panel) where they are.
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={toggleSpeech}
+                aria-pressed={speech.listening}
+                aria-label={speech.listening ? "Stop listening" : "Say it instead"}
+                className={cn(
+                  "relative -mr-1 flex size-9 shrink-0 items-center justify-center rounded-full transition-colors sm:hidden",
+                  speech.listening ? "bg-[#1d1b19] text-[#f1ece6] dark:bg-[#f1ece6] dark:text-[#1d1b19]" : "text-ink-soft"
+                )}
+              >
+                {speech.listening && <span aria-hidden className="absolute inset-0 rounded-full bg-current opacity-30 motion-safe:animate-ping" />}
+                {speech.listening ? <Square className="relative size-3.5 fill-current" /> : <Mic className="size-5" strokeWidth={2} />}
+              </button>
+            )}
             {/* A hairline draws out under the line while it is being written in. */}
             <span
               aria-hidden="true"
               className={cn(
-                "pointer-events-none absolute inset-x-0 mx-auto block h-px max-w-[min(100%,48rem)] origin-center bg-ink/20 transition-transform duration-slow ease-ds-out",
+                "pointer-events-none absolute inset-x-0 mx-auto block h-px max-sm:hidden max-w-[min(100%,48rem)] origin-center bg-ink/20 transition-transform duration-slow ease-ds-out",
                 panelOpen ? "scale-x-100" : "scale-x-0"
               )}
               style={{ bottom: `calc(-1 * ${hairlineOffset})` }}
             />
             {/* Handwritten hints under the empty line; they step away once it is touched. */}
-            <HeroNotes show={!query && !panelOpen} />
+            <div className="max-sm:hidden">
+              <HeroNotes show={!query && !panelOpen} />
+            </div>
             {query.length >= WARN_AT && (
               <span
                 aria-live="polite"
@@ -517,7 +597,10 @@ const HeroSection = () => {
 
           {/* The other way in: saying it, under the line's hairline. Shown until the villas take the screen, and
               always while listening. */}
-          <HeroVoice show={speech.supported && (speech.listening || !replaced)} listening={speech.listening} onToggle={toggleSpeech} />
+          {/* On phones the pill's own microphone says it; this one only returns while it is listening, to say so. */}
+          <div className={cn(!speech.listening && "max-sm:hidden")}>
+            <HeroVoice show={speech.supported && (speech.listening || !replaced)} listening={speech.listening} onToggle={toggleSpeech} />
+          </div>
 
           <HeroSearchPanel
             open={panelOpen}
@@ -527,18 +610,17 @@ const HeroSection = () => {
             onHover={setActive}
             onPick={pick}
             onSubmit={runSearch}
-            quiet={composing && asking}
-            tapped={composing}
             top={
-              (
-                <HeroComposer
-                  query={query}
+              query.trim() ? undefined : (
+                <HeroSuggestions
                   recent={recent}
-                  onAsking={setAsking}
-                  listening={speech.listening}
+                  onClearRecent={() => {
+                    clearRecentSearches();
+                    setRecent([]);
+                  }}
                   onLine={(line) => {
                     setQuery(line);
-                    // On a touch screen a tapped answer leaves the keyboard down, so the next question is in view.
+                    // On a touch screen a tapped choice leaves the keyboard down, so the results are in view.
                     if (!touchScreen()) searchRef.current?.focus({ preventScroll: true });
                   }}
                 />
@@ -546,7 +628,7 @@ const HeroSection = () => {
             }
             // Spans the page under the line, with no box: opening it pushes the vibe row and links down.
             style={{
-              marginTop: panelOpen ? lineGap : 0,
+              marginTop: panelOpen ? "var(--hero-panel-gap)" : 0,
               // Searching, the results keep to this screen (scrolling inside) rather than running down the page.
               // It runs to the bottom edge of the screen, so the villas carry on past it rather than stopping at a line.
               // (the bottom of what can be seen: above the on-screen keyboard while it is up)
@@ -558,14 +640,18 @@ const HeroSection = () => {
           {/* The vibe row. It folds away only once the villas that fit are there to take its place. */}
           <div
             data-hero-vibes
-            aria-hidden={replaced}
-            {...{ inert: replaced ? "" : undefined }}
-            className="grid transition-[grid-template-rows,opacity] duration-slow ease-ds-out"
-            style={{ gridTemplateRows: replaced ? "0fr" : "1fr", opacity: replaced ? 0 : 1 }}
+            aria-hidden={landingAway}
+            {...{ inert: landingAway ? "" : undefined }}
+            className="grid max-sm:-mx-[var(--hero-edge)] transition-[grid-template-rows,opacity] duration-slow ease-ds-out"
+            style={{ gridTemplateRows: landingAway ? "0fr" : "1fr", opacity: landingAway ? 0 : 1 }}
           >
           <div ref={vibesRef} className="min-h-0 overflow-hidden">
-          {/* On phones the cards are a third larger, so the row fills the screen rather than leaving it half empty. */}
-          <div className="no-scrollbar flex items-start overflow-x-auto [--vibe:1.35] sm:[--vibe:1]" style={{ marginTop: u(27), marginInline: `calc(-1 * ${u(36)})`, padding: `0 ${u(36)}`, gap: u(8) }}>
+          {/* Phones: Unsplash's tabs and single-column feed of the feelings, in place of the row of cards below. */}
+          <div className="sm:hidden" style={{ marginTop: 8 }}>
+            <HeroTabs vibes={vibeCards} />
+            <HeroFeed vibes={vibeCards} />
+          </div>
+          <div className="no-scrollbar flex items-start overflow-x-auto [--vibe:1] max-sm:hidden" style={{ marginTop: u(27), marginInline: `calc(-1 * ${u(36)})`, padding: `0 ${u(36)}`, gap: u(8) }}>
             {vibeCards.map((t, i) => (
               <Link
                 key={t.id}
@@ -587,10 +673,10 @@ const HeroSection = () => {
 
           {/* Links and newsletter step aside with the vibe row, and come back when the line is cleared. */}
           <div
-            aria-hidden={replaced}
-            {...{ inert: replaced ? "" : undefined }}
+            aria-hidden={landingAway}
+            {...{ inert: landingAway ? "" : undefined }}
             className="grid transition-[grid-template-rows,opacity,flex-grow] duration-slow ease-ds-out"
-            style={{ gridTemplateRows: replaced ? "0fr" : "1fr", opacity: replaced ? 0 : 1, flexGrow: replaced ? 0 : 1 }}
+            style={{ gridTemplateRows: landingAway ? "0fr" : "1fr", opacity: landingAway ? 0 : 1, flexGrow: landingAway ? 0 : 1 }}
           >
           <div className="flex min-h-0 flex-col overflow-hidden">
           <div className="mt-auto flex flex-col sm:flex-row sm:items-end sm:justify-between gap-8" style={{ paddingTop: u(6), paddingBottom: u(14) }}>

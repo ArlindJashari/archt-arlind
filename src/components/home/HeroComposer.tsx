@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { History } from "lucide-react";
 import { Text, cn } from "@/design-system";
 import { closeKeyboard, touchScreen } from "@/lib/touch";
 import { composerPhotos } from "@/data/composerPhotos";
@@ -304,9 +305,25 @@ export const HeroComposer = ({ query, onLine, recent, onAsking, listening }: Her
         </Text>
       )}
 
+      {/* Phones: the recent searches as Unsplash lists them, a row each, before anything is written. */}
+      {empty && recent.length > 0 && (
+        <ul aria-label="Recent searches" className="sm:hidden">
+          {recent.slice(0, 4).map((line) => (
+            <li key={line}>
+              <button type="button" onMouseDown={keepFocus} onClick={() => onLine(line)} className="flex min-h-14 w-full items-center gap-4 border-b border-ink/10 py-3 text-left">
+                <History className="size-5 shrink-0 text-ink-soft" strokeWidth={2} />
+                <Text as="span" variant="body" className="min-w-0 truncate">
+                  {line}
+                </Text>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
       {/* The last search, quietly, before anything is chosen. */}
       {empty && recent[0] && (
-        <Text variant="caption" tone="soft">
+        <Text variant="caption" tone="soft" className="max-sm:hidden">
           Last time:{" "}
           <button type="button" onMouseDown={keepFocus} onClick={() => onLine(recent[0])} className="font-medium text-ink underline-offset-4 hover:underline">
             {recent[0]}
