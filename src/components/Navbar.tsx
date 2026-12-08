@@ -118,7 +118,7 @@ const Navbar = ({ tabs }: { tabs?: FeedTab[] }) => {
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-nav">
-        <div className="relative flex h-[var(--ds-strip-h)] items-center justify-center bg-strip px-6 text-center text-banner font-light text-on-image max-sm:hidden">
+        <div className="relative flex h-[var(--ds-strip-h)] items-center justify-center bg-strip px-6 text-center text-banner font-light text-on-strip max-sm:hidden">
           <span className="absolute left-6 max-lg:hidden">Prices in EUR</span>
           <Link to={membership.to} className="underline-offset-4 hover:underline">
             Sign up to our newsletter to hear about new villas, travel stories, &amp; private offers

@@ -29,7 +29,7 @@ The shadcn components in `src/components/ui` and their tokens (`bg-background`, 
 
 ## Header
 
-`Navbar` follows Soho Home: a black strip (`bg-strip`, `text-banner`, light) with currency, newsletter line, Sign in and Membership; under it a bar with pages left, `LogoMark` centred (in the bar's own colour, `h-6`), Search, Journal and Plan my stay right (68px from `lg`, 56px with icons below). Links use `text-nav`. Both stay fixed.
+`Navbar` follows Soho Home: a strip (`bg-strip` with `text-on-strip`: black with white words, white with black words in dark mode; `text-banner`, light) with currency, newsletter line, Sign in and Membership; under it a bar with pages left, `LogoMark` centred (in the bar's own colour, `h-6`), Search, Journal and Plan my stay right (68px from `lg`, 56px with icons below). Links use `text-nav`. Both stay fixed.
 
 ## Phones (below `sm`)
 

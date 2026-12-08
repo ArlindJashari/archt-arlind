@@ -176,7 +176,7 @@ const QuizPage = () => {
 
   return (
     <div className="flex h-[100dvh] flex-col overflow-hidden bg-canvas text-ink">
-      <p className="flex h-[var(--ds-strip-h)] shrink-0 items-center justify-center bg-strip px-6 text-banner font-light text-on-image max-sm:hidden">
+      <p className="flex h-[var(--ds-strip-h)] shrink-0 items-center justify-center bg-strip px-6 text-banner font-light text-on-strip max-sm:hidden">
         Seven questions · Under a minute · No account needed
       </p>
       <header className="relative flex h-14 shrink-0 items-center justify-between px-4 lg:h-[68px] lg:px-6">
