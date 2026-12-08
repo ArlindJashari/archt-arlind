@@ -1,23 +1,50 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import PageLayout from "@/components/PageLayout";
 import { TastePhoto } from "@/components/taste/TastePhoto";
-import { ImageFrame, Body, Button, Caption, Container, Dots, DisplayXL, Eyebrow, NumberedList, Section, SectionHeader, Text, cn } from "@/design-system";
+import { FeatureSplit, PhotoBanner, PhotoRow, Text, TextLink, TextSplit, cn } from "@/design-system";
 import { profiles } from "@/data/taste/profiles";
-import type { PhotoId } from "@/data/taste/imagery";
+import { photos, type PhotoId } from "@/data/taste/imagery";
 import { track } from "@/lib/analytics";
 import { usePageTitle } from "@/hooks/use-page-title";
 
-const scenes: PhotoId[] = ["olivePool", "mountainPool", "tuscanDusk", "jungleDeck"];
+const scenes: PhotoId[] = ["introSeaVilla", "introSandHouse", "introJunglePool", "introFirepit"];
 
-const steps = [
-  { title: "Choose what draws you", description: "Seven short questions, answered with photographs: where you stay, the architecture and rooms you love, the mood and the purpose of the trip. Skip any you're unsure of." },
-  { title: "See your taste profile", description: "A profile written from your own answers: your places, styles, atmosphere, the kind of stay and the one feature that matters most." },
-  { title: "Share it, then wait for the places", description: "Send your profile card to friends. Leave your email and you'll be first to hear when places matched to your taste open." },
+/** This page's own photograph for each of the nine tastes. */
+const tastePhoto: Record<string, PhotoId> = {
+  "quiet-purist": "introQuiet",
+  "canopy-dweller": "introCanopy",
+  "terracotta-wanderer": "introTerracotta",
+  "shadow-sculptor": "introShadow",
+  "horizon-seeker": "introHorizon",
+  "gallery-wanderer": "introGallery",
+  "long-table-host": "introLongTable",
+  "clear-line-modernist": "introClearLine",
+  "candlelit-romantic": "introCandle",
+};
+
+/** The staggered wall: what the questions ask, each in its own size, as Soho Home hangs a room. */
+const wall: { id: PhotoId; name: string; shape: string }[][] = [
+  [
+    { id: "introIslandVilla", name: "Where you stay", shape: "aspect-[4/3] md:w-[38%]" },
+    { id: "introPalmDoor", name: "The architecture", shape: "aspect-[4/5] md:w-[21%]" },
+    { id: "introSeaRoom", name: "The rooms", shape: "aspect-[8/7] md:w-[28%]" },
+  ],
+  [
+    { id: "introOliveDusk", name: "The mood", shape: "aspect-[4/5] md:w-[28%]" },
+    { id: "introCapeCourt", name: "The reason you go", shape: "aspect-[4/3] md:w-[38%]" },
+    { id: "introSunkenLounge", name: "The one feature", shape: "aspect-[4/5] md:w-[18%]" },
+  ],
 ];
 
-/** /quiz: the invitation. The questions live at /quiz/play. */
+const photo = (id: PhotoId, eager?: boolean) => <TastePhoto id={id} eager={eager} className="size-full" />;
+
+const Start = ({ location, children }: { location: string; children: string }) => (
+  <TextLink to="/quiz/play" onClick={() => track("cta_click", { location })}>
+    {children}
+  </TextLink>
+);
+
+/** /quiz: the invitation, laid out after Soho Home's front page. The questions live at /quiz/play. */
 const QuizIntro = () => {
   usePageTitle("archtaste · Discover your taste in places");
   const [active, setActive] = useState(0);
@@ -31,94 +58,76 @@ const QuizIntro = () => {
 
   return (
     <PageLayout>
-      <Section className="pb-10 md:pb-16">
-        <Container className="grid items-center gap-12 md:grid-cols-2 md:gap-16">
-          <div>
-            <Eyebrow className="mb-5">The Archtaste quiz</Eyebrow>
-            <DisplayXL className="max-w-[12ch]">Discover your taste in places.</DisplayXL>
-            <Body className="mt-6 max-w-md">
-              Seven questions. Under a minute. A personal profile of how you feel about places, architecture, interiors and travel, written from your own answers.
-            </Body>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-              <Button asChild size="lg" className="w-full sm:w-auto" onClick={() => track("cta_click", { location: "intro" })}>
-                <Link to="/quiz/play">
-                  Discover your taste <ArrowRight className="size-4" />
-                </Link>
-              </Button>
-              <Caption>No account needed · Result shown instantly</Caption>
-            </div>
-          </div>
+      <PhotoBanner
+        place="foot"
+        className="-mt-[calc(var(--ds-nav-h)-var(--ds-strip-h))] h-[calc(100svh-var(--ds-strip-h))] min-h-[32rem]"
+        media={scenes.map((id, i) => (
+          <TastePhoto key={id} id={id} eager={i === 0} className={cn("absolute inset-0 transition-opacity duration-slow ease-ds-out", i === active ? "opacity-100" : "opacity-0")} />
+        ))}
+      >
+        <Text as="h1" variant="headline" tone="inherit" balance>
+          Discover your taste in places
+        </Text>
+        <Start location="intro">Take the quiz</Start>
+      </PhotoBanner>
 
-          <div className="mx-auto w-full max-w-sm md:mr-0">
-            <ImageFrame className="aspect-[3/4]">
-              {scenes.map((id, i) => (
-                <TastePhoto
-                  key={id}
-                  id={id}
-                  eager={i === 0}
-                  className={cn("absolute inset-0 transition-opacity duration-slow ease-ds-out", i === active ? "opacity-100" : "opacity-0")}
-                />
+      <PhotoRow square title="Nine tastes" items={profiles.map((p) => ({ id: p.id, image: photos[tastePhoto[p.id] ?? p.hero].src, name: p.name, to: `/p/${p.id}` }))} />
+
+      <PhotoBanner className="h-[75vw] max-h-[45rem] min-h-[26rem] md:h-[50vw]" media={photo("introLanternLounge")}>
+        <Text as="h2" variant="headline" tone="inherit" balance>
+          Taste is easier to see than to say
+        </Text>
+        <Text variant="small" tone="inherit" className="mt-3 max-w-md">
+          Seven questions, answered with photographs. Under a minute, and no account needed.
+        </Text>
+        <Start location="statement">Start now</Start>
+      </PhotoBanner>
+
+      <section aria-labelledby="wall-title" className="px-6 py-12">
+        <Text as="h2" id="wall-title" variant="title" className="mb-5 font-sans font-light">
+          Choose with your eyes
+        </Text>
+        <div className="grid grid-cols-2 items-start gap-3 md:flex md:flex-col md:items-stretch md:gap-12">
+          {wall.map((row, r) => (
+            <ul key={r} className="contents md:flex md:items-start md:justify-between md:gap-3">
+              {row.map((t) => (
+                <li key={t.id} className={t.shape.replace(/aspect-\S+ /, "")}>
+                  <div className={t.shape.split(" ")[0]}>{photo(t.id)}</div>
+                  <Text variant="small" className="mt-3">
+                    {t.name}
+                  </Text>
+                </li>
               ))}
-            </ImageFrame>
-            <Dots shape="round" tone="ink" count={scenes.length} active={active} onSelect={setActive} label="Scene" className="mt-5 justify-center text-[5px]" />
-          </div>
-        </Container>
-      </Section>
-
-      <Section className="pt-0 md:pt-0">
-        <Container>
-          <SectionHeader title="Taste is easier to see than to say." lead="Ask someone what they like and they'll say “modern” or “cosy”. Show them a doorway and they know at once. The quiz reads those instincts." />
-          <NumberedList layout="columns" items={steps} />
-        </Container>
-      </Section>
-
-      <Section tone="sunk" className="overflow-hidden">
-        <Container>
-          <SectionHeader
-            title="Nine ways of loving a place."
-            lead="A taste rarely fits one word. Browse the tastes we curate for; your own profile is written from your answers."
-            action={{ label: "See all nine tastes →", to: "/profiles" }}
-          />
-        </Container>
-        <ul className="no-scrollbar flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter md:gap-5">
-          {profiles.map((p) => (
-            <li key={p.id} className="w-[58vw] max-w-72 shrink-0 snap-start">
-              <Link to={`/p/${p.id}`} className="group block">
-                <ImageFrame className="aspect-[3/4]">
-                  <TastePhoto id={p.hero} className="size-full" imgClassName="transition-transform duration-slow ease-ds-out group-hover:scale-105" />
-                </ImageFrame>
-                <Text variant="title" className="mt-3">
-                  {p.name}
-                </Text>
-                <Text variant="small" tone="soft">
-                  {p.tagline}
-                </Text>
-              </Link>
-            </li>
+            </ul>
           ))}
-        </ul>
-      </Section>
+        </div>
+      </section>
 
-      <Section tone="deep">
-        <Container className="grid gap-10 md:grid-cols-2 md:items-end md:gap-20">
-          <div>
-            <Eyebrow tone="inverse" className="mb-4 opacity-60">
-              From Architecture Wave
-            </Eyebrow>
-            <Text variant="headline" tone="inverse" balance>
-              Built on the world's most-loved architecture and travel imagery.
+      <FeatureSplit title="Your taste profile" inset={photo("introTallWindows")} media={photo("introMistPool")}>
+        <Text variant="small" tone="inherit">
+          Written from your own answers: your places, styles, atmosphere, the kind of stay and the one feature that matters most. Share the card with friends, and leave your email to hear first when places matched to it open.
+        </Text>
+        <Start location="profile">Discover yours</Start>
+      </FeatureSplit>
+
+      <section className="grid gap-6 px-6 py-12 md:grid-cols-2 md:gap-3">
+        {[
+          { to: "/profiles", id: "introMintHouse" as PhotoId, title: "See all nine tastes" },
+          { to: "/journal", id: "introCourtHall" as PhotoId, title: "Stories from the journal" },
+        ].map((c) => (
+          <TextLink key={c.to} to={c.to} className="group block">
+            <span className="block aspect-[4/3] overflow-hidden">{photo(c.id)}</span>
+            <Text as="span" variant="lead" className="mt-3 block group-hover:underline">
+              {c.title}
             </Text>
-          </div>
-          <div>
-            <Text variant="body" tone="inverse" className="max-w-md opacity-70">
-              Archtaste grows out of Architecture Wave, the architecture and travel platform followed by more than a million people. We're starting with taste, and curating the places to match it.
-            </Text>
-            <Button asChild size="lg" variant="inverse" className="mt-8" onClick={() => track("cta_click", { location: "footer-band" })}>
-              <Link to="/quiz/play">Discover your taste</Link>
-            </Button>
-          </div>
-        </Container>
-      </Section>
+          </TextLink>
+        ))}
+      </section>
+
+      <TextSplit title="From Architecture Wave" media={photo("introDuskTerrace")}>
+        <Text variant="small">The architecture and travel platform followed by more than a million people. We're starting with taste, and curating the places to match it.</Text>
+        <Start location="footer-band">Discover your taste</Start>
+      </TextSplit>
     </PageLayout>
   );
 };

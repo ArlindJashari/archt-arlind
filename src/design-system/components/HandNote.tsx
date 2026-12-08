@@ -14,7 +14,7 @@ export interface HandNoteProps extends Omit<HTMLAttributes<HTMLDivElement>, "chi
 }
 
 /**
- * A note written in a margin, in the home hero's hand: a few words in light grey handwriting (font-hand, its one
+ * A note written in a margin by hand: a few words in light grey handwriting (font-hand, its one
  * weight), a little tilted, with the same looped, drawn arrow curling toward what it points at. For playful asides
  * beside photographs and lines, never for content people need.
  */

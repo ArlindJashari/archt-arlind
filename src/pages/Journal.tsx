@@ -1,19 +1,15 @@
 import PageLayout from "@/components/PageLayout";
+import { feelingTabs } from "@/lib/feeling-tabs";
 import { editorialArticles } from "@/data/villas";
-import { Container, FeedItem, MediaTile, PageHeader, Section, usePhone } from "@/design-system";
+import { FeedItem, ListingCard, ListingGrid, ListingHeader, usePhone } from "@/design-system";
 
 const JournalPage = () => {
   const phone = usePhone();
   return (
-  <PageLayout>
-    <Section>
-      <Container>
-        <PageHeader
-          eyebrow="Journal"
-          title="Inspiration for the architecturally minded traveller"
-          lead="Stories about space, light, material, and the art of living well in beautiful places."
-        />
-
+  <PageLayout tabs={feelingTabs({ label: "Journal", to: "/journal", active: true })}>
+    <div className="pb-section">
+      <ListingHeader title="Inspiration for the architecturally minded traveller" lead="Stories about space, light, material, and the art of living well in beautiful places." />
+      <div className="border-t border-ink/10 px-6 pt-6 max-sm:px-gutter">
         {phone ? (
           <div className="flex flex-col gap-6">
             {editorialArticles.map((article, i) => (
@@ -21,22 +17,14 @@ const JournalPage = () => {
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 items-start gap-x-6 gap-y-12 md:grid-cols-2">
+          <ListingGrid>
             {editorialArticles.map((article, i) => (
-              <MediaTile
-                key={article.title}
-                src={article.image}
-                alt={article.title}
-                title={article.title}
-                meta={article.subtitle}
-                ratio={i === 0 ? 2.3 : i % 2 ? 1.3 : 1.1}
-                className={i === 0 ? "w-full md:col-span-2" : "w-full"}
-              />
+              <ListingCard key={article.title} image={article.image} name={article.title} meta={article.subtitle} priority={i < 3} />
             ))}
-          </div>
+          </ListingGrid>
         )}
-      </Container>
-    </Section>
+      </div>
+    </div>
   </PageLayout>
   );
 };

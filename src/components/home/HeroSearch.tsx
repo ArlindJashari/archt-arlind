@@ -400,7 +400,7 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
             {understood && showButton && (
               // While the on-screen keyboard is up it would sit behind it: it steps aside, the keyboard's Search key
               // searches, and it comes back as soon as the keyboard goes (a touch on the results puts it away).
-              <div className="ml-auto pl-2 max-sm:fixed max-sm:inset-x-4 max-sm:bottom-[max(1rem,env(safe-area-inset-bottom))] max-sm:z-nav max-sm:pl-0 max-sm:transition-[opacity,transform] max-sm:duration-base max-sm:ease-ds-out max-sm:[&>*]:w-full max-sm:[&>*]:shadow-float max-sm:[html[data-keyboard]_&]:pointer-events-none max-sm:[html[data-keyboard]_&]:translate-y-4 max-sm:[html[data-keyboard]_&]:opacity-0">
+              <div className="ml-auto pl-2 max-sm:fixed max-sm:inset-x-4 max-sm:bottom-[max(1rem,env(safe-area-inset-bottom))] max-sm:z-nav max-sm:pl-0 max-sm:transition-[opacity,transform] max-sm:duration-base max-sm:ease-ds-out max-sm:[&>*]:w-full max-sm:[html[data-keyboard]_&]:pointer-events-none max-sm:[html[data-keyboard]_&]:translate-y-4 max-sm:[html[data-keyboard]_&]:opacity-0">
                 {showButton}
               </div>
             )}
@@ -451,7 +451,7 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
         {lines.length > 0 && (
           // Unsplash's autocomplete: a card under the line, a row for each way to finish it, a magnifier first, the
           // part not yet typed in bold. (Phones: no card, the rows fill the screen with hairlines between.)
-          <div role="group" aria-label="Finish the thought" className="mx-auto flex w-full max-w-3xl flex-col py-1 sm:rounded-card sm:border sm:border-ink/15 sm:bg-canvas sm:p-2 sm:shadow-float">
+          <div role="group" aria-label="Finish the thought" className="mx-auto flex w-full max-w-3xl flex-col py-1 sm:rounded-card sm:border sm:border-ink/15 sm:bg-canvas sm:p-2">
             {lines.map((o) => (
               <div key={o.line} {...optionProps(o)} className={cn("flex min-h-12 min-w-0 animate-ds-rise items-center gap-4 px-3 py-2 max-sm:min-h-14 max-sm:rounded-none max-sm:border-b max-sm:border-ink/10 max-sm:px-0 max-sm:py-3", optionClass(active === indexOf(o)))}>
                 <Search className="size-5 shrink-0 text-ink-soft" strokeWidth={2} />

@@ -1,20 +1,20 @@
-import { HandNote, cn } from "@/design-system";
+import { Text, cn } from "@/design-system";
 
 /**
- * One note scribbled under the hero's line, with a drawn arrow curling up to it: the line takes anything, or a tap
- * starts a few questions. Centred under the line at every width, in grey handwriting, a little tilted (the shared
- * HandNote, so it reads like every other note on the site).
+ * One quiet line under the hero's prompt: the line takes anything, or a tap starts a few questions. An italic serif
+ * caption between two hairlines, centred at every width.
  *
- * It takes its own room in the flow rather than floating in the gap under the line: that gap is sized in the
- * hero's board unit and, at many widths, is shorter than the note and its arrow, so a floating note slipped under
- * the vibe photographs. Here it pushes them down by its own height instead, at every size. It arrives after the
- * line and gives its room back as soon as the line is touched (the search takes over the space then anyway).
+ * It takes its own room in the flow, so it never slips under the vibe photographs. It arrives after the prompt and
+ * gives its room back as soon as the prompt is touched.
  */
 export const HeroNotes = ({ show }: { show: boolean }) => (
-  <div aria-hidden className={cn("pointer-events-none flex justify-center", show ? "mt-[calc(8*var(--ds-u))]" : "hidden")}>
-    {/* The arrow rises from the start of the words toward the line. */}
-    <HandNote arrow="up-right" arrowFirst turn={-3} className="animate-fade-in opacity-0 [animation-delay:1.4s] [animation-fill-mode:forwards]">
-      type anything, or tap for a few questions
-    </HandNote>
+  <div aria-hidden className={cn("pointer-events-none flex justify-center px-6", show ? "mt-[calc(14*var(--ds-u))]" : "hidden")}>
+    <div className="flex animate-fade-in items-center gap-4 opacity-0 [animation-delay:1.4s] [animation-fill-mode:forwards]">
+      <span className="h-px w-8 bg-ink/25 sm:w-14" />
+      <Text as="p" variant="small" tone="soft" className="text-center font-serif italic">
+        Type anything, or tap for a few questions
+      </Text>
+      <span className="h-px w-8 bg-ink/25 sm:w-14" />
+    </div>
   </div>
 );

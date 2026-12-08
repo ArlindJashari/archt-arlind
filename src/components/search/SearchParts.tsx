@@ -126,14 +126,6 @@ export const ResultsHeading = ({ title, aside }: { title: string; aside: ReactNo
  * Villas in a grid. `tall` (Collections): the vibe cards' tall photographs, large: four to a row at most (three on
  * a tablet, two on a phone), so a short collection still fills the page with its houses.
  */
-export const VillaGrid = ({ children, cards = "wide" }: { children: ReactNode; cards?: "wide" | "tall" }) => (
-  <div
-    className={
-      cards === "tall"
-        ? "grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-12"
-        : "grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10"
-    }
-  >
-    {children}
-  </div>
+export const VillaGrid = ({ children }: { children: ReactNode }) => (
+  <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10">{children}</div>
 );

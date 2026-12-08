@@ -2,7 +2,7 @@ import type { ComponentPropsWithoutRef } from "react";
 import { Link } from "react-router-dom";
 import type { Villa } from "@/data/villas";
 import { OFF_SEASON_DISCOUNT, monthNames, offSeasonPrice } from "@/lib/search";
-import { FeedItem, Text, cn } from "@/design-system";
+import { FeedItem, ListingCard, Text, cn } from "@/design-system";
 
 export interface VillaResultProps extends Omit<ComponentPropsWithoutRef<typeof Link>, "to"> {
   villa: Villa;
@@ -11,22 +11,20 @@ export interface VillaResultProps extends Omit<ComponentPropsWithoutRef<typeof L
   /** Lit by the arrow keys (the hero's search). */
   active?: boolean;
   priority?: boolean;
-  /** The vibe cards' shape (Collections): a tall photograph, the details in captions under it. */
-  tall?: boolean;
 }
 
 /**
- * A villa as the hero's search and Collections show it: the photograph, then its name, place, size and price,
+ * A villa as the hero's search shows it: the photograph, then its name, place, size and price,
  * always in view. One crop for every villa, so the rows of a grid line up.
  */
-export const VillaResult = ({ villa, offerMonth, active, priority, tall, className, ...link }: VillaResultProps) => (
+export const VillaResult = ({ villa, offerMonth, active, priority, className, ...link }: VillaResultProps) => (
   <Link
     to={offerMonth ? `/villa/${villa.id}?offer=${offerMonth}` : `/villa/${villa.id}`}
     {...link}
     className={cn("group block min-w-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink", className)}
   >
     {/* Hover, or the arrow keys, lift the photograph. */}
-    <div className={cn("relative overflow-hidden rounded-tile bg-canvas-sunk", tall ? "aspect-[3/4]" : "aspect-[4/3]")}>
+    <div className={cn("relative overflow-hidden rounded-tile bg-canvas-sunk", "aspect-[4/3]")}>
       <img src={villa.image} alt="" loading={priority ? "eager" : "lazy"} className={cn("size-full object-cover transition-transform duration-slow ease-ds-out group-hover:scale-105", active && "scale-105")} />
       {offerMonth && (
         <span className="absolute left-3 top-3 bg-ink px-2.5 py-1 text-micro font-semibold text-canvas">
@@ -56,6 +54,28 @@ export const VillaResult = ({ villa, offerMonth, active, priority, tall, classNa
       )}
     </Text>
   </Link>
+);
+
+/** The villa as a card of a listing page (Collections). */
+export const VillaCardListing = ({ villa, priority, className }: { villa: Villa; priority?: boolean; className?: string }) => (
+  <ListingCard
+    to={`/villa/${villa.id}`}
+    image={villa.image}
+    name={villa.name}
+    line={
+      villa.priceFrom ? (
+        <>
+          <span className="text-caption font-light">From </span>€{villa.priceFrom.toLocaleString()}
+          <span className="text-caption font-light"> a week</span>
+        </>
+      ) : (
+        "Price on request"
+      )
+    }
+    meta={`${villa.location}, ${villa.country} · Sleeps ${villa.guests} · ${villa.bedrooms} ${villa.bedrooms === 1 ? "bedroom" : "bedrooms"}`}
+    priority={priority}
+    className={className}
+  />
 );
 
 /** The same villa as one entry of the phone feed. */

@@ -150,7 +150,7 @@ const DesignSystem = () => {
               ))}
             </div>
             <Caption className="mt-4">Typefaces: Cardo for headings (regular only), Hanken Grotesk for text and controls.</Caption>
-            <p className="mt-3 inline-block -rotate-3 font-hand text-title text-ink-soft">Caveat (font-hand): only for a playful note in a margin, like the home hero's hints.</p>
+            <p className="mt-3 inline-block -rotate-3 font-hand text-title text-ink-soft">Caveat (font-hand): only for a playful note in a margin.</p>
             <HandNote arrow="down-right" className="mt-4">
               {"HandNote: words and a drawn arrow\n(the philosophy board's captions)"}
             </HandNote>

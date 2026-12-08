@@ -20,7 +20,7 @@ export interface HeroVibe {
   pos?: string;
 }
 
-const hairline = "border-[#1d1b19]/15 dark:border-[#f1ece6]/20";
+const hairline = "border-[#000000]/15 dark:border-[#fffef7]/20";
 
 /** Unsplash's category strip: one line that scrolls sideways, the current tab in full ink and underlined. */
 export const HeroTabs = ({ vibes }: { vibes: HeroVibe[] }) => (
@@ -29,7 +29,7 @@ export const HeroTabs = ({ vibes }: { vibes: HeroVibe[] }) => (
       Featured
     </span>
     {vibes.map((v) => (
-      <Link key={v.id} to={`/collections?feeling=${v.id}`} className="shrink-0 py-3 text-[16px] font-medium leading-6 text-ink-soft transition-colors hover:text-[#1d1b19] dark:hover:text-[#f1ece6]">
+      <Link key={v.id} to={`/collections?feeling=${v.id}`} className="shrink-0 py-3 text-[16px] font-medium leading-6 text-ink-soft transition-colors hover:text-[#000000] dark:hover:text-[#fffef7]">
         {v.name}
       </Link>
     ))}
@@ -45,7 +45,7 @@ export const HeroFeed = ({ vibes }: { vibes: HeroVibe[] }) => (
       return (
         <li key={v.id}>
           <Link to={to} className="flex items-center gap-3 px-[var(--hero-edge)] py-3">
-            <span className="size-10 shrink-0 overflow-hidden bg-[#e2dbd2] dark:bg-[#2b2824]">
+            <span className="size-10 shrink-0 overflow-hidden bg-[#f0eeeb] dark:bg-[#1a1a1a]">
               <img src={v.image} alt="" className="size-full object-cover" style={{ objectPosition: v.pos }} loading="lazy" />
             </span>
             <span className="min-w-0">
@@ -53,7 +53,7 @@ export const HeroFeed = ({ vibes }: { vibes: HeroVibe[] }) => (
               <span className="block truncate text-[14px] leading-5 text-ink-soft">{feelingIntro[v.id]}</span>
             </span>
           </Link>
-          <Link to={to} tabIndex={-1} aria-hidden className="block aspect-[3/4] overflow-hidden bg-[#e2dbd2] dark:bg-[#2b2824]">
+          <Link to={to} tabIndex={-1} aria-hidden className="block aspect-[3/4] overflow-hidden bg-[#f0eeeb] dark:bg-[#1a1a1a]">
             <img src={v.image} alt="" className="size-full object-cover" style={{ objectPosition: v.pos }} loading={i < 2 ? "eager" : "lazy"} />
           </Link>
           <div className="flex items-center justify-between gap-3 px-[var(--hero-edge)] pt-3">
@@ -62,7 +62,7 @@ export const HeroFeed = ({ vibes }: { vibes: HeroVibe[] }) => (
             </span>
             <Link
               to={to}
-              className="inline-flex h-10 items-center bg-[#1d1b19] px-4 text-[14px] font-semibold text-[#f1ece6] transition-opacity hover:opacity-80 dark:bg-[#f1ece6] dark:text-[#1d1b19]"
+              className="inline-flex h-10 items-center bg-[#000000] px-4 text-[14px] font-semibold text-[#fffef7] transition-opacity hover:opacity-80 dark:bg-[#fffef7] dark:text-[#000000]"
             >
               Explore villas
               <span className="sr-only"> for {v.name}</span>

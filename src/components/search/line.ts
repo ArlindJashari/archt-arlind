@@ -40,7 +40,7 @@ export const lineStyle = (chars = longestPrompt): CSSProperties => ({
 });
 
 /** From the top of the page to the top of the line: the hero's padding, its header and the gap under it. */
-export const lineTop = `calc(${u(27)} + max(56px, ${u(56)}) + ${u(24)})`;
+export const lineTop = `calc(var(--ds-nav-h) + ${u(40)})`;
 /** The hairline under the line, this far below it. */
 export const hairlineOffset = u(10);
 /** From the line to the bar of what is chosen. */

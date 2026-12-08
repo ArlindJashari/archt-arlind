@@ -6,19 +6,21 @@
 :root {
   /* Surfaces */
   --ds-backdrop: 167 158 147; /* taupe behind framed stages */
-  --ds-canvas: 241 236 230; /* default page surface, warm cream */
-  --ds-canvas-sunk: 226 219 210; /* image placeholders, soft fills */
+  --ds-canvas: 255 254 247; /* default page surface: Soho House's warm white, #FFFEF7 */
+  --ds-canvas-sunk: 240 238 235; /* image placeholders, soft fills: its pale stone, #F0EEEB */
+  --ds-strip: 0 0 0;
+  --ds-clay: 128 73 61; /* a feature block's terracotta ground, in either theme; `on-image` words on it */
   --ds-brand: 66 0 2; /* the logo mark: oxblood on the cream, peach on the dark */
-  --ds-deep: 27 25 23; /* inverse surface: menu, dark sections; the warm dark of dark mode, never navy */
-  --ds-night: 27 25 23; /* the warm dark of dark mode, in either theme: the villa page's dark sections */
+  --ds-deep: 0 0 0; /* inverse surface: menu, dark sections; black */
+  --ds-night: 0 0 0; /* black in either theme: scrims and the villa page's dark sections */
 
   /* Ink (text and strokes) */
-  --ds-ink: 29 27 25;
+  --ds-ink: 0 0 0;
   /* Secondary ink reads at WCAG AA (4.5:1 or more) on the cream: soft 5.6:1, subtle 4.7:1. */
-  --ds-ink-soft: 98 92 86; /* secondary copy */
-  --ds-ink-subtle: 110 104 98; /* captions, meta */
+  --ds-ink-soft: 80 76 68; /* secondary copy */
+  --ds-ink-subtle: 102 97 88; /* captions, meta */
   --ds-ink-ghost: 183 177 171; /* display placeholder text */
-  --ds-on-deep: 241 236 230; /* text on the deep surface */
+  --ds-on-deep: 255 255 255; /* text on the deep surface */
   --ds-on-image: 255 255 255; /* text on photography */  /* Feedback (use sparingly) */
   --ds-danger: 190 52 45;
 
@@ -59,7 +61,8 @@
   --ds-section-y: clamp(64px, 9vw, 140px); /* vertical rhythm between sections */
   --ds-container: none; /* no cap: as wide as the hero */
   /* The header every page shares, as the home hero draws it: 27 board pixels from the top, a row 56 tall. */
-  --ds-nav-h: calc(27 * var(--ds-u) + max(56px, calc(56 * var(--ds-u))));
+  --ds-strip-h: 40px; /* the header's black strip */
+  --ds-nav-h: calc(var(--ds-strip-h) + 56px);
 
   /* Type scale (fluid) */
   --ds-text-display-xl: clamp(2.75rem, 0.8rem + 5.4vw, 6.25rem);
@@ -67,10 +70,13 @@
   --ds-text-headline: clamp(1.75rem, 1rem + 2.2vw, 3rem);
   --ds-text-menu: clamp(2rem, 1rem + 3.4vw, 4rem);
   --ds-text-title: 1.25rem;
+  --ds-text-lead: clamp(1.375rem, 1rem + 1vw, 1.75rem); /* a villa's large centred sentences */
   --ds-text-body: 1rem;
   --ds-text-small: 0.875rem;
   --ds-text-caption: 0.75rem;
   --ds-text-micro: 0.6875rem;
+  --ds-text-nav: 0.875rem; /* header links */
+  --ds-text-banner: 0.75rem;
 
   /* Elevation: flat by default, only floating cards lift */
   --ds-shadow-float: 0 24px 60px -24px rgb(0 0 0 / 0.45);
@@ -91,15 +97,15 @@
 .dark {
   --ds-brand: 243 197 161;
   --ds-mood-strength: 0.12;
-  --ds-backdrop: 43 40 36;
-  --ds-canvas: 27 25 23;
-  --ds-canvas-sunk: 43 40 36;
-  --ds-deep: 18 17 15; /* a shade under the dark canvas, still warm */
+  --ds-backdrop: 26 26 26;
+  --ds-canvas: 0 0 0;
+  --ds-canvas-sunk: 26 26 26;
+  --ds-deep: 0 0 0;
 
-  --ds-ink: 241 236 230;
-  /* On the warm dark, AA too: soft 7.6:1, subtle 6:1 (5:1 on raised surfaces). */
-  --ds-ink-soft: 176 170 164;
-  --ds-ink-subtle: 156 150 144;
+  --ds-ink: 255 254 247;
+  /* On black, AA too: soft 7.6:1, subtle 6:1 (5:1 on raised surfaces). */
+  --ds-ink-soft: 184 179 168;
+  --ds-ink-subtle: 160 155 145;
   --ds-ink-ghost: 111 106 101;
 
   --ds-danger: 240 120 110;
@@ -127,11 +133,18 @@
     translate 800ms var(--ds-ease-out);
 }
 
-/* Phones: the home page's measures on every page (16px sides, a 56px header, a tighter rhythm). */
+/* Phones: the home page's measures on every page (16px sides, a tighter rhythm). */
 @media (max-width: 639px) {
   :root {
     --ds-gutter: 16px;
     --ds-section-y: 40px;
-    --ds-nav-h: 56px;
+    --ds-strip-h: 0px; /* no strip on phones: Unsplash's header */
+  }
+}
+
+/* The header grows once its row of links shows. */
+@media (min-width: 1024px) {
+  :root {
+    --ds-nav-h: calc(var(--ds-strip-h) + 68px);
   }
 }

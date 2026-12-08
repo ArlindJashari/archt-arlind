@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ImageFrame, Eyebrow, Text } from "@/design-system";
+import { ImageFrame, Text } from "@/design-system";
 import { TastePhoto } from "./TastePhoto";
 import type { PhotoId } from "@/data/taste/imagery";
 
@@ -25,19 +25,19 @@ export const RevealInterlude = ({ photoIds, traits }: RevealInterludeProps) => {
   }, [photoIds.length, traits.length]);
 
   return (
-    <div role="status" aria-live="polite" className="fixed inset-0 z-overlay flex flex-col items-center justify-center gap-8 bg-deep px-gutter text-on-deep animate-ds-rise">
-      <ImageFrame className="aspect-[3/4] w-36 md:w-44">
+    <div role="status" aria-live="polite" className="fixed inset-0 z-overlay flex flex-col items-center justify-center gap-8 bg-canvas px-gutter text-ink animate-fade-in">
+      <ImageFrame className="aspect-square w-56 md:w-96">
         {photoIds.map((id, i) => (
           <TastePhoto key={`${id}-${i}`} id={id} className={`absolute inset-0 transition-opacity duration-base ease-ds-out ${i === photo ? "opacity-100" : "opacity-0"}`} />
         ))}
       </ImageFrame>
       <div className="text-center">
-        <Eyebrow tone="inverse" className="mb-4 opacity-60">
+        <Text variant="small" tone="soft" className="mb-3">
           Reading your taste
-        </Eyebrow>
+        </Text>
         <div className="flex min-h-[5.5rem] flex-col items-center gap-1">
           {traits.slice(0, shown).map((t) => (
-            <Text key={t} variant="display" tone="inverse" as="p" className="animate-ds-rise">
+            <Text key={t} variant="lead" className="animate-fade-in">
               {t}
             </Text>
           ))}

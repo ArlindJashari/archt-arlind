@@ -3,26 +3,25 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import PageLayout from "@/components/PageLayout";
 import FeelingIcon from "@/components/FeelingIcon";
-import { VillaFeedItem, VillaResult } from "@/components/VillaResult";
+import { VillaCardListing, VillaFeedItem } from "@/components/VillaResult";
 import { feelingName } from "@/components/VillaFilterFields";
-import { BarDivider, ChoiceChip, Choices, Control, GuestsStepper, ResultsHeading, Token, VillaGrid } from "@/components/search/SearchParts";
+import { BarDivider, ChoiceChip, Choices, Control, GuestsStepper, Token } from "@/components/search/SearchParts";
 import { euros, villaCount } from "@/components/search/format";
-import { lineGap, lineTop } from "@/components/search/line";
 import { feelings, tasteArchetypes } from "@/data/villas";
 import { feelingIntro } from "@/data/feelingIntros";
 import { bedroomSteps, budgetSteps, companyLabel, countries, filterVillas, fromParams, mustHaves, priceBands, rankVillas, themeById, toParams, type Filters, type MustHave } from "@/lib/search";
-import { Button, Container, FeedItem, Section, Text, usePhone } from "@/design-system";
+import { Button, ListingGrid, ListingHeader, Text, usePhone } from "@/design-system";
 
 /**
  * Collections: the hero's search, as a page. The same line on top (what is being looked for, large and light),
  * the same quiet bar of what is chosen and the controls that change it, each opening its choices under the bar
- * as the hero's do (no drawer), then the villas that fit as tall cards.
+ * as the hero's do (no drawer), then the villas that fit as listing cards.
  */
 
 // Only tastes the collection actually holds a villa for.
 const offeredTastes = tasteArchetypes.filter((a) => filterVillas({ taste: a.name }).length > 0);
 
-// Villas per page: three rows of four on desktop.
+// Villas per page: four rows of three on desktop.
 const PAGE = 12;
 
 type Editing = "mood" | "taste" | "where" | "bedrooms" | "budget" | "must" | null;
@@ -105,30 +104,19 @@ const CollectionsPage = () => {
   return (
     <PageLayout tabs={tabs}>
 
-      {/* The header starts where the hero's line does: the same height from the top of the page. */}
-      <Section flush className="relative bg-transparent pb-section max-sm:!pt-5" style={{ paddingTop: `max(1.5rem, calc(${lineTop} - var(--ds-nav-h)))` }}>
-        <Container>
-          {/* A page header, not the hero's line: where you are (a trail back to every villa), the collection's name
-              set solid and left-aligned, and a line about it. Nothing here looks like a field to type
-              in; the bar below is where the search changes. */}
-          <header key={heading} className="animate-fade-in">
-            {/* The way back up, once inside a collection (the title already says which one). */}
-            {filtered && (
-              <Link to="/collections" className="mb-3 inline-flex max-sm:hidden items-center gap-1.5 text-small text-ink-soft underline-offset-4 transition-colors duration-fast hover:text-ink hover:underline">
-                <ArrowLeft className="size-3.5" />
-                Collections
-              </Link>
-            )}
-            <Text as="h1" variant="display" weight="regular" balance className="max-w-4xl max-sm:text-title max-sm:font-bold" style={{ letterSpacing: "-0.03em", lineHeight: 1.05 }}>
-              {heading}
-            </Text>
-            <Text as="p" variant="body" tone="soft" className="mt-3 max-w-2xl max-sm:mt-1 max-sm:text-small">
-              {intro}
-            </Text>
-          </header>
-
+      <div className="pb-section">
+        <ListingHeader key={heading} title={heading} lead={intro}>
+          {/* The way back up, once inside a collection (the title already says which one). */}
+          {filtered && (
+            <Link to="/collections" className="mb-3 inline-flex items-center gap-1.5 text-caption text-ink-soft underline-offset-4 hover:text-ink hover:underline max-sm:hidden">
+              <ArrowLeft className="size-3.5" />
+              Collections
+            </Link>
+          )}
+        </ListingHeader>
+        <div className="px-6 max-sm:px-gutter">
           {/* What is chosen, the controls that change it, and the count: one quiet line. */}
-          <div role="group" aria-label="Refine" className="flex flex-col gap-3" style={{ marginTop: phone ? 16 : lineGap }}>
+          <div role="group" aria-label="Refine" className="flex flex-col gap-3 border-t border-ink/10 pt-4">
             <div className="no-scrollbar flex flex-wrap items-center gap-2 max-sm:-mx-2 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-2 max-sm:[&>*]:shrink-0">
               {tokens.map((t) => (
                 <Token key={t.key} label={t.label} icon={t.icon} negative={t.negative} onClear={t.clear} />
@@ -224,11 +212,14 @@ const CollectionsPage = () => {
             )}
           </div>
 
-          {/* The hero's spacing: the bar's 24px, then the villas. */}
-          <div className="mt-6 flex flex-col gap-6">
+          <div className="mt-6">
             {results.length > 0 && (
               <div role="group" aria-label={anyFilter ? title : heading}>
-                {anyFilter && <ResultsHeading title={title} aside={count} />}
+                {anyFilter && (
+                  <Text variant="caption" tone="soft" className="mb-4" aria-live="polite">
+                    {count}
+                  </Text>
+                )}
                 {phone ? (
                   <div className="flex flex-col gap-6">
                     {visible.map((villa, i) => (
@@ -236,18 +227,17 @@ const CollectionsPage = () => {
                     ))}
                   </div>
                 ) : (
-                  <VillaGrid cards="tall">
+                  <ListingGrid>
                     {visible.map((villa, i) => (
-                      <VillaResult
+                      <VillaCardListing
                         key={villa.id}
                         villa={villa}
-                        tall
-                        priority={i < 8}
+                        priority={i < 6}
                         // Villas added by "Show more" rise in, like the first page did on arrival.
                         className={i >= PAGE ? "animate-ds-rise" : undefined}
                       />
                     ))}
-                  </VillaGrid>
+                  </ListingGrid>
                 )}
               </div>
             )}
@@ -277,8 +267,8 @@ const CollectionsPage = () => {
               </Button>
             </div>
           )}
-        </Container>
-      </Section>
+        </div>
+      </div>
     </PageLayout>
   );
 };

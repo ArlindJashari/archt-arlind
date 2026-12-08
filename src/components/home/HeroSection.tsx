@@ -1,15 +1,11 @@
-import { conciergeOpen } from "@/lib/features";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, BookOpen, ChevronRight, LayoutGrid, Menu, MessageCircle, Mic, Search, Sparkles, Square, X } from "lucide-react";
-import ThemeToggle from "@/components/ThemeToggle";
+import { ArrowRight, Mic, Search, Square, X } from "lucide-react";
 import { feelings, type Feeling } from "@/data/villas";
 import { photos, type PhotoId } from "@/data/taste/imagery";
 import { feelingName } from "@/components/VillaFilterFields";
 import { collectionsHref } from "@/lib/search";
-import { navLinks } from "@/lib/nav";
-import { subscribe } from "@/lib/subscribe";
-import { LogoMark, cn } from "@/design-system";
+import { cn } from "@/design-system";
 import { HeroSearchPanel, useHeroSearch, type SearchOption } from "./HeroSearch";
 import { HeroSuggestions } from "./HeroSuggestions";
 import { clearRecentSearches, recentSearches, rememberSearch } from "@/lib/recent";
@@ -29,25 +25,19 @@ const text = (n: number) => `max(12px, ${u(n)})`;
 // The vibe row shows the feelings, each through a mood photograph.
 const feelingPhoto: Record<Feeling, PhotoId> = {
   disconnect: "desertNight",
-  inspired: "gardenLounge",
-  celebrate: "tuscanDusk",
+  inspired: "poolsideLounge",
+  celebrate: "lanternSupper",
   nature: "safariTent",
-  family: "earthCourtyard",
+  family: "familyArrival",
   privacy: "rockPool",
 };
+
 
 const tasteCardSizes: [number, number][] = [
   [126, 146],
   [185, 165],
   [158, 204],
   [168, 138],
-];
-
-const footerLinks = [
-  { to: "/quiz", label: "/ Take the taste quiz" },
-  { to: "/collections", label: "Collections" },
-  ...(conciergeOpen ? [{ to: "/concierge", label: "Concierge" }] : []),
-  { to: "/philosophy", label: "Our Philosophy" },
 ];
 
 // The longest line the search takes. Real searches run to about 150 letters ("a quiet week with my wife and
@@ -59,11 +49,8 @@ const WARN_AT = MAX_LINE - 40;
 // Phones follow Unsplash's mobile layout (a plain header, a pill search, tabs and a feed, a drop-down menu). These
 // measures differ there; everything else in the hero reads them, so wide screens keep the board-scaled values.
 const heroMeasures =
-  "[--hero-top:calc(27*var(--u))] [--hero-edge:calc(36*var(--u))] [--hero-line-mt:calc(24*var(--u))] [--hero-panel-gap:calc(28*var(--u))] " +
-  "max-sm:[--hero-top:0px] max-sm:[--hero-edge:16px] max-sm:[--hero-line-mt:8px] max-sm:[--hero-panel-gap:12px]";
-
-// The phone menu's row icons.
-const menuIcons = { "/collections": LayoutGrid, "/quiz": Sparkles, "/concierge": MessageCircle, "/philosophy": BookOpen } as const;
+  "[--hero-top:var(--ds-nav-h)] [--hero-edge:calc(36*var(--u))] [--hero-line-mt:calc(40*var(--u))] [--hero-panel-gap:calc(28*var(--u))] " +
+  "max-sm:[--hero-edge:16px] max-sm:[--hero-line-mt:8px] max-sm:[--hero-panel-gap:12px]";
 
 const heroVars = {
   // The design system's board pixel (tokens.css), which also sets every page's gutter.
@@ -78,10 +65,6 @@ const HeroSection = () => {
   const [wordIndex, setWordIndex] = useState(0);
   // out: fading up and away, pre: parked below (no transition), in: settled in place.
   const [wordPhase, setWordPhase] = useState<"in" | "out" | "pre">("in");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [email, setEmail] = useState("");
-  const [honeypot, setHoneypot] = useState("");
-  const [subState, setSubState] = useState<"idle" | "loading" | "done" | "error">("idle");
   const searchRef = useRef<HTMLTextAreaElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   // The search panel: open while the line has focus; `active` is the suggestion picked with the arrow keys.
@@ -148,15 +131,6 @@ const HeroSection = () => {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-
-  // Floating buttons (the chat) step aside while the hero's menu covers the page.
-  useEffect(() => {
-    if (!menuOpen) return;
-    document.documentElement.dataset.menuOpen = "";
-    return () => {
-      delete document.documentElement.dataset.menuOpen;
-    };
-  }, [menuOpen]);
 
   // While searching the page holds still: no scrolling on past the hero (the results scroll inside their panel).
   useEffect(() => {
@@ -230,7 +204,8 @@ const HeroSection = () => {
   useEffect(() => setActive(-1), [query]);
 
   useEffect(() => {
-    if (!searchParams.get("q")) return;
+    // ?search (the header's search) opens the line empty.
+    if (!searchParams.get("q") && !searchParams.has("search")) return;
     searchRef.current?.focus({ preventScroll: true });
     setSearchOpen(true);
     // Only on arrival.
@@ -317,25 +292,9 @@ const HeroSection = () => {
     }
   };
 
-  const handleSubscribe = async (e: FormEvent) => {
-    e.preventDefault();
-    if (honeypot) {
-      setSubState("done");
-      return;
-    }
-    setSubState("loading");
-    try {
-      await subscribe(email.trim(), "home-hero");
-      setSubState("done");
-      setEmail("");
-    } catch {
-      setSubState("error");
-    }
-  };
-
   return (
     <section
-      className={cn("flex bg-[#f1ece6] dark:bg-[#1b1917]", heroMeasures)}
+      className={cn("flex bg-[#fffef7] dark:bg-[#000000]", heroMeasures)}
       style={{
         ...heroVars,
         minHeight: "max(100svh, calc(544 * var(--u)))",
@@ -344,85 +303,7 @@ const HeroSection = () => {
       }}
     >
       <div
-        className="relative flex-1 flex flex-col overflow-hidden text-[#1d1b19] dark:text-[#f1ece6]">
-        <header className="flex items-center justify-between relative z-20" style={{ height: `max(56px, ${u(56)})`, padding: "0 var(--hero-edge)" }}>
-          <Link to="/" aria-label="archtaste home" className="flex min-h-11 items-center gap-2">
-            <LogoMark style={{ height: `max(18px, ${u(20)})` }} className="fill-brand max-sm:!h-6" />
-            <span className="font-semibold tracking-tight max-sm:!text-[17px]" style={{ fontSize: text(9) }}>
-              archtaste
-            </span>
-          </Link>
-          <button
-            type="button"
-            onClick={() => setMenuOpen((o) => !o)}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            className="-mr-3 flex min-h-11 min-w-11 flex-col items-center justify-center gap-[0.28em]"
-            style={{ fontSize: `max(14px, ${u(16)})` }}
-          >
-            {/* Phones: Unsplash's heavier hamburger. */}
-            {menuOpen ? <X className="size-6 sm:hidden" strokeWidth={2} /> : <Menu className="size-6 sm:hidden" strokeWidth={2} />}
-            {menuOpen ? (
-              <span className="block relative w-[0.8em] h-[0.8em] max-sm:hidden before:absolute before:inset-x-0 before:top-1/2 before:h-[1.5px] before:bg-current before:rotate-45 after:absolute after:inset-x-0 after:top-1/2 after:h-[1.5px] after:bg-current after:-rotate-45" />
-            ) : (
-              <>
-                <span className="block w-[0.8em] h-[1.5px] bg-current max-sm:hidden" />
-                <span className="block w-[0.8em] h-[1.5px] bg-current max-sm:hidden" />
-                <span className="block w-[0.8em] h-[1.5px] bg-current max-sm:hidden" />
-              </>
-            )}
-          </button>
-        </header>
-
-        {/* Phones: a card that drops under the header with a row for every page (the press anywhere outside shuts it),
-            rather than the page-wide menu below. */}
-        {menuOpen && (
-          <>
-            <button type="button" aria-label="Close menu" tabIndex={-1} onClick={() => setMenuOpen(false)} className="absolute inset-0 z-10 cursor-default sm:hidden" />
-            <div role="dialog" aria-label="Menu" className="absolute inset-x-2 top-14 z-20 animate-fade-in border border-[#1d1b19]/15 bg-[#f1ece6] shadow-float dark:border-[#f1ece6]/20 dark:bg-[#1b1917] sm:hidden">
-              <ul className="py-2">
-                {navLinks.map((l) => {
-                  const Icon = menuIcons[l.to as keyof typeof menuIcons] ?? LayoutGrid;
-                  return (
-                    <li key={l.to}>
-                      <Link to={l.to} onClick={() => setMenuOpen(false)} className="flex min-h-14 items-center gap-4 px-5">
-                        <Icon className="size-6 shrink-0 text-ink-soft" />
-                        <span className="flex-1 text-[16px] font-medium">{l.label}</span>
-                        <ChevronRight className="size-5 text-ink-subtle" />
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-              <div className="flex items-center justify-between border-t border-[#1d1b19]/15 py-1 pl-5 pr-2 dark:border-[#f1ece6]/20">
-                <span className="text-[14px] text-ink-soft">Appearance</span>
-                <ThemeToggle />
-              </div>
-            </div>
-          </>
-        )}
-
-        {menuOpen && (
-          <div className="absolute inset-0 z-10 flex flex-col max-sm:hidden justify-center bg-[#f1ece6] dark:bg-[#1b1917] animate-fade-in" style={{ padding: "0 var(--hero-edge)" }}>
-            <nav className="flex flex-col" style={{ gap: u(8) }}>
-              {navLinks.map((l) => (
-                <Link
-                  key={l.to}
-                  to={l.to}
-                  onClick={() => setMenuOpen(false)}
-                  className="font-serif text-[#1d1b19]/40 dark:text-[#f1ece6]/40 hover:text-[#1d1b19] dark:hover:text-[#f1ece6] transition-colors"
-                  style={{ fontSize: `max(28px, ${u(34)})`, lineHeight: 1.1 }}
-                >
-                  {l.label}
-                </Link>
-              ))}
-            </nav>
-            <div className="absolute" style={{ bottom: u(16), left: u(30) }}>
-              <ThemeToggle />
-            </div>
-          </div>
-        )}
-
+        className="relative flex-1 flex flex-col overflow-hidden text-[#000000] dark:text-[#fffef7]">
         <div className="relative flex flex-col flex-1" style={{ padding: "0 var(--hero-edge)" }}>
           <h1 className="sr-only">Find a villa by architectural taste</h1>
           <form
@@ -432,7 +313,7 @@ const HeroSection = () => {
             className={cn(
               "relative animate-fade-in cursor-text max-sm:flex max-sm:min-h-11 max-sm:items-center max-sm:gap-2 max-sm:px-3 max-sm:py-1.5 max-sm:transition-[background-color,box-shadow] max-sm:duration-base",
               // Open, Unsplash's field turns from grey to clear with a ring around it.
-              panelOpen ? "max-sm:bg-transparent max-sm:ring-1 max-sm:ring-[#1d1b19]/80 max-sm:dark:ring-[#f1ece6]/80" : "max-sm:bg-[#1d1b19]/[0.07] max-sm:dark:bg-[#f1ece6]/10"
+              panelOpen ? "max-sm:bg-transparent max-sm:ring-1 max-sm:ring-[#000000]/80 max-sm:dark:ring-[#fffef7]/80" : "max-sm:bg-[#000000]/[0.07] max-sm:dark:bg-[#fffef7]/10"
             )}
             onClick={(e) => {
               if ((e.target as HTMLElement).closest("button")) return;
@@ -482,7 +363,7 @@ const HeroSection = () => {
                     aria-label="Find a villa by architectural taste. Describe the stay you're looking for"
                     enterKeyHint="search"
                     autoComplete="off"
-                    className="col-start-1 row-start-1 block w-full resize-none overflow-hidden border-0 bg-transparent p-0 pr-[0.08em] text-center max-sm:text-left outline-none text-[#1d1b19] dark:text-[#f1ece6] [overflow-wrap:anywhere] cursor-text"
+                    className="col-start-1 row-start-1 block w-full resize-none overflow-hidden border-0 bg-transparent p-0 pr-[0.08em] text-center max-sm:text-left outline-none text-[#000000] dark:text-[#fffef7] [overflow-wrap:anywhere] cursor-text"
                     style={{ font: "inherit", letterSpacing: "inherit", lineHeight: 1.15, caretColor: query ? undefined : "transparent" }}
                   />
                 </span>
@@ -490,7 +371,7 @@ const HeroSection = () => {
                   <button
                     type="submit"
                     aria-label="Search villas"
-                    className="shrink-0 ml-[0.2em] flex items-center justify-center bg-[#1d1b19] text-[#f1ece6] dark:bg-[#f1ece6] dark:text-[#1d1b19] hover:opacity-80 transition-opacity max-sm:hidden"
+                    className="shrink-0 ml-[0.2em] flex items-center justify-center bg-[#000000] text-[#fffef7] dark:bg-[#fffef7] dark:text-[#000000] hover:opacity-80 transition-opacity max-sm:hidden"
                     style={{ width: "0.9em", height: "0.9em" }}
                   >
                     <ArrowRight style={{ width: "0.4em", height: "0.4em" }} />
@@ -502,7 +383,7 @@ const HeroSection = () => {
                     type="button"
                     onClick={clearSearch}
                     aria-label="Clear the search"
-                    className="shrink-0 ml-[0.1em] flex items-center justify-center text-ink-soft hover:text-[#1d1b19] dark:hover:text-[#f1ece6] transition-colors animate-fade-in max-sm:ml-1 max-sm:!size-8 max-sm:[&>svg]:!size-[18px]"
+                    className="shrink-0 ml-[0.1em] flex items-center justify-center text-ink-soft hover:text-[#000000] dark:hover:text-[#fffef7] transition-colors animate-fade-in max-sm:ml-1 max-sm:!size-8 max-sm:[&>svg]:!size-[18px]"
                     style={{ width: "0.9em", height: "0.9em" }}
                   >
                     <X style={{ width: "0.45em", height: "0.45em" }} strokeWidth={1.5} />
@@ -517,7 +398,7 @@ const HeroSection = () => {
                 >
                   <span className="text-center sm:whitespace-nowrap max-sm:whitespace-nowrap max-sm:text-left max-sm:text-[clamp(12px,4cqw,15px)]" style={{ lineHeight: 1.05 }}>
                     <span
-                      className="caret-blink inline-block bg-[#2a2724] dark:bg-[#f1ece6] align-[-0.1em]"
+                      className="caret-blink inline-block bg-[#000000] dark:bg-[#fffef7] align-[-0.1em]"
                       style={{ width: "max(1.5px, 0.045em)", height: "0.95em", marginRight: "0.06em" }}
                     />
                     {promptPrefix}{" "}
@@ -561,7 +442,7 @@ const HeroSection = () => {
                 aria-label={speech.listening ? "Stop listening" : "Say it instead"}
                 className={cn(
                   "relative -mr-1 flex size-9 shrink-0 items-center justify-center transition-colors sm:hidden",
-                  speech.listening ? "bg-[#1d1b19] text-[#f1ece6] dark:bg-[#f1ece6] dark:text-[#1d1b19]" : "text-ink-soft"
+                  speech.listening ? "bg-[#000000] text-[#fffef7] dark:bg-[#fffef7] dark:text-[#000000]" : "text-ink-soft"
                 )}
               >
                 {speech.listening && <span aria-hidden className="absolute inset-0 rounded-full bg-current opacity-30 motion-safe:animate-ping" />}
@@ -623,7 +504,7 @@ const HeroSection = () => {
                 />
               )
             }
-            // Spans the page under the line, with no box: opening it pushes the vibe row and links down.
+            // Spans the page under the line, with no box: opening it pushes the vibe row down.
             style={{
               marginTop: panelOpen ? "var(--hero-panel-gap)" : 0,
               // Searching, the results keep to this screen (scrolling inside) rather than running down the page.
@@ -648,15 +529,15 @@ const HeroSection = () => {
             <HeroTabs vibes={vibeCards} />
             <HeroFeed vibes={vibeCards} />
           </div>
-          <div className="no-scrollbar flex items-start overflow-x-auto [--vibe:1] max-sm:hidden" style={{ marginTop: u(27), marginInline: `calc(-1 * ${u(36)})`, padding: `0 ${u(36)}`, gap: u(8) }}>
-            {vibeCards.map((t, i) => (
+          <div className="no-scrollbar flex items-start overflow-x-auto max-sm:hidden" style={{ marginTop: u(27), marginInline: `calc(-1 * ${u(36)})`, padding: `0 ${u(36)}`, gap: u(8) }}>
+            {vibeCards.slice(0, 5).map((t, i) => (
               <Link
                 key={t.id}
                 to={`/collections?feeling=${t.id}`}
-                className="group shrink-0 animate-fade-in opacity-0"
-                style={{ width: `max(96px, calc(${u(t.size[0])} * var(--vibe)))`, animationDelay: `${0.35 + i * 0.06}s` }}
+                className="group min-w-0 basis-0 animate-fade-in opacity-0"
+                style={{ flexGrow: t.size[0], animationDelay: `${0.35 + i * 0.06}s` }}
               >
-                <div className="overflow-hidden bg-[#e2dbd2] dark:bg-[#2b2824]" style={{ height: `max(110px, calc(${u(t.size[1])} * var(--vibe)))` }}>
+                <div className="overflow-hidden bg-[#f0eeeb] dark:bg-[#1a1a1a]" style={{ aspectRatio: `${t.size[0]} / ${t.size[1]}` }}>
                   <img src={t.image} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" style={{ objectPosition: t.pos }} loading={i < 5 ? "eager" : "lazy"} />
                 </div>
                 <p className="font-semibold truncate" style={{ marginTop: u(6), fontSize: text(7.5), lineHeight: 1.45 }}>
@@ -668,86 +549,6 @@ const HeroSection = () => {
           </div>
           </div>
 
-          {/* Links and newsletter step aside with the vibe row, and come back when the line is cleared. */}
-          <div
-            aria-hidden={landingAway}
-            {...{ inert: landingAway ? "" : undefined }}
-            className="grid transition-[grid-template-rows,opacity,flex-grow] duration-slow ease-ds-out"
-            style={{ gridTemplateRows: landingAway ? "0fr" : "1fr", opacity: landingAway ? 0 : 1, flexGrow: landingAway ? 0 : 1 }}
-          >
-          <div className="flex min-h-0 flex-col overflow-hidden">
-          <div className="mt-auto flex flex-col sm:flex-row sm:items-end sm:justify-between gap-8" style={{ paddingTop: u(6), paddingBottom: u(14) }}>
-            <nav aria-label="Hero links" className="flex flex-col animate-fade-in opacity-0" style={{ animationDelay: "0.7s" }}>
-              {footerLinks.map((l) => (
-                <Link key={l.to} to={l.to} className="w-fit font-semibold transition-opacity hover:opacity-60 max-sm:py-1" style={{ fontSize: text(7.5), lineHeight: 2.07 }}>
-                  {l.label}
-                </Link>
-              ))}
-            </nav>
-
-            <div className="sm:w-full sm:max-w-[max(280px,34%)] mr-[76px] animate-fade-in opacity-0" style={{ animationDelay: "0.8s" }}>
-              <p className="text-ink-soft" style={{ fontSize: text(7.5), lineHeight: 1.5, marginBottom: u(10) }}>
-                A curated collection of exclusive villas, selected for their design, feeling, atmosphere, and unforgettable experiences.
-              </p>
-              <form onSubmit={handleSubscribe} noValidate={false}>
-                <label htmlFor="hero-subscribe" className="sr-only">
-                  Email address
-                </label>
-                <div
-                  className="relative flex items-center border border-[#1d1b19]/15 dark:border-[#f1ece6]/20 focus-within:border-[#1d1b19]/50 dark:focus-within:border-[#f1ece6]/60 transition-colors"
-                  style={{ borderRadius: 0, paddingLeft: `max(12px, ${u(10)})`, paddingRight: u(3), height: `max(44px, ${u(26)})` }}
-                >
-                  <input
-                    id="hero-subscribe"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      if (subState !== "idle") setSubState("idle");
-                    }}
-                    placeholder="Your email"
-                    autoComplete="email"
-                    // 16px on phones: smaller type makes iOS zoom the page in on focus.
-                    className="flex-1 min-w-0 h-full bg-transparent outline-none placeholder:text-ink-soft max-sm:!text-[16px]"
-                    style={{ fontSize: text(7.5) }}
-                  />
-                  <input
-                    type="text"
-                    tabIndex={-1}
-                    autoComplete="off"
-                    aria-hidden="true"
-                    value={honeypot}
-                    onChange={(e) => setHoneypot(e.target.value)}
-                    className="absolute -left-[9999px] h-0 w-0 opacity-0"
-                    name="website"
-                  />
-                  <button
-                    type="submit"
-                    disabled={subState === "loading"}
-                    className="shrink-0 flex items-center justify-center font-semibold bg-[#1d1b19] text-[#f1ece6] dark:bg-[#f1ece6] dark:text-[#1d1b19] hover:opacity-80 disabled:opacity-50 transition-opacity"
-                    style={{ height: `max(36px, ${u(20)})`, padding: `0 max(12px, ${u(9)})`, borderRadius: 0, fontSize: text(7.5) }}
-                  >
-                    {subState === "loading" ? "Sending…" : "Subscribe"}
-                  </button>
-                </div>
-                <p
-                  role="status"
-                  aria-live="polite"
-                  className={`${subState === "error" ? "text-red-600 dark:text-red-400" : "text-ink-soft"}`}
-                  style={{ fontSize: text(6.5), lineHeight: 1.4, marginTop: u(6) }}
-                >
-                  {subState === "done"
-                    ? "Thank you. You're on the list."
-                    : subState === "error"
-                      ? "Something went wrong. Please try again in a moment."
-                      : "News and new villas, no spam. Unsubscribe anytime."}
-                </p>
-              </form>
-            </div>
-          </div>
-          </div>
-          </div>
           </div>
         </div>
       </div>

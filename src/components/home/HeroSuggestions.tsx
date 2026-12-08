@@ -65,7 +65,7 @@ export interface HeroSuggestionsProps {
 
 export const HeroSuggestions = ({ recent, onClearRecent, onLine }: HeroSuggestionsProps) => (
   // Unsplash's card, as wide as the line above it: a hairline and a soft lift on wide screens; on phones the sections fill the screen, bare.
-  <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 sm:rounded-card sm:border sm:border-ink/15 sm:bg-canvas sm:p-4 sm:shadow-float">
+  <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 sm:rounded-card sm:border sm:border-ink/15 sm:bg-canvas sm:p-4">
     {recent.length > 0 && (
       <Section
         title="Recent searches"

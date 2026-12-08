@@ -7,7 +7,6 @@ import type { Villa } from "@/data/villas";
 import { bookingHref, nightsOf, openBooking, quote, stayLabel, stayPhase, type StayPhase } from "@/lib/booking";
 import { OFF_SEASON_DISCOUNT } from "@/lib/search";
 import { Text } from "@/design-system";
-import { Copy, Headline, Row } from "@/components/villa/Editorial";
 import type { StayState } from "@/components/villa/useStay";
 
 /**
@@ -21,8 +20,8 @@ import type { StayState } from "@/components/villa/useStay";
 const euros = (n: number) => `€${n.toLocaleString()}`;
 const guestsLabel = (n: number) => `${n} ${n === 1 ? "guest" : "guests"}`;
 
-const primary = "flex items-center gap-2 bg-canvas px-6 py-3 text-small font-semibold text-ink transition-opacity duration-fast hover:opacity-90";
-const secondary = "flex items-center border border-on-deep/30 px-6 py-3 text-small font-semibold transition-colors duration-fast hover:border-on-deep/70";
+const primary = "flex items-center gap-2 bg-ink px-6 py-3 text-small font-semibold text-canvas transition-opacity duration-fast hover:opacity-90";
+const secondary = "flex items-center border border-ink/30 px-6 py-3 text-small font-semibold transition-colors duration-fast hover:border-ink/70";
 
 const Concierge = ({ main }: { main?: boolean }) => (
   <Link to={askLink.to} className={main ? primary : secondary}>
@@ -33,7 +32,7 @@ const Concierge = ({ main }: { main?: boolean }) => (
 
 /** The stay, as a short list of what was chosen: "Dates  12 Jul – 19 Jul". */
 const Summary = ({ rows }: { rows: [string, ReactNode][] }) => (
-  <dl className="grid w-full grid-cols-2 gap-x-6 gap-y-4 border-y border-on-deep/15 py-5">
+  <dl className="grid w-full grid-cols-2 gap-x-6 gap-y-4 border-y border-ink/15 py-5">
     {rows.map(([term, value]) => (
       <div key={term}>
         <Text as="dt" variant="caption" tone="inherit" className="opacity-60">
@@ -136,14 +135,22 @@ export const StayInvite = ({ villa, state, offerMonth }: { villa: Villa; state: 
   const { label, headline, body, actions } = content[phase];
 
   return (
-    <Row index={1} label={label} tone="night">
-      <div className="grid gap-10 md:grid-cols-9 md:gap-6">
-        <Headline className="md:col-span-5">{headline}</Headline>
-        <div className="flex flex-col items-start gap-6 md:col-span-4">
-          <Copy className="w-full">{body}</Copy>
-          <div className="flex flex-wrap gap-2">{actions}</div>
-        </div>
+    <section className="mx-auto flex max-w-2xl flex-col items-center gap-6 px-6 py-16 text-center md:py-24">
+      <Text as="p" variant="small" tone="soft">
+        {label}
+      </Text>
+      <Text as="h2" variant="lead" balance>
+        {headline}
+      </Text>
+      <Text as="div" variant="small" tone="soft" className="flex w-full flex-col gap-4">
+        {body}
+      </Text>
+      <div className="flex flex-wrap justify-center gap-2">
+        {actions}
+        <Link to={`/contact?villa=${villa.id}`} className={secondary}>
+          Make an inquiry
+        </Link>
       </div>
-    </Row>
+    </section>
   );
 };

@@ -6,10 +6,12 @@ import { cn, type FeedTab } from "@/design-system";
 
 /** Chrome for every inner page: fixed navbar, offset main, footer. Pages are stacks of Sections inside. */
 const PageLayout = ({ children, tabs }: { children: ReactNode; tabs?: FeedTab[] }) => {
-  // On phones the header also holds the search pill (not on a villa page) and a page's tabs, so main starts lower.
-  const onVilla = useLocation().pathname.startsWith("/villa/");
+  // On phones the search pill (52px) and a page's tabs (48px) sit in the header too, so main starts lower. A villa
+  // and the quiz's invitation open under the bar alone.
+  const { pathname } = useLocation();
+  const bare = pathname === "/quiz" || pathname.startsWith("/villa/");
   return (
-    <div className={cn("flex min-h-screen flex-col bg-canvas text-ink", !onVilla && (tabs ? "max-sm:[--ds-nav-h:156px]" : "max-sm:[--ds-nav-h:108px]"))}>
+    <div className={cn("flex min-h-screen flex-col bg-canvas text-ink", !bare && (tabs ? "max-sm:[--ds-nav-h:156px]" : "max-sm:[--ds-nav-h:108px]"))}>
       <Navbar tabs={tabs} />
       <main className="relative z-10 flex-1 bg-canvas pt-[var(--ds-nav-h)]">
         {children}

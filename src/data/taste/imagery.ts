@@ -21,6 +21,34 @@ import gardenLounge from "@/assets/mood-garden-lounge.jpg";
 import rockPool from "@/assets/mood-rock-pool.jpg";
 import aerialPool from "@/assets/mood-aerial-pool.jpg";
 import rivieraPool from "@/assets/mood-riviera-pool.jpg";
+import poolsideLounge from "@/assets/mood-poolside-lounge.jpg";
+import lanternSupper from "@/assets/mood-lantern-supper.jpg";
+import familyArrival from "@/assets/mood-family-arrival.jpg";
+import introSeaVilla from "@/assets/quiz-intro/sea-villa.jpg";
+import introSandHouse from "@/assets/quiz-intro/sand-house.jpg";
+import introJunglePool from "@/assets/quiz-intro/jungle-pool.jpg";
+import introFirepit from "@/assets/quiz-intro/firepit.jpg";
+import introLanternLounge from "@/assets/quiz-intro/lantern-lounge.jpg";
+import introIslandVilla from "@/assets/quiz-intro/island-villa.jpg";
+import introPalmDoor from "@/assets/quiz-intro/palm-door.jpg";
+import introSeaRoom from "@/assets/quiz-intro/sea-room.jpg";
+import introOliveDusk from "@/assets/quiz-intro/olive-dusk.jpg";
+import introCapeCourt from "@/assets/quiz-intro/cape-court.jpg";
+import introSunkenLounge from "@/assets/quiz-intro/sunken-lounge.jpg";
+import introTallWindows from "@/assets/quiz-intro/tall-windows.jpg";
+import introMistPool from "@/assets/quiz-intro/mist-pool.jpg";
+import introMintHouse from "@/assets/quiz-intro/mint-house.jpg";
+import introCourtHall from "@/assets/quiz-intro/court-hall.jpg";
+import introDuskTerrace from "@/assets/quiz-intro/dusk-terrace.jpg";
+import introQuiet from "@/assets/quiz-intro/quiet.jpg";
+import introCanopy from "@/assets/quiz-intro/canopy.jpg";
+import introTerracotta from "@/assets/quiz-intro/terracotta.jpg";
+import introShadow from "@/assets/quiz-intro/shadow.jpg";
+import introHorizon from "@/assets/quiz-intro/horizon.jpg";
+import introGallery from "@/assets/quiz-intro/gallery.jpg";
+import introLongTable from "@/assets/quiz-intro/long-table.jpg";
+import introClearLine from "@/assets/quiz-intro/clear-line.jpg";
+import introCandle from "@/assets/quiz-intro/candle.jpg";
 
 export interface Photo {
   src: string;
@@ -50,6 +78,35 @@ export const photos = {
   seaBedroom: { src: seaBed, alt: "Bedroom opening onto the sea at sunrise", pos: "50% 50%" },
   mountainPool: { src: mountainPool, alt: "Infinity pool reflecting a sunset over mountains", pos: "50% 55%" },
   jungleDeck: { src: jungle, alt: "Timber-roofed pavilion in the rainforest", pos: "60% 50%" },
+  poolsideLounge: { src: poolsideLounge, alt: "A white corner sofa beside a blue pool among palms, seen from above", pos: "50% 36%" },
+  lanternSupper: { src: lanternSupper, alt: "A candlelit supper table and lanterns beside a courtyard pool at dusk", pos: "48% 60%" },
+  // The /quiz invitation's own photographs (references from Pinterest: clear the rights before going live)
+  introSeaVilla: { src: introSeaVilla, alt: "A pale villa and sunken lounge on a pool above the sea", pos: "60% 55%" },
+  introSandHouse: { src: introSandHouse, alt: "A sand-coloured house behind palms", pos: "50% 60%" },
+  introJunglePool: { src: introJunglePool, alt: "An infinity pool and daybed over a forest valley", pos: "50% 65%" },
+  introFirepit: { src: introFirepit, alt: "A fire pit lounge beside a pool at sunset", pos: "50% 70%" },
+  introLanternLounge: { src: introLanternLounge, alt: "A lantern-lit lounge beside a pool at dusk", pos: "50% 68%" },
+  introIslandVilla: { src: introIslandVilla, alt: "A villa on a sand spit in turquoise water", pos: "50% 35%" },
+  introPalmDoor: { src: introPalmDoor, alt: "A white house with a timber door under palms", pos: "50% 50%" },
+  introSeaRoom: { src: introSeaRoom, alt: "A sunlit living room open to the sea", pos: "50% 65%" },
+  introOliveDusk: { src: introOliveDusk, alt: "An olive tree over a pool at sunset", pos: "50% 50%" },
+  introCapeCourt: { src: introCapeCourt, alt: "A clay tennis court on a cape in the sea", pos: "50% 55%" },
+  introSunkenLounge: { src: introSunkenLounge, alt: "A sunken lounge set into a pool", pos: "50% 70%" },
+  introTallWindows: { src: introTallWindows, alt: "A tall timber room facing palms and the sea", pos: "50% 60%" },
+  introMistPool: { src: introMistPool, alt: "A pavilion pool in a misty forest", pos: "50% 70%" },
+  introMintHouse: { src: introMintHouse, alt: "A pale green mid-century house in a tropical garden", pos: "50% 55%" },
+  introCourtHall: { src: introCourtHall, alt: "An indoor tennis court under a vaulted roof", pos: "50% 60%" },
+  introDuskTerrace: { src: introDuskTerrace, alt: "A long infinity pool along a terrace at sunset", pos: "50% 60%" },
+  introQuiet: { src: introQuiet, alt: "A pool terrace above a calm sea", pos: "50% 60%" },
+  introCanopy: { src: introCanopy, alt: "A glass pavilion and pool among trees", pos: "50% 60%" },
+  introTerracotta: { src: introTerracotta, alt: "A warm stone terrace above a bay at sunset", pos: "50% 55%" },
+  introShadow: { src: introShadow, alt: "A dark stone terrace over the sea at dusk", pos: "50% 60%" },
+  introHorizon: { src: introHorizon, alt: "A white villa on a headland above a bay", pos: "50% 50%" },
+  introGallery: { src: introGallery, alt: "A long low lounge opening to the sea", pos: "50% 60%" },
+  introLongTable: { src: introLongTable, alt: "A lit villa and dining table beside a pool", pos: "50% 55%" },
+  introClearLine: { src: introClearLine, alt: "A flat-roofed villa with a fire pit and pool", pos: "50% 55%" },
+  introCandle: { src: introCandle, alt: "A candlelit terrace over the coast at sunset", pos: "50% 65%" },
+  familyArrival: { src: familyArrival, alt: "A family walking barefoot to a thatched house among palms", pos: "50% 68%" },
   whitewashTerrace: { src: whitewash, alt: "Whitewashed terrace with blue accents above the sea", pos: "50% 50%" },
   rockBrutalist: { src: brutalist, alt: "Concrete house on a rock in rough sea", pos: "50% 45%" },
   archway: { src: bougainvillea, alt: "Whitewashed house with an arched door and bougainvillea", pos: "50% 55%" },

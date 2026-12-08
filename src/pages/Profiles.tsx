@@ -1,37 +1,25 @@
-import { Link } from "react-router-dom";
 import PageLayout from "@/components/PageLayout";
-import { TastePhoto } from "@/components/taste/TastePhoto";
+import { feelingTabs } from "@/lib/feeling-tabs";
+import { photos } from "@/data/taste/imagery";
 import { TakeQuizCta } from "@/components/taste/ProfileSections";
-import { ImageFrame, Container, PageHeader, Section, Text } from "@/design-system";
+import { ListingCard, ListingGrid, ListingHeader } from "@/design-system";
 import { profiles } from "@/data/taste/profiles";
 import { usePageTitle } from "@/hooks/use-page-title";
 
 const ProfilesPage = () => {
   usePageTitle("The nine tastes · archtaste");
   return (
-    <PageLayout>
-      <Section>
-        <Container>
-          <PageHeader eyebrow="The nine tastes" title="Nine ways of loving a place." lead="Most people are a blend. The quiz finds your primary taste and the one that quietly influences it." />
-          <ul className="grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 md:gap-x-8 lg:grid-cols-4">
-            {profiles.map((p) => (
-              <li key={p.id}>
-                <Link to={`/p/${p.id}`} className="group block">
-                  <ImageFrame className="aspect-[3/4]">
-                    <TastePhoto id={p.hero} className="h-full w-full" imgClassName="transition-transform duration-slow ease-ds-out group-hover:scale-105" />
-                  </ImageFrame>
-                  <Text variant="title" className="mt-4">
-                    {p.name}
-                  </Text>
-                  <Text variant="small" tone="soft">
-                    {p.tagline}
-                  </Text>
-                </Link>
-              </li>
+    <PageLayout tabs={feelingTabs({ label: "Tastes", to: "/profiles", active: true })}>
+      <div className="pb-section">
+        <ListingHeader title="Nine ways of loving a place." lead="Most people are a blend. The quiz finds your primary taste and the one that quietly influences it." />
+        <div className="border-t border-ink/10 px-6 pt-6 max-sm:px-gutter">
+          <ListingGrid>
+            {profiles.map((p, i) => (
+              <ListingCard key={p.id} to={`/p/${p.id}`} image={photos[p.hero].src} name={p.name} meta={p.tagline} priority={i < 3} />
             ))}
-          </ul>
-        </Container>
-      </Section>
+          </ListingGrid>
+        </div>
+      </div>
       <TakeQuizCta heading="Find out which one is yours." lead="Twelve images, about two minutes, no sign-up." />
     </PageLayout>
   );

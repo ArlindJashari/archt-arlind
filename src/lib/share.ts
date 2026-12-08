@@ -59,8 +59,8 @@ const roundRect = (ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.roundRect(x, y, w, h, r);
 };
 
-const CREAM = "#f1ece6";
-const INK = "#1d1b19";
+const CREAM = "#fffef7";
+const INK = "#000000";
 
 export async function renderShareCard(profile: TasteProfile, secondary: TasteProfile | undefined, format: CardFormat): Promise<HTMLCanvasElement> {
   const { w, h } = cardSizes[format];

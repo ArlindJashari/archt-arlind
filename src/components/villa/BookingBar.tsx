@@ -9,10 +9,10 @@ import { BOOK_EVENT, bookingHref, quote, stayLabel, stayPhase } from "@/lib/book
 import { Text, cn } from "@/design-system";
 
 /**
- * The villa page's booking bar: fixed to the bottom of the screen, a dark glass pill with the price, the dates,
- * who is coming and "Book now". The dates open a calendar above the bar (on phones the guests sit there too).
- * "Book now" hands the stay to the Contact page, written out for the guest; without dates it asks for them first.
- * The stay itself is the page's (see useStay), so the hero's card and the invitation show the same one.
+ * The villa page's booking bar: flat across the foot of the screen with the price, the dates, who is coming and
+ * "Book now". The dates open a calendar above the bar (on phones the guests sit there too). "Book now" hands the
+ * stay to the Contact page, written out for the guest; without dates it asks for them first. The stay itself is
+ * the page's (see useStay), so the invitation shows the same one.
  */
 
 const euros = (n: number) => `€${n.toLocaleString()}`;
@@ -31,14 +31,14 @@ const calendarClasses = {
   nav_button: "flex size-8 items-center justify-center border border-ink/15 transition-colors duration-fast hover:border-ink/40",
 };
 
-const Stepper = ({ guests, max, onChange, tone }: { guests: number; max: number; onChange: (n: number) => void; tone: "deep" | "canvas" }) => (
+const Stepper = ({ guests, max, onChange }: { guests: number; max: number; onChange: (n: number) => void }) => (
   <div className="flex items-center gap-1">
     <button
       type="button"
       aria-label="Fewer guests"
       disabled={guests <= 1}
       onClick={() => onChange(guests - 1)}
-      className={cn("relative flex size-8 items-center justify-center border transition-colors duration-fast after:absolute after:-inset-1 after:content-[''] disabled:opacity-30", tone === "deep" ? "border-on-deep/20 hover:border-on-deep/50" : "border-ink/15 hover:border-ink/40")}
+      className={cn("relative flex size-8 items-center justify-center border transition-colors duration-fast after:absolute after:-inset-1 after:content-[''] disabled:opacity-30", "border-ink/15 hover:border-ink/40")}
     >
       <Minus className="size-3.5" />
     </button>
@@ -50,7 +50,7 @@ const Stepper = ({ guests, max, onChange, tone }: { guests: number; max: number;
       aria-label="More guests"
       disabled={guests >= max}
       onClick={() => onChange(guests + 1)}
-      className={cn("relative flex size-8 items-center justify-center border transition-colors duration-fast after:absolute after:-inset-1 after:content-[''] disabled:opacity-30", tone === "deep" ? "border-on-deep/20 hover:border-on-deep/50" : "border-ink/15 hover:border-ink/40")}
+      className={cn("relative flex size-8 items-center justify-center border transition-colors duration-fast after:absolute after:-inset-1 after:content-[''] disabled:opacity-30", "border-ink/15 hover:border-ink/40")}
     >
       <Plus className="size-3.5" />
     </button>
@@ -75,20 +75,6 @@ export const BookingBar = ({ villa, state }: { villa: Villa; state: StayState })
     mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
   }, []);
-
-  // Wide screens: the hero has its own booking card, at the hero's foot, so the bar waits until it has scrolled away.
-  const [heroCard, setHeroCard] = useState(() => window.matchMedia("(min-width: 1024px)").matches && window.scrollY < window.innerHeight * 0.85);
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
-    const update = () => setHeroCard(mq.matches && window.scrollY < window.innerHeight * 0.85);
-    window.addEventListener("scroll", update, { passive: true });
-    mq.addEventListener("change", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      mq.removeEventListener("change", update);
-    };
-  }, []);
-  const away = heroCard && !open;
 
   // The chat button moves up out of the bar's way while it is on the page.
   useEffect(() => {
@@ -158,18 +144,14 @@ export const BookingBar = ({ villa, state }: { villa: Villa; state: StayState })
   return (
     <div
       ref={root}
-      aria-hidden={away}
-      className={cn(
-        "pointer-events-none fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-nav flex justify-center transition-[opacity,transform] duration-slow ease-ds-out md:inset-x-6 md:bottom-6",
-        away && "translate-y-6 opacity-0"
-      )}
+      className="fixed inset-x-0 bottom-0 z-nav border-t border-ink/15 bg-canvas pb-[env(safe-area-inset-bottom)] text-ink"
     >
-      <div className={cn("relative w-full max-w-3xl", away ? "pointer-events-none" : "pointer-events-auto")}>
+      <div className="relative mx-auto w-full max-w-3xl">
         {/* The dates (and on phones, the guests), above the bar. */}
         {/* Centred by a wrapper (the panel's rise animation owns its transform). */}
         {open && (
-          <div className="absolute inset-x-0 bottom-full mb-3 flex justify-center">
-          <div role="dialog" aria-label="Choose your dates" className="w-full animate-ds-rise rounded-card bg-canvas p-4 text-ink shadow-float md:w-auto md:p-6">
+          <div className="absolute inset-x-0 bottom-full flex justify-center">
+          <div role="dialog" aria-label="Choose your dates" className="w-full animate-ds-rise border border-ink/15 bg-canvas p-4 text-ink md:w-auto md:p-6">
             <div className="mb-2 flex items-baseline justify-between gap-4 px-1">
               <Text variant="small" weight="semibold">
                 {label || "When would you like to stay?"}
@@ -185,7 +167,7 @@ export const BookingBar = ({ villa, state }: { villa: Villa; state: StayState })
               <Text variant="small" tone="soft">
                 Who is coming
               </Text>
-              <Stepper guests={guests} max={villa.guests} onChange={setGuests} tone="canvas" />
+              <Stepper guests={guests} max={villa.guests} onChange={setGuests} />
             </div>
             <div className="mt-4 flex items-center justify-between gap-3">
               <button type="button" onClick={() => setRange(undefined)} disabled={!range} className="text-small font-medium underline-offset-4 hover:underline disabled:opacity-30">
@@ -199,14 +181,14 @@ export const BookingBar = ({ villa, state }: { villa: Villa; state: StayState })
           </div>
         )}
 
-        {/* The bar: dark glass, like the hero's card. */}
-        <div className="flex items-center gap-2 border border-on-deep/10 bg-night/90 p-2 pl-5 text-on-deep shadow-float backdrop-blur-md md:gap-0 md:pl-7">
+        {/* The bar: flat on the page's own colour. */}
+        <div className="flex items-center gap-2 p-2 pl-5 md:gap-0 md:py-3">
           {/* Phones: the price keeps its width and the dates take what is left. */}
           <div className="shrink-0 md:w-40">{priceBlock}</div>
 
-          <span aria-hidden className="mx-4 hidden h-8 w-px bg-on-deep/15 md:block" />
+          <span aria-hidden className="mx-4 hidden h-8 w-px bg-ink/15 md:block" />
 
-          <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-1.5 text-left transition-colors duration-fast hover:bg-on-deep/10">
+          <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-1.5 text-left transition-colors duration-fast hover:bg-ink/5">
             <CalendarDays className="hidden size-4 shrink-0 opacity-70 sm:block" />
             <span className="min-w-0">
               <Text as="span" variant="micro" tone="inherit" className="block uppercase tracking-eyebrow opacity-60">
@@ -218,16 +200,16 @@ export const BookingBar = ({ villa, state }: { villa: Villa; state: StayState })
             </span>
           </button>
 
-          <span aria-hidden className="mx-4 hidden h-8 w-px bg-on-deep/15 md:block" />
+          <span aria-hidden className="mx-4 hidden h-8 w-px bg-ink/15 md:block" />
 
           <div className="hidden items-center gap-3 md:flex">
-            <Stepper guests={guests} max={villa.guests} onChange={setGuests} tone="deep" />
+            <Stepper guests={guests} max={villa.guests} onChange={setGuests} />
           </div>
 
           <button
             type="button"
             onClick={book}
-            className="ml-auto flex shrink-0 items-center gap-2 bg-canvas px-4 py-3 text-small font-semibold text-ink transition-opacity duration-fast hover:opacity-90 md:ml-4 md:px-6"
+            className="ml-auto flex shrink-0 items-center gap-2 bg-ink px-4 py-3 text-small font-semibold text-canvas transition-opacity duration-fast hover:opacity-90 md:ml-4 md:px-6"
           >
             {sent ? (
               <>

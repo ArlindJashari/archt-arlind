@@ -27,16 +27,20 @@ The shadcn components in `src/components/ui` and their tokens (`bg-background`, 
 
 **Layout**: `px-gutter`, `py-section`, `max-w-container`. **Elevation**: `shadow-float` only. **Motion**: `duration-fast|base|slow`, `ease-ds-out|ease-ds-in`, `animate-ds-rise`, `animate-ds-caret`, `animate-ds-pop` (a message popping in; set the transform origin), `animate-ds-typing` (typing-indicator dot; stagger with `animation-delay`). **Layers**: `z-nav`, `z-overlay`, `z-toast`.
 
+## Header
+
+`Navbar` follows Soho Home: a black strip (`bg-strip`, `text-banner`, light) with currency, newsletter line, Sign in and Membership; under it a bar with pages left, `LogoMark` centred (in the bar's own colour, `h-6`), Search, Journal and Plan my stay right (68px from `lg`, 56px with icons below). Links use `text-nav`. Both stay fixed.
+
 ## Phones (below `sm`)
 
-Every page follows the home page: 56px header with the drop-down menu, a search pill under it (not on villa pages), optional tabs, then a single-column feed. `PageLayout` does the header; use `FeedItem` for photo lists and `usePhone()` to choose between feed and grid. Gutter, header height and section rhythm change in `tokens.css`.
+Home keeps its search pill; inner pages search through the header icon. Collections adds feeling tabs (`PageLayout tabs`). Use `FeedItem` for photo lists and `usePhone()` to choose between feed and grid.
 
 ## Components
 
 | Component | Purpose | Variants |
 | --- | --- | --- |
 | `Text` (+ `DisplayXL`, `Display`, `Headline`, `Title`, `Body`, `Caption`, `Label`) | All typography | `variant` (role), `tone` (ink, soft, subtle, ghost, inverse, image, inherit), `weight`, `balance`, `as` |
-| `Button` | Actions | `variant` solid / inverse / outline / ghost; `size` sm / md / lg / icon-sm / icon / icon-lg; `shape` control / pill; `asChild` |
+| `Button` | Actions | `variant` solid / inverse / outline / ghost; `size` sm / md / lg / icon-sm / icon / icon-lg; `shape` control / pill / round (Soho House pill, the quiz page only); `asChild` |
 | `Chip` | Tags and labels | `variant` solid / soft / outline / inverse; `size` sm / md |
 | `Logo`, `LogoMark` | Brand: an arched opening in a stepped frame, flat and one colour (`fill-brand` on page surfaces, inherited colour on photos and dark bands). `logoPath` is the outline (320x375) for canvas drawing; `public/favicon.svg` is the same shape | `wordmark` |
 | `MenuButton` | Hamburger and close | `open` |
@@ -47,7 +51,9 @@ Every page follows the home page: 56px header with the drop-down menu, a search 
 | `TornEdge` | Torn-paper bottom edge for page content; hang it at `absolute inset-x-0 top-full` | Not used at present (the footer is a plain dark band) |
 | `FeatureCard` | Thumbnail, title, copy, action | `variant` floating / flat |
 | `FeedItem` | One entry of the phone feed: avatar, title, subtitle, edge-to-edge 3:4 photo, meta and a button. Phones only (pick with `usePhone`); sits directly in a `Container` | `avatar`, `meta`, `action`, `to`, `badge` |
-| `FeedTabs` | One sideways-scrolling line of tabs, current underlined (the phone header on Collections: `PageLayout tabs`) | `tabs` (label, to, active) |
+| `PhotoRow` | Titled sideways row of portrait cards (330x403) on a sunk band, arrows beside the title (villa pages) | `items` (image, name, meta, to or onClick), `aside` |
+| `ListingHeader`, `ListingGrid`, `ListingCard` | Listing pages after Soho Home: centred title, then portrait cards (395x482) three to a row, name and details under each (Collections, Journal, The tastes) | `line`, `meta`, `badge`, `to` |
+| `FeedTabs` | One sideways-scrolling line of tabs, current underlined (Collections on phones) | `tabs` (label, to, active) |
 | `Dots` | Carousel pagination | `tone` image / ink |
 | `TextField`, `TextArea`, `SelectField`, `Field`, `InlineField` | Forms | `Field` wires label, hint, error and aria |
 | `DisplayInput` | The signature prompt line | `prefix`, `words`, `onSubmit` |
@@ -109,3 +115,7 @@ Pages are stacks of `Section`s (canvas, sunk, deep) with `Container` inside. Sta
 1. Token needed? Add it to `tokens.css` (light and dark), then to `tailwind-preset.ts`.
 2. Component: put it in `components/`, use `cva` for variants, `forwardRef` for DOM components, export from `index.ts`.
 3. Add a specimen on `src/pages/DesignSystem.tsx` and a row in the table above.
+
+## Editorial blocks
+
+`PhotoBanner`, `FeatureSplit` (on `bg-clay`), `TextSplit` and `TextLink` follow Soho Home's front page; `PhotoRow square` is its category row. Used on `/quiz`.

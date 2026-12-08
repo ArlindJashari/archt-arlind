@@ -18,6 +18,7 @@ import Journal from "./pages/Journal";
 import Philosophy from "./pages/Philosophy";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
+import Membership from "./pages/Membership";
 import AIConcierge from "./components/AIConcierge";
 import DesignSystem from "./pages/DesignSystem";
 import { captureAttribution } from "./lib/analytics";
@@ -55,6 +56,8 @@ const App = () => {
           <Route path="/philosophy" element={<Philosophy />} />
           <Route path="/about" element={<Navigate to="/philosophy" replace />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/membership" element={<Membership />} />
+          <Route path="/sign-in" element={<Membership />} />
           <Route path="/design-system" element={<DesignSystem />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
