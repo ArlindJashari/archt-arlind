@@ -5,7 +5,7 @@ import { subscribe } from "@/lib/subscribe";
 import { photos } from "@/data/taste/imagery";
 import { Container, LogoMark, Text } from "@/design-system";
 
-/** After Soho House: on the page's own white, three plain columns of links beside the newsletter, then a foot row with the mark centred. */
+/** In contrast with the page (black under a light page, white under a dark one): three plain columns of links beside the newsletter, then a foot row with the mark centred. */
 
 const columns: { to?: string; label: string }[][] = [
   [
@@ -48,7 +48,7 @@ const Newsletter = () => {
   };
 
   return (
-    <div className="flex items-start gap-4 border-ink/15 max-lg:border-t max-lg:pt-8 lg:flex-row-reverse lg:gap-8">
+    <div className="flex items-start gap-4 border-canvas/15 max-lg:border-t max-lg:pt-8 lg:flex-row-reverse lg:gap-8">
       <img src={photos.earthCourtyard.src} alt="" loading="lazy" className="size-24 shrink-0 object-cover lg:size-32" />
       <div className="min-w-0 flex-1">
         <Text variant="title" as="h2" tone="inherit">
@@ -57,7 +57,7 @@ const Newsletter = () => {
         <Text variant="small" tone="inherit" className="mt-2 max-w-xs">
           Be the first to hear about new villas and stories from the journal.
         </Text>
-        <form onSubmit={submit} className="mt-3 flex max-w-xs items-center gap-3 border-b border-ink/40 focus-within:border-ink">
+        <form onSubmit={submit} className="mt-3 flex max-w-xs items-center gap-3 border-b border-canvas/40 focus-within:border-canvas">
           <input
             type="email"
             required
@@ -69,7 +69,7 @@ const Newsletter = () => {
               setEmail(e.target.value);
               setState("idle");
             }}
-            className="h-11 min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-ink-subtle sm:text-small"
+            className="h-11 min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-canvas/60 sm:text-small"
           />
           <button type="submit" disabled={state === "loading"} className="h-11 shrink-0 text-small font-semibold disabled:opacity-50">
             Subscribe
@@ -84,7 +84,7 @@ const Newsletter = () => {
 };
 
 const Footer = () => (
-  <footer className="relative bg-canvas text-ink">
+  <footer className="relative bg-ink text-canvas">
     <Container className="py-10">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] lg:gap-16">
         <nav aria-label="Footer" className="grid grid-cols-3 gap-4 lg:max-w-2xl">
@@ -107,7 +107,7 @@ const Footer = () => (
         <Newsletter />
       </div>
 
-      <div className="mt-10 grid items-center gap-4 border-ink/15 text-center max-sm:border-t max-sm:pt-8 sm:grid-cols-3">
+      <div className="mt-10 grid items-center gap-4 border-canvas/15 text-center max-sm:border-t max-sm:pt-8 sm:grid-cols-3">
         <Text variant="small" tone="inherit" className="max-sm:order-2 sm:text-left">
           © 2026 archtaste
         </Text>
