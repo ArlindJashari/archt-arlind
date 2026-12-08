@@ -152,6 +152,7 @@ const Navbar = ({ tabs }: { tabs?: FeedTab[] }) => {
                 <span className="text-body font-semibold">archtaste</span>
               </Link>
               <div className="flex items-center">
+                <ThemeToggle className="hover:bg-transparent" />
                 <Link to={signIn.to} aria-label={signIn.label} className={iconButton}>
                   <User className={mobileIcon} strokeWidth={1.5} />
                 </Link>
@@ -188,6 +189,7 @@ const Navbar = ({ tabs }: { tabs?: FeedTab[] }) => {
               </Link>
 
               <div className="flex items-center lg:hidden">
+                <ThemeToggle className="hover:bg-transparent" />
                 <Link to={signIn.to} aria-label={signIn.label} className={iconButton}>
                   <User className={mobileIcon} strokeWidth={1.25} />
                 </Link>
@@ -205,6 +207,7 @@ const Navbar = ({ tabs }: { tabs?: FeedTab[] }) => {
                 <Link to={plan.to} aria-current={pathname === plan.to ? "page" : undefined} className={link}>
                   {plan.label}
                 </Link>
+                <ThemeToggle className="-mx-3 hover:bg-transparent" />
               </div>
             </div>
           )}
