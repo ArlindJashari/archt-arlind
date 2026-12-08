@@ -53,6 +53,10 @@
   --ds-radius-card: 0px; /* floating and content cards */
   --ds-radius-control: 0px; /* buttons, inputs, pills inside menus */
   --ds-radius-chip: 0px;
+  /* The phone's filter sheet, as Unsplash rounds it: the sheet's top, its pills and its action. */
+  --ds-radius-sheet: 16px;
+  --ds-radius-pill: 9999px;
+  --ds-radius-action: 8px;
 
   /* Layout: the home hero's frame, followed by every page. The hero was drawn on a 744 x 544 board; --ds-u is
      one board pixel at this viewport (whichever side is the limiting one), and pages run edge to edge with the

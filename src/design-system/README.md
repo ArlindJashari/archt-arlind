@@ -50,7 +50,8 @@ Home keeps its search pill; inner pages search through the header icon. Collecti
 | `ScrollMotion` | Site-wide motion, mounted once in `App`: eased wheel scrolling (Lenis) and scroll reveal. Every Section's blocks rise in as they enter the viewport; items of `grid`, `columns-*` and `flex-wrap` rows stagger. No markup needed | Parallax: `data-parallax` (or `="0.14"`) on an image inside a clipped frame drifts it inside the frame; `data-parallax-shift="40"` (px, negative = slower), `data-parallax-x` (px) and `data-parallax-rotate` (deg) move a layer relative to its parent, at rest when the parent is centred. Opt out of reveal with `data-reveal="off"`; native scrolling inside `[data-lenis-prevent]`, dialogs and boxes that can scroll the way the wheel goes (a sideways row under a vertical wheel stays eased); off under reduced motion |
 | `TornEdge` | Torn-paper bottom edge for page content; hang it at `absolute inset-x-0 top-full` | Not used at present (the footer is a plain dark band) |
 | `FeatureCard` | Thumbnail, title, copy, action | `variant` floating / flat |
-| `FeedItem` | One entry of the phone feed: avatar, title, subtitle, edge-to-edge 3:4 photo, meta and a button. Phones only (pick with `usePhone`); sits directly in a `Container` | `avatar`, `meta`, `action`, `to`, `badge` |
+| `FeedItem` | One entry of the phone feed: edge-to-edge 4:3 photo, then title, subtitle and meta with an arrow; the whole entry is the link. Phones only (pick with `usePhone`); sits directly in a `Container` | `meta`, `to`, `badge` |
+| `BottomSheet`, `SheetSection`, `SheetChip` | The phone's filter sheet after Unsplash (Collections): handle, close, title, Clear, 44px pills, pinned action (`rounded-sheet`, `rounded-pill`, `rounded-action`) | `title`, `onClear`, `footer` |
 | `PhotoRow` | Titled sideways row of portrait cards (330x403) on a sunk band, arrows beside the title (villa pages) | `items` (image, name, meta, to or onClick), `aside` |
 | `ListingHeader`, `ListingGrid`, `ListingCard` | Listing pages after Soho Home: centred title, then portrait cards (395x482) three to a row, name and details under each (Collections, Journal, The tastes) | `line`, `meta`, `badge`, `to` |
 | `FeedTabs` | One sideways-scrolling line of tabs, current underlined (Collections on phones) | `tabs` (label, to, active) |
@@ -60,7 +61,7 @@ Home keeps its search pill; inner pages search through the header icon. Collecti
 | `Container`, `Section`, `Stage` | Layout | `Section tone` canvas / sunk / deep; `Stage framed` |
 | `PageHeader` | Opening block of an inner page: back link, eyebrow, title, lead, meta | `size` default / xl, `align` start / center |
 | `ToggleChip` | Filters. Exposes `aria-pressed`; `disabled` fades an option that would leave nothing to show | `pressed`, `size` md (filter rows) / lg (bold category pills with an icon) |
-| `Drawer` | Side panel sliding in from the right over a scrim (the Collections filters). Escape, scrim and close button dismiss it; focus moves in and back | `title`, `footer` (pinned actions) |
+| `Drawer` | Side panel sliding in from the right over a scrim. Escape, scrim and close button dismiss it; focus moves in and back | `title`, `footer` (pinned actions) |
 | `Lightbox` | Full-screen photo viewer on the deep surface (villa profile). Arrows and keys step through, Escape closes | `photos` (src, caption), `index` (null closes), `onIndex` |
 | `Stepper` | A counted quantity (guests, rooms): label and hint, minus, value, plus | `min`, `max`, `hint` |
 | `ChoiceCard` | Full-width selectable answer (quiz) | `selected` |
@@ -90,7 +91,7 @@ Home keeps its search pill; inner pages search through the header icon. Collecti
 
 ## Migrated so far
 
-Every page, including the quiz funnel (`/quiz`, `/quiz/play`, `/result`, `/profiles`, `/p/:id`): Home (below the hero), Collections (the villa finder), Quiz, Villa detail, Concierge, Journal, About, Contact, 404, plus `Navbar`, `Footer`, `PhotoGallery`, `AIConcierge` and `VillaCard`. Inner pages use `PageLayout` (navbar, main, footer) and stacks of `Section` + `Container`.
+Every page, including the quiz funnel (`/quiz/play`, `/result`, `/profiles`, `/p/:id`): Home (below the hero), Collections (the villa finder), Quiz, Villa detail, Concierge, Journal, About, Contact, 404, plus `Navbar`, `Footer`, `PhotoGallery`, `AIConcierge` and `VillaCard`. Inner pages use `PageLayout` (navbar, main, footer) and stacks of `Section` + `Container`.
 
 Still on the older shadcn tokens: the primitives in `src/components/ui` (dialog, sheet, tabs, ...), which nothing in the app renders yet. The home hero is intentionally its own implementation. The old helper classes (`.text-label`, `.section-title`, ...) have been deleted from `index.css`.
 
@@ -118,4 +119,4 @@ Pages are stacks of `Section`s (canvas, sunk, deep) with `Container` inside. Sta
 
 ## Editorial blocks
 
-`PhotoBanner`, `FeatureSplit` (on `bg-clay`), `TextSplit` and `TextLink` follow Soho Home's front page; `PhotoRow square` is its category row. Used on `/quiz`.
+`PhotoBanner`, `FeatureSplit` (on `bg-clay`), `TextSplit` and `TextLink` follow Soho Home's front page; `PhotoRow square` is its category row.

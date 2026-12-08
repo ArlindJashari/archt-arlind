@@ -38,7 +38,7 @@ export const PhotoRow = ({ title, aside, items, square }: { title: string; aside
           </button>
         </div>
       </div>
-      <ul ref={row} className="no-scrollbar flex gap-3 overflow-x-auto px-6">
+      <ul ref={row} className="no-scrollbar flex gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain px-6">
         {items.map((c) => {
           const body = (
             <>

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Check } from "lucide-react";
-import { ImageFrame, Button, LogoMark, StepBar, Text, cn } from "@/design-system";
+import { ImageFrame, Button, LogoMark, StepBar, Text, cn, usePhone } from "@/design-system";
 import { TastePhoto } from "@/components/taste/TastePhoto";
 import { RevealInterlude } from "@/components/taste/RevealInterlude";
 import { tasteQuestions, choiceFor, dimensionOrder } from "@/data/taste/quiz";
@@ -26,7 +26,7 @@ const REVEAL_MS = 2600;
 const BLOCKED_MS = 2200;
 
 /**
- * /quiz/play: the Taste Quiz, one question at a time. Answers are kept as the guest goes (a reload, Back or a
+ * /quiz/play: the Taste Quiz, one question at a time. On phones a tap is the answer and moves straight on. Answers are kept as the guest goes (a reload, Back or a
  * later edit from the results finds them as they were). `?step=3&edit=1` opens a finished profile at a question
  * to change it: Save there returns straight to the results with the rest of the profile as it was.
  */
@@ -34,6 +34,7 @@ const QuizPage = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const editing = params.has("edit");
+  const phone = usePhone();
 
   // An unfinished quiz carries on where it was left (same answers, same question). A finished profile is
   // opened only to change it (from the results); otherwise a new quiz starts empty, and the finished profile
@@ -114,9 +115,26 @@ const QuizPage = () => {
     [leaving, revealing]
   );
 
+  const advance = useCallback(
+    (from: TasteProfile) => {
+      track("quiz_answer", { question: q.dimension, step: step + 1, answers: answersOf(from, q.dimension).length });
+      // Changing one answer from the results: done once that answer is saved.
+      if (isLast || editing) finish(from);
+      else goTo(step + 1);
+    },
+    [editing, finish, goTo, isLast, q.dimension, step]
+  );
+
   const choose = useCallback(
     (value: string) => {
       if (leaving || revealing) return;
+      // Phones: one tap answers the question and opens the next.
+      if (phone) {
+        const answered = withAnswers(profile, q.dimension, [value]);
+        setProfile(answered);
+        advance(answered);
+        return;
+      }
       const { next, blocked: refused } = toggleChoice(picked, value, q.max);
       if (refused) {
         // Two are already chosen: say so, rather than silently swapping one out.
@@ -128,17 +146,7 @@ const QuizPage = () => {
       setBlocked(false);
       setProfile((p) => withAnswers(p, q.dimension, next));
     },
-    [leaving, picked, q, revealing]
-  );
-
-  const advance = useCallback(
-    (from: TasteProfile) => {
-      track("quiz_answer", { question: q.dimension, step: step + 1, answers: answersOf(from, q.dimension).length });
-      // Changing one answer from the results: done once that answer is saved.
-      if (isLast || editing) finish(from);
-      else goTo(step + 1);
-    },
-    [editing, finish, goTo, isLast, q.dimension, step]
+    [advance, leaving, phone, picked, profile, q, revealing]
   );
 
   const proceed = useCallback(() => {
@@ -170,7 +178,7 @@ const QuizPage = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, [back, choose, proceed, q]);
 
-  const rule = q.max === 1 ? "Choose one" : "Choose up to 2";
+  const rule = phone || q.max === 1 ? "Choose one" : "Choose up to 2";
 
   const corner = "flex min-h-11 items-center text-nav underline-offset-4 hover:underline";
 
@@ -186,7 +194,7 @@ const QuizPage = () => {
             Back
           </button>
         ) : (
-          <Link to={editing ? "/result" : "/quiz"} aria-label={editing ? "Back to your profile" : "Leave the quiz"} className={corner}>
+          <Link to={editing ? "/result" : "/"} aria-label={editing ? "Back to your profile" : "Leave the quiz"} className={corner}>
             Close
           </Link>
         )}
@@ -210,7 +218,7 @@ const QuizPage = () => {
             </Text>
             {/* How many may be chosen, always in view; it says so plainly when a third is tried. */}
             <Text variant="small" tone={blocked ? "ink" : "soft"} className={cn("mt-2", blocked && "font-semibold")} aria-live="polite">
-              {blocked ? "Up to 2. Tap a chosen photo to remove it first." : `${rule}${q.max === 2 && picked.length ? ` · ${picked.length} of 2` : ""}`}
+              {blocked ? "Up to 2. Tap a chosen photo to remove it first." : `${rule}${!phone && q.max === 2 && picked.length ? ` · ${picked.length} of 2` : ""}`}
             </Text>
           </div>
 
@@ -218,7 +226,7 @@ const QuizPage = () => {
           <div role="group" aria-label={`${q.prompt} ${rule}.`} className="mt-6 grid grid-cols-2 gap-x-3 gap-y-4 md:mt-8 md:grid-flow-col md:grid-cols-none md:auto-cols-fr">
             {q.choices.map((c) => {
               const selected = picked.includes(c.value);
-              const full = q.max === 2 && picked.length >= 2 && !selected;
+              const full = !phone && q.max === 2 && picked.length >= 2 && !selected;
               return (
                 <button
                   key={c.value}
@@ -249,22 +257,24 @@ const QuizPage = () => {
         </div>
       </main>
 
-      <footer className="flex shrink-0 items-center justify-between gap-4 border-t border-ink/10 px-4 py-3 lg:px-6">
-        {/* (phones: the grid already shows what is chosen, and the room is short) */}
-        <Text variant="small" tone="soft" className="min-w-0 truncate max-md:hidden">
-          {soFar.length === 0 ? "Pick what draws you. Your taste appears here as you go." : `Your taste so far: ${soFar.join(" · ")}`}
-        </Text>
-        {/* Unsure? Skip leaves this one empty; once something is chosen, Continue takes over. */}
-        {picked.length === 0 ? (
-          <Button variant="outline" size="lg" className="shrink-0 max-md:w-full md:min-w-56" disabled={leaving} onClick={skip}>
-            {editing ? "Save without an answer" : isLast ? "Skip and see my profile" : "Skip this question"}
-          </Button>
-        ) : (
-          <Button size="lg" className="shrink-0 max-md:w-full md:min-w-56" disabled={leaving} onClick={proceed}>
-            {editing ? "Save" : isLast ? "See my taste profile" : "Continue"}
-          </Button>
-        )}
-      </footer>
+      {/* Phones have no foot: choosing is what moves on. */}
+      {!phone && (
+        <footer className="flex shrink-0 items-center justify-between gap-4 border-t border-ink/10 px-4 py-3 lg:px-6">
+          <Text variant="small" tone="soft" className="min-w-0 truncate max-md:hidden">
+            {soFar.length === 0 ? "Pick what draws you. Your taste appears here as you go." : `Your taste so far: ${soFar.join(" · ")}`}
+          </Text>
+          {/* Unsure? Skip leaves this one empty; once something is chosen, Continue takes over. */}
+          {picked.length === 0 ? (
+            <Button variant="outline" size="lg" className="shrink-0 md:min-w-56" disabled={leaving} onClick={skip}>
+              {editing ? "Save without an answer" : isLast ? "Skip and see my profile" : "Skip this question"}
+            </Button>
+          ) : (
+            <Button size="lg" className="shrink-0 md:min-w-56" disabled={leaving} onClick={proceed}>
+              {editing ? "Save" : isLast ? "See my taste profile" : "Continue"}
+            </Button>
+          )}
+        </footer>
+      )}
 
       {revealing && <RevealInterlude photoIds={revealing} traits={soFar.slice(0, 3)} />}
     </div>

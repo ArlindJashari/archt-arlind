@@ -20,7 +20,7 @@ export const FeedTabs = ({ tabs, label, className }: { tabs: FeedTab[]; label: s
   }, [current]);
 
   return (
-    <nav ref={nav} aria-label={label} data-lenis-prevent className={cn("no-scrollbar relative flex h-12 gap-6 overflow-x-auto px-gutter", className)}>
+    <nav ref={nav} aria-label={label} data-lenis-prevent className={cn("no-scrollbar relative flex h-12 gap-6 overflow-x-auto overflow-y-hidden overscroll-x-contain px-gutter", className)}>
       {tabs.map((t) => (
         <Link
           key={t.to}

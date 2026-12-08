@@ -34,6 +34,9 @@ const preset: Partial<Config> = {
         card: "var(--ds-radius-card)",
         control: "var(--ds-radius-control)",
         chip: "var(--ds-radius-chip)",
+        sheet: "var(--ds-radius-sheet)",
+        pill: "var(--ds-radius-pill)",
+        action: "var(--ds-radius-action)",
       },
       fontSize: {
         "display-xl": ["var(--ds-text-display-xl)", { lineHeight: "1.1", letterSpacing: "0", fontWeight: "400" }],

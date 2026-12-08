@@ -83,11 +83,9 @@ export const VillaFeedItem = ({ villa, priority }: { villa: Villa; priority?: bo
   <FeedItem
     to={`/villa/${villa.id}`}
     image={villa.image}
-    avatar={villa.gallery?.[1]}
     title={villa.name}
     subtitle={`${villa.location}, ${villa.country}`}
     meta={villa.priceFrom ? `From €${villa.priceFrom.toLocaleString()} / week` : "Price on request"}
-    action="View villa"
     priority={priority}
   />
 );

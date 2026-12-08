@@ -388,7 +388,7 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
         {refining && (
         <div role="group" aria-label="Refine" className="flex flex-col gap-3">
           {/* Phones: one row that scrolls sideways, rather than three rows pushing the villas off the screen. */}
-          <div className="no-scrollbar flex flex-wrap items-center gap-2 max-sm:-mx-2 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-2 max-sm:[&>*]:shrink-0">
+          <div className="no-scrollbar flex flex-wrap items-center gap-2 max-sm:-mx-2 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:overflow-y-hidden max-sm:overscroll-x-contain max-sm:px-2 max-sm:[&>*]:shrink-0">
             {!tapped && tokens.map((t) => <Token key={`${t.key}-${t.label}`} label={t.label} icon={t.icon} negative={t.negative} onClear={t.clear} />)}
             {understood && !quiet && (
               <>

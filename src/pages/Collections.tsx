@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, SlidersHorizontal } from "lucide-react";
 import PageLayout from "@/components/PageLayout";
 import FeelingIcon from "@/components/FeelingIcon";
 import { VillaCardListing, VillaFeedItem } from "@/components/VillaResult";
 import { feelingName } from "@/components/VillaFilterFields";
 import { BarDivider, ChoiceChip, Choices, Control, GuestsStepper, Token } from "@/components/search/SearchParts";
+import { FilterSheet, type ExtraFilter } from "@/components/search/FilterSheet";
 import { euros, villaCount } from "@/components/search/format";
 import { feelings, tasteArchetypes } from "@/data/villas";
 import { feelingIntro } from "@/data/feelingIntros";
@@ -33,6 +34,7 @@ const CollectionsPage = () => {
   const [filters, setFilters] = useState<Filters>(() => fromParams(searchParams));
   // Which control's choices are showing under the bar.
   const [editing, setEditing] = useState<Editing>(null);
+  const [sheet, setSheet] = useState(false);
   const toggle = (which: Editing) => setEditing((e) => (e === which ? null : which));
 
   useEffect(() => setSearchParams(toParams(filters), { replace: true }), [filters, setSearchParams]);
@@ -94,6 +96,23 @@ const CollectionsPage = () => {
       ? `Villas in the ${filters.taste} taste${party}, each visited and chosen in person.`
       : `Our whole collection: ${count}, each visited and chosen in person.`;
 
+  // Phones, as Unsplash: one button beside the search opens every filter in a sheet.
+  const extras = (f: Filters): ExtraFilter[] =>
+    [
+      f.company && { key: "company", label: companyLabel[f.company], patch: { company: undefined } },
+      ...(f.themes ?? []).map((t) => ({ key: `theme-${t}`, label: themeById[t].label, patch: { themes: f.themes?.filter((x) => x !== t) } })),
+      f.adultsOnly && { key: "adults", label: "Adults only", patch: { adultsOnly: undefined } },
+      ...(f.notCountries ?? []).map((n) => ({ key: `not-${n}`, label: `Not ${n}`, patch: { notCountries: f.notCountries?.filter((x) => x !== n) } })),
+      ...(f.notThemes ?? []).map((t) => ({ key: `not-${t}`, label: `No ${themeById[t].label.toLowerCase()}`, patch: { notThemes: f.notThemes?.filter((x) => x !== t) } })),
+      f.price && { key: "price", label: `${priceBands.find((b) => b.id === f.price)!.label} / week`, patch: { price: undefined } },
+    ].filter(Boolean) as ExtraFilter[];
+  const filterButton = (
+    <button type="button" onClick={() => setSheet(true)} aria-label={anyFilter ? "Filter and sort (filters on)" : "Filter and sort"} aria-haspopup="dialog" className="relative -mr-2 flex size-11 shrink-0 items-center justify-center">
+      <SlidersHorizontal className="size-6" strokeWidth={1.5} />
+      {(tokens.length > 0 || filters.taste || filters.country || filters.bedrooms || filters.guests || filters.maxPrice) && <span aria-hidden className="absolute right-1.5 top-1.5 size-2 rounded-pill bg-ink" />}
+    </button>
+  );
+
   // Phones: the feelings as tabs under the search, in place of the Mood control.
   const tabHref = (feeling?: Filters["feeling"]) => {
     const query = toParams({ ...filters, feeling }).toString();
@@ -102,10 +121,21 @@ const CollectionsPage = () => {
   const tabs = [{ label: "All", to: tabHref(), active: !filters.feeling }, ...feelings.map((f) => ({ label: feelingName(f.id), to: tabHref(f.id), active: filters.feeling === f.id }))];
 
   return (
-    <PageLayout tabs={tabs}>
-
+    <PageLayout tabs={tabs} searchAction={filterButton}>
+      {sheet && (
+        <FilterSheet
+          filters={filters}
+          extras={extras}
+          onClose={() => setSheet(false)}
+          onApply={(next) => {
+            setFilters(next);
+            setSheet(false);
+          }}
+        />
+      )}
       <div className="pb-section">
-        <ListingHeader key={heading} title={heading} lead={intro}>
+        {/* On a phone the lit tab names the collection, so only its line is shown. */}
+        <ListingHeader key={heading} title={heading} lead={intro} quietTitle={!!filters.feeling || !filters.taste}>
           {/* The way back up, once inside a collection (the title already says which one). */}
           {filtered && (
             <Link to="/collections" className="mb-3 inline-flex items-center gap-1.5 text-caption text-ink-soft underline-offset-4 hover:text-ink hover:underline max-sm:hidden">
@@ -116,103 +146,105 @@ const CollectionsPage = () => {
         </ListingHeader>
         <div className="px-6 max-sm:px-gutter">
           {/* What is chosen, the controls that change it, and the count: one quiet line. */}
-          <div role="group" aria-label="Refine" className="flex flex-col gap-3 border-t border-ink/10 pt-4">
-            <div className="no-scrollbar flex flex-wrap items-center gap-2 max-sm:-mx-2 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-2 max-sm:[&>*]:shrink-0">
-              {tokens.map((t) => (
-                <Token key={t.key} label={t.label} icon={t.icon} negative={t.negative} onClear={t.clear} />
-              ))}
-              {tokens.length > 0 && <BarDivider />}
-              {!phone && <Control label="Mood" value={filters.feeling ? feelingName(filters.feeling) : "Any"} open={editing === "mood"} onToggle={() => toggle("mood")} />}
-              <Control label="Taste" value={filters.taste ?? "Any"} open={editing === "taste"} onToggle={() => toggle("taste")} />
-              <Control label="Where" value={filters.country ?? "Anywhere"} open={editing === "where"} onToggle={() => toggle("where")} />
-              <GuestsStepper value={filters.guests} onChange={(guests) => update({ guests: guests ?? undefined })} />
-              <Control label="Bedrooms" value={filters.bedrooms ? `${filters.bedrooms}+` : "Any"} open={editing === "bedrooms"} onToggle={() => toggle("bedrooms")} />
-              <Control label="Budget" value={budgetShown} open={editing === "budget"} onToggle={() => toggle("budget")} />
-              <Control label="Must-haves" value={must.length || "Any"} open={editing === "must"} onToggle={() => toggle("must")} />
-            </div>
+          {!phone && (
+            <div role="group" aria-label="Refine" className="flex flex-col gap-3 border-t border-ink/10 pt-4">
+              <div className="flex flex-wrap items-center gap-2">
+                {tokens.map((t) => (
+                  <Token key={t.key} label={t.label} icon={t.icon} negative={t.negative} onClear={t.clear} />
+                ))}
+                {tokens.length > 0 && <BarDivider />}
+                <Control label="Mood" value={filters.feeling ? feelingName(filters.feeling) : "Any"} open={editing === "mood"} onToggle={() => toggle("mood")} />
+                <Control label="Taste" value={filters.taste ?? "Any"} open={editing === "taste"} onToggle={() => toggle("taste")} />
+                <Control label="Where" value={filters.country ?? "Anywhere"} open={editing === "where"} onToggle={() => toggle("where")} />
+                <GuestsStepper value={filters.guests} onChange={(guests) => update({ guests: guests ?? undefined })} />
+                <Control label="Bedrooms" value={filters.bedrooms ? `${filters.bedrooms}+` : "Any"} open={editing === "bedrooms"} onToggle={() => toggle("bedrooms")} />
+                <Control label="Budget" value={budgetShown} open={editing === "budget"} onToggle={() => toggle("budget")} />
+                <Control label="Must-haves" value={must.length || "Any"} open={editing === "must"} onToggle={() => toggle("must")} />
+              </div>
 
-            {editing === "mood" && (
-              <Choices>
-                <ChoiceChip pressed={!filters.feeling} onClick={() => choose({ feeling: undefined })}>
-                  Any
-                </ChoiceChip>
-                {feelings.map((f) => (
-                  <ChoiceChip key={f.id} pressed={filters.feeling === f.id} empty={filters.feeling !== f.id && !countWith({ feeling: f.id })} onClick={() => choose({ feeling: f.id })}>
-                    <FeelingIcon id={f.id} className="size-3.5" />
-                    {feelingName(f.id)}
+              {editing === "mood" && (
+                <Choices>
+                  <ChoiceChip pressed={!filters.feeling} onClick={() => choose({ feeling: undefined })}>
+                    Any
                   </ChoiceChip>
-                ))}
-              </Choices>
-            )}
-            {editing === "taste" && (
-              <Choices>
-                <ChoiceChip pressed={!filters.taste} onClick={() => choose({ taste: undefined })}>
-                  Any
-                </ChoiceChip>
-                {offeredTastes.map((a) => (
-                  <ChoiceChip key={a.name} pressed={filters.taste === a.name} empty={filters.taste !== a.name && !countWith({ taste: a.name })} onClick={() => choose({ taste: a.name })}>
-                    {a.name}
-                  </ChoiceChip>
-                ))}
-              </Choices>
-            )}
-            {editing === "where" && (
-              <Choices>
-                <ChoiceChip pressed={!filters.country} onClick={() => choose({ country: undefined })}>
-                  Anywhere
-                </ChoiceChip>
-                {countries.map((c) => (
-                  <ChoiceChip key={c} pressed={filters.country === c} empty={filters.country !== c && !countWith({ country: c })} onClick={() => choose({ country: c })}>
-                    {c}
-                  </ChoiceChip>
-                ))}
-              </Choices>
-            )}
-            {editing === "bedrooms" && (
-              <Choices>
-                <ChoiceChip pressed={!filters.bedrooms} onClick={() => choose({ bedrooms: undefined })}>
-                  Any
-                </ChoiceChip>
-                {bedroomSteps.map((b) => (
-                  <ChoiceChip key={b} pressed={filters.bedrooms === b} empty={filters.bedrooms !== b && !countWith({ bedrooms: b })} onClick={() => choose({ bedrooms: b })}>
-                    {b}+
-                  </ChoiceChip>
-                ))}
-              </Choices>
-            )}
-            {editing === "must" && (
-              <Choices>
-                {mustHaves.map((m) => {
-                  const on = must.includes(m.id);
-                  return (
-                    <ChoiceChip key={m.id} pressed={on} empty={!on && !countWith({ must: [...must, m.id] })} onClick={() => toggleMust(m.id)}>
-                      {m.label}
+                  {feelings.map((f) => (
+                    <ChoiceChip key={f.id} pressed={filters.feeling === f.id} empty={filters.feeling !== f.id && !countWith({ feeling: f.id })} onClick={() => choose({ feeling: f.id })}>
+                      <FeelingIcon id={f.id} className="size-3.5" />
+                      {feelingName(f.id)}
                     </ChoiceChip>
-                  );
-                })}
-              </Choices>
-            )}
-            {editing === "budget" && (
-              <Choices>
-                <ChoiceChip pressed={!filters.maxPrice} onClick={() => choose({ maxPrice: undefined })}>
-                  Any
-                </ChoiceChip>
-                {budgetSteps.map((b) => (
-                  <ChoiceChip key={b} pressed={filters.maxPrice === b} onClick={() => choose({ maxPrice: b, price: undefined })}>
-                    Under {euros(b)} / week
+                  ))}
+                </Choices>
+              )}
+              {editing === "taste" && (
+                <Choices>
+                  <ChoiceChip pressed={!filters.taste} onClick={() => choose({ taste: undefined })}>
+                    Any
                   </ChoiceChip>
-                ))}
-                {/* A budget that came in with the link and is not one of the steps stays shown, as it was put. */}
-                {filters.maxPrice && !(budgetSteps as readonly number[]).includes(filters.maxPrice) && (
-                  <ChoiceChip pressed onClick={() => setEditing(null)}>
-                    {budgetShown}
+                  {offeredTastes.map((a) => (
+                    <ChoiceChip key={a.name} pressed={filters.taste === a.name} empty={filters.taste !== a.name && !countWith({ taste: a.name })} onClick={() => choose({ taste: a.name })}>
+                      {a.name}
+                    </ChoiceChip>
+                  ))}
+                </Choices>
+              )}
+              {editing === "where" && (
+                <Choices>
+                  <ChoiceChip pressed={!filters.country} onClick={() => choose({ country: undefined })}>
+                    Anywhere
                   </ChoiceChip>
-                )}
-              </Choices>
-            )}
-          </div>
+                  {countries.map((c) => (
+                    <ChoiceChip key={c} pressed={filters.country === c} empty={filters.country !== c && !countWith({ country: c })} onClick={() => choose({ country: c })}>
+                      {c}
+                    </ChoiceChip>
+                  ))}
+                </Choices>
+              )}
+              {editing === "bedrooms" && (
+                <Choices>
+                  <ChoiceChip pressed={!filters.bedrooms} onClick={() => choose({ bedrooms: undefined })}>
+                    Any
+                  </ChoiceChip>
+                  {bedroomSteps.map((b) => (
+                    <ChoiceChip key={b} pressed={filters.bedrooms === b} empty={filters.bedrooms !== b && !countWith({ bedrooms: b })} onClick={() => choose({ bedrooms: b })}>
+                      {b}+
+                    </ChoiceChip>
+                  ))}
+                </Choices>
+              )}
+              {editing === "must" && (
+                <Choices>
+                  {mustHaves.map((m) => {
+                    const on = must.includes(m.id);
+                    return (
+                      <ChoiceChip key={m.id} pressed={on} empty={!on && !countWith({ must: [...must, m.id] })} onClick={() => toggleMust(m.id)}>
+                        {m.label}
+                      </ChoiceChip>
+                    );
+                  })}
+                </Choices>
+              )}
+              {editing === "budget" && (
+                <Choices>
+                  <ChoiceChip pressed={!filters.maxPrice} onClick={() => choose({ maxPrice: undefined })}>
+                    Any
+                  </ChoiceChip>
+                  {budgetSteps.map((b) => (
+                    <ChoiceChip key={b} pressed={filters.maxPrice === b} onClick={() => choose({ maxPrice: b, price: undefined })}>
+                      Under {euros(b)} / week
+                    </ChoiceChip>
+                  ))}
+                  {/* A budget that came in with the link and is not one of the steps stays shown, as it was put. */}
+                  {filters.maxPrice && !(budgetSteps as readonly number[]).includes(filters.maxPrice) && (
+                    <ChoiceChip pressed onClick={() => setEditing(null)}>
+                      {budgetShown}
+                    </ChoiceChip>
+                  )}
+                </Choices>
+              )}
+            </div>
+          )}
 
-          <div className="mt-6">
+          <div className="mt-6 max-sm:mt-2">
             {results.length > 0 && (
               <div role="group" aria-label={anyFilter ? title : heading}>
                 {anyFilter && (

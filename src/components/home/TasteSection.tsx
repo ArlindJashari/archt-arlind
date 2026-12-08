@@ -55,7 +55,7 @@ const TasteSection = () => {
         <SectionHeader title="What kind of space are you drawn to?" lead="Begin your journey through architectural character, not geography. Filter by how you want to feel." />
 
         {/* Phones: one row that scrolls sideways, rather than a wall of pills before the first photograph. */}
-        <div role="group" aria-label="Filter by feeling" className="no-scrollbar mb-8 flex flex-wrap gap-2 max-sm:-mx-gutter max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-gutter max-sm:[&>*]:shrink-0 md:mb-10">
+        <div role="group" aria-label="Filter by feeling" className="no-scrollbar mb-8 flex flex-wrap gap-2 max-sm:-mx-gutter max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:overflow-y-hidden max-sm:overscroll-x-contain max-sm:px-gutter max-sm:[&>*]:shrink-0 md:mb-10">
           <ToggleChip size="lg" pressed={!feeling} onClick={() => setFeeling(null)}>
             All
           </ToggleChip>

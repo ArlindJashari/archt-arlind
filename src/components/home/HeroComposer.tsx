@@ -204,7 +204,7 @@ export const HeroComposer = ({ query, onLine, recent, onAsking, listening }: Her
     <div className="flex flex-col gap-3">
       {/* Where you are: the parts, each a way back to change it (one row that scrolls sideways when narrow). */}
       <div className="flex items-center justify-between gap-3">
-        <div ref={tabs} role="tablist" aria-label="Build your search" className="no-scrollbar -mx-2 -my-3.5 flex min-w-0 items-center gap-4 overflow-x-auto px-2 py-3.5 [&>*]:shrink-0">
+        <div ref={tabs} role="tablist" aria-label="Build your search" className="no-scrollbar -mx-2 -my-3.5 flex min-w-0 items-center gap-4 overflow-x-auto overflow-y-hidden overscroll-x-contain px-2 py-3.5 [&>*]:shrink-0">
           {steps.map((s) => {
             const current = step?.id === s.id;
             return (

@@ -5,7 +5,7 @@ import { tasteArchetypes } from "@/data/villas";
 import { getTasteImage } from "@/lib/taste";
 import {
   ImageFrame, Eyebrow, HandNote, Body, Button, Caption, Chip, Container, Display, DisplayInput, DisplayXL, Dots, FeatureCard, Field, Headline, IconBadge, InlineField, Label, LinkCard, LinkList,
-  Logo, MediaTile, PinGrid, PinTile, MenuButton, MenuOverlay, NumberedList, PageHeader, Section, SectionHeader, SplitHero, Stat, StepBar, Stepper, Drawer, Lightbox, Text, TextArea, TextField, Title, ToggleChip, ChoiceCard, SelectField, FeedItem, FeedTabs, cn,
+  Logo, MediaTile, PinGrid, PinTile, MenuButton, MenuOverlay, NumberedList, PageHeader, Section, SectionHeader, SplitHero, Stat, StepBar, Stepper, Drawer, BottomSheet, SheetSection, SheetChip, Lightbox, Text, TextArea, TextField, Title, ToggleChip, ChoiceCard, SelectField, FeedItem, FeedTabs, cn,
 } from "@/design-system";
 
 const images = tasteArchetypes.map((a) => ({ name: a.name, src: getTasteImage(a.name) }));
@@ -87,6 +87,7 @@ const DesignSystem = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [slide, setSlide] = useState(1);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [prompt, setPrompt] = useState("");
   const [lastSubmit, setLastSubmit] = useState("");
@@ -263,8 +264,19 @@ const DesignSystem = () => {
           <Specimen label="Phone feed: FeedTabs and FeedItem (below sm)">
             <div className="mx-auto w-full max-w-sm px-gutter">
               <FeedTabs label="Specimen tabs" tabs={[{ label: "All", to: "/design-system", active: true }, { label: "Disconnect", to: "/collections?feeling=disconnect" }]} />
-              <FeedItem image={images[0].src} title={images[0].name} subtitle="Lake Como, Italy" meta="From €9,500 / week" action="View villa" to="/collections" />
+              <FeedItem image={images[0].src} title={images[0].name} subtitle="Lake Como, Italy" meta="From €9,500 / week" to="/collections" />
             </div>
+          </Specimen>
+          <Specimen label="Bottom sheet (phone filters)">
+            <Button variant="outline" onClick={() => setSheetOpen(true)}>Open sheet</Button>
+            {sheetOpen && (
+              <BottomSheet title="Filter & Sort" onClose={() => setSheetOpen(false)} footer={<Button className="w-full" onClick={() => setSheetOpen(false)}>Apply</Button>}>
+                <SheetSection title="Sort by">
+                  <SheetChip pressed onClick={() => setSheetOpen(false)}>Relevance</SheetChip>
+                  <SheetChip pressed={false} onClick={() => setSheetOpen(false)}>Most accessible</SheetChip>
+                </SheetSection>
+              </BottomSheet>
+            )}
           </Specimen>
           <Specimen label="Pin grid · masonry of image-only tiles; hover a tile for its caption">
             <PinGrid>

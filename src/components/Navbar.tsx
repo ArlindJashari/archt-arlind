@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { CalendarDays, ChevronRight, Equal, Menu, Search, User, X } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { navLinks } from "@/lib/nav";
@@ -64,7 +64,7 @@ const MenuDrawer = ({ onClose, theme }: { onClose: () => void; theme: boolean })
   );
 };
 
-const Navbar = ({ tabs }: { tabs?: FeedTab[] }) => {
+const Navbar = ({ tabs, searchAction }: { tabs?: FeedTab[]; searchAction?: ReactNode }) => {
   const phone = usePhone();
   const [isOpen, setIsOpen] = useState(false);
   const [atTop, setAtTop] = useState(true);
@@ -111,8 +111,7 @@ const Navbar = ({ tabs }: { tabs?: FeedTab[] }) => {
   const mobileIcon = "size-5";
 
   const home = pathname === "/";
-  const opening = home || pathname === "/quiz";
-  const pill = phone && !pathname.startsWith("/villa/") && (!opening || past);
+  const pill = phone && !pathname.startsWith("/villa/") && (!home || past);
   const row = tabs ?? (home && past ? feelingTabs({ label: "Featured", to: "/", active: true }) : undefined);
 
   return (
@@ -140,8 +139,6 @@ const Navbar = ({ tabs }: { tabs?: FeedTab[] }) => {
             "bg-canvas text-ink",
             // The home page's search lays its results over the page: at the very top the bar needs no surface.
             pathname === "/" && atTop && "bg-transparent",
-            // The quiz's invitation opens on a photograph: the bar lies over it in white.
-            pathname === "/quiz" && atTop && "bg-transparent text-on-image",
             phone && past && "border-b border-ink/15"
           )}
         >
@@ -212,8 +209,11 @@ const Navbar = ({ tabs }: { tabs?: FeedTab[] }) => {
             </div>
           )}
           {pill && (
-            <div className="px-gutter py-1">
-              <PhoneSearch />
+            <div className="flex items-center gap-2 px-gutter py-1">
+              <div className="min-w-0 flex-1">
+                <PhoneSearch />
+              </div>
+              {searchAction}
             </div>
           )}
           {phone && row && <FeedTabs tabs={row} label="Feelings" />}

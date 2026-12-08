@@ -9,7 +9,7 @@ export const VibeStrip = ({ vibes, title, className }: { vibes: Vibe[]; title?: 
         {title}
       </Text>
     )}
-    <div className="no-scrollbar -mx-2 flex gap-3 overflow-x-auto px-2 lg:gap-4">
+    <div className="no-scrollbar -mx-2 flex gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain px-2 lg:gap-4">
       {vibes.map((v, i) => (
         <figure key={v.id} className="w-36 shrink-0 animate-ds-rise sm:w-44 lg:w-52" style={{ animationDelay: `${i * 50}ms` }}>
           <div className="aspect-[3/4] overflow-hidden rounded-tile bg-canvas-sunk">

@@ -15,7 +15,7 @@ const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:o
 export const Token = ({ label, icon, negative, onClear }: { label: string; icon?: ReactNode; negative?: boolean; onClear: () => void }) => (
   <span
     className={cn(
-      "inline-flex h-8 animate-ds-pop items-center gap-1.5 pl-3 pr-1 text-caption font-semibold",
+      "inline-flex h-8 animate-ds-pop items-center gap-1.5 pl-3 pr-1 text-caption font-semibold max-sm:h-11 max-sm:pr-0",
       negative ? "border border-ink/30 text-ink" : "bg-ink text-canvas"
     )}
   >
@@ -26,7 +26,7 @@ export const Token = ({ label, icon, negative, onClear }: { label: string; icon?
       onMouseDown={keepFocus}
       onClick={onClear}
       aria-label={`Remove ${label}`}
-      className={cn("flex size-6 items-center justify-center transition-colors duration-fast", negative ? "hover:bg-ink/10" : "hover:bg-canvas/15")}
+      className={cn("flex size-6 items-center justify-center transition-colors duration-fast max-sm:size-11", negative ? "hover:bg-ink/10" : "hover:bg-canvas/15")}
     >
       <X className="size-3" />
     </button>
@@ -44,7 +44,7 @@ export const Control = ({ label, value, open, onToggle, icon }: { label: string;
     onClick={onToggle}
     onMouseDown={keepFocus}
     className={cn(
-      "inline-flex h-9 items-center gap-2 border px-3.5 text-small transition-colors duration-base ease-ds-out",
+      "inline-flex h-9 items-center gap-2 border px-3.5 max-sm:h-11 text-small transition-colors duration-base ease-ds-out",
       focusRing,
       open ? "border-ink bg-ink text-canvas" : "border-ink/15 hover:border-ink/40"
     )}
@@ -68,7 +68,7 @@ export const ChoiceChip = ({ pressed, onClick, empty, children }: { pressed: boo
     onClick={onClick}
     onMouseDown={keepFocus}
     className={cn(
-      "inline-flex h-8 animate-ds-pop items-center gap-1.5 border px-3 text-caption font-medium transition-colors duration-base ease-ds-out",
+      "inline-flex h-8 animate-ds-pop items-center gap-1.5 border px-3 max-sm:h-11 max-sm:px-4 text-caption font-medium transition-colors duration-base ease-ds-out",
       focusRing,
       pressed ? "border-ink bg-ink text-canvas" : empty ? "border-dashed border-ink/25 text-ink-soft hover:border-ink/40 hover:text-ink" : "border-ink/15 hover:border-ink/40"
     )}
@@ -82,7 +82,7 @@ export const Choices = ({ children }: { children: ReactNode }) => <div className
 
 /** How many are coming, one at a time. */
 export const GuestsStepper = ({ value, onChange }: { value?: number; onChange: (guests: number | null) => void }) => (
-  <div className="inline-flex h-9 items-center gap-1 border border-ink/15 pl-3.5 pr-1 text-small">
+  <div className="inline-flex h-9 items-center gap-1 border border-ink/15 pl-3.5 pr-1 text-small max-sm:h-11">
     <span className="text-ink-soft">Guests</span>
     <button
       type="button"
@@ -90,7 +90,7 @@ export const GuestsStepper = ({ value, onChange }: { value?: number; onChange: (
       disabled={!value}
       onMouseDown={keepFocus}
       onClick={() => onChange(value && value > 1 ? value - 1 : null)}
-      className="ml-1 relative flex size-7 items-center justify-center transition-colors duration-fast after:absolute after:-inset-1.5 after:content-[''] hover:bg-ink/5 disabled:opacity-30"
+      className="ml-1 relative flex size-7 items-center justify-center max-sm:size-10 transition-colors duration-fast after:absolute after:-inset-1.5 after:content-[''] hover:bg-ink/5 disabled:opacity-30"
     >
       <Minus className="size-3.5" />
     </button>
@@ -102,7 +102,7 @@ export const GuestsStepper = ({ value, onChange }: { value?: number; onChange: (
       aria-label="More guests"
       onMouseDown={keepFocus}
       onClick={() => onChange((value ?? 0) + 1)}
-      className="relative flex size-7 items-center justify-center transition-colors duration-fast after:absolute after:-inset-1.5 after:content-[''] hover:bg-ink/5"
+      className="relative flex size-7 items-center justify-center max-sm:size-10 transition-colors duration-fast after:absolute after:-inset-1.5 after:content-[''] hover:bg-ink/5"
     >
       <Plus className="size-3.5" />
     </button>

@@ -32,6 +32,7 @@ export { Eyebrow } from "./components/Eyebrow";
 export { ImageFrame } from "./components/ImageFrame";
 export { FeedItem, type FeedItemProps } from "./components/FeedItem";
 export { FeedTabs, type FeedTab } from "./components/FeedTabs";
+export { BottomSheet, SheetSection, SheetChip, type BottomSheetProps } from "./components/BottomSheet";
 export { PhotoRow, type PhotoCard } from "./components/PhotoRow";
 export { ListingHeader, ListingGrid, ListingCard, type ListingCardProps } from "./components/Listing";
 export { usePhone } from "./usePhone";
