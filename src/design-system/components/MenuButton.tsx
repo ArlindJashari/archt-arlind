@@ -12,7 +12,7 @@ export const MenuButton = forwardRef<HTMLButtonElement, MenuButtonProps>(({ open
     type="button"
     aria-label={open ? "Close menu" : "Open menu"}
     aria-expanded={open}
-    className={cn("relative -mr-2 grid size-10 text-base place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-current", className)}
+    className={cn("relative -mr-2 grid size-10 text-base place-items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-current", className)}
     {...props}
   >
     <span className="relative block h-[0.875em] w-[1em]">

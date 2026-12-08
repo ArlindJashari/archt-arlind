@@ -5,11 +5,11 @@ import { cn } from "../cn";
 const text = cva("", {
   variants: {
     variant: {
-      "display-xl": "text-display-xl",
-      display: "text-display",
-      headline: "text-headline",
-      menu: "text-menu",
-      title: "text-title",
+      "display-xl": "text-display-xl font-serif",
+      display: "text-display font-serif",
+      headline: "text-headline font-serif",
+      menu: "text-menu font-serif",
+      title: "text-title font-serif",
       body: "text-body",
       small: "text-small",
       caption: "text-caption",

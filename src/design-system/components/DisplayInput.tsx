@@ -79,7 +79,7 @@ export const DisplayInput = ({ prefix, words, value, onChange, onSubmit, label, 
             <button
               type="submit"
               aria-label="Search"
-              className="ml-[0.2em] grid size-[0.9em] shrink-0 place-items-center rounded-full bg-ink text-canvas transition-opacity duration-base hover:opacity-80"
+              className="ml-[0.2em] grid size-[0.9em] shrink-0 place-items-center bg-ink text-canvas transition-opacity duration-base hover:opacity-80"
             >
               <ArrowRight className="size-[0.4em]" />
             </button>

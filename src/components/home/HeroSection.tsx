@@ -9,7 +9,7 @@ import { feelingName } from "@/components/VillaFilterFields";
 import { collectionsHref } from "@/lib/search";
 import { navLinks } from "@/lib/nav";
 import { subscribe } from "@/lib/subscribe";
-import { cn } from "@/design-system";
+import { LogoMark, cn } from "@/design-system";
 import { HeroSearchPanel, useHeroSearch, type SearchOption } from "./HeroSearch";
 import { HeroSuggestions } from "./HeroSuggestions";
 import { clearRecentSearches, recentSearches, rememberSearch } from "@/lib/recent";
@@ -347,10 +347,7 @@ const HeroSection = () => {
         className="relative flex-1 flex flex-col overflow-hidden text-[#1d1b19] dark:text-[#f1ece6]">
         <header className="flex items-center justify-between relative z-20" style={{ height: `max(56px, ${u(56)})`, padding: "0 var(--hero-edge)" }}>
           <Link to="/" aria-label="archtaste home" className="flex min-h-11 items-center gap-2">
-            <svg viewBox="0 0 14 20" aria-hidden="true" style={{ height: `max(18px, ${u(20)})` }} className="w-auto fill-current max-sm:!h-6">
-              <path d="M7 0C3.1 0 0 3 0 6.8c0 2.2 1 4 2.6 5.3L3.4 20h7.2l.8-7.9C13 10.800 14 9 14 6.8 14 3 10.900 0 7 0Z" />
-              <path d="M7 5.200c-1.500 0-2.600 1-2.600 2.300S5.500 9.800 7 9.800s2.600-1 2.600-2.300S8.500 5.200 7 5.200Z" className="fill-[#f1ece6] dark:fill-[#1b1917]" />
-            </svg>
+            <LogoMark style={{ height: `max(18px, ${u(20)})` }} className="fill-brand max-sm:!h-6" />
             <span className="font-semibold tracking-tight max-sm:!text-[17px]" style={{ fontSize: text(9) }}>
               archtaste
             </span>
@@ -382,7 +379,7 @@ const HeroSection = () => {
         {menuOpen && (
           <>
             <button type="button" aria-label="Close menu" tabIndex={-1} onClick={() => setMenuOpen(false)} className="absolute inset-0 z-10 cursor-default sm:hidden" />
-            <div role="dialog" aria-label="Menu" className="absolute inset-x-2 top-14 z-20 animate-fade-in rounded-[14px] border border-[#1d1b19]/15 bg-[#f1ece6] shadow-float dark:border-[#f1ece6]/20 dark:bg-[#1b1917] sm:hidden">
+            <div role="dialog" aria-label="Menu" className="absolute inset-x-2 top-14 z-20 animate-fade-in border border-[#1d1b19]/15 bg-[#f1ece6] shadow-float dark:border-[#f1ece6]/20 dark:bg-[#1b1917] sm:hidden">
               <ul className="py-2">
                 {navLinks.map((l) => {
                   const Icon = menuIcons[l.to as keyof typeof menuIcons] ?? LayoutGrid;
@@ -413,7 +410,7 @@ const HeroSection = () => {
                   key={l.to}
                   to={l.to}
                   onClick={() => setMenuOpen(false)}
-                  className="font-light tracking-[-0.03em] text-[#1d1b19]/40 dark:text-[#f1ece6]/40 hover:text-[#1d1b19] dark:hover:text-[#f1ece6] transition-colors"
+                  className="font-serif text-[#1d1b19]/40 dark:text-[#f1ece6]/40 hover:text-[#1d1b19] dark:hover:text-[#f1ece6] transition-colors"
                   style={{ fontSize: `max(28px, ${u(34)})`, lineHeight: 1.1 }}
                 >
                   {l.label}
@@ -433,7 +430,7 @@ const HeroSection = () => {
             data-hero-search
             onSubmit={handleSubmit}
             className={cn(
-              "relative animate-fade-in cursor-text max-sm:flex max-sm:min-h-11 max-sm:items-center max-sm:gap-2 max-sm:rounded-[1.375rem] max-sm:px-3 max-sm:py-1.5 max-sm:transition-[background-color,box-shadow] max-sm:duration-base",
+              "relative animate-fade-in cursor-text max-sm:flex max-sm:min-h-11 max-sm:items-center max-sm:gap-2 max-sm:px-3 max-sm:py-1.5 max-sm:transition-[background-color,box-shadow] max-sm:duration-base",
               // Open, Unsplash's field turns from grey to clear with a ring around it.
               panelOpen ? "max-sm:bg-transparent max-sm:ring-1 max-sm:ring-[#1d1b19]/80 max-sm:dark:ring-[#f1ece6]/80" : "max-sm:bg-[#1d1b19]/[0.07] max-sm:dark:bg-[#f1ece6]/10"
             )}
@@ -447,7 +444,7 @@ const HeroSection = () => {
             {/* Phones: the line is Unsplash's search pill, a magnifier first. */}
             <Search aria-hidden className="size-5 shrink-0 text-ink-soft sm:hidden" strokeWidth={2} />
             <div
-              className={cn("relative font-light max-sm:min-w-0 max-sm:flex-1 max-sm:!text-[16px] max-sm:!font-normal max-sm:!tracking-normal", !query ? "h-[2.2em] sm:h-[1em] max-sm:!h-6" : "")}
+              className={cn("relative font-light sm:font-serif max-sm:min-w-0 max-sm:flex-1 max-sm:!text-[16px] max-sm:!font-normal max-sm:!tracking-normal", !query ? "h-[2.2em] sm:h-[1em] max-sm:!h-6" : "")}
               // Sized for the longest prompt; a long line written in shrinks with its length, then wraps. (On phones the
               // pill's own 16px text, which is also what keeps iOS from zooming in on focus.)
               style={lineStyle(Math.max(longestPrompt, query.length + 6))}
@@ -493,7 +490,7 @@ const HeroSection = () => {
                   <button
                     type="submit"
                     aria-label="Search villas"
-                    className="shrink-0 ml-[0.2em] flex items-center justify-center rounded-full bg-[#1d1b19] text-[#f1ece6] dark:bg-[#f1ece6] dark:text-[#1d1b19] hover:opacity-80 transition-opacity max-sm:hidden"
+                    className="shrink-0 ml-[0.2em] flex items-center justify-center bg-[#1d1b19] text-[#f1ece6] dark:bg-[#f1ece6] dark:text-[#1d1b19] hover:opacity-80 transition-opacity max-sm:hidden"
                     style={{ width: "0.9em", height: "0.9em" }}
                   >
                     <ArrowRight style={{ width: "0.4em", height: "0.4em" }} />
@@ -505,7 +502,7 @@ const HeroSection = () => {
                     type="button"
                     onClick={clearSearch}
                     aria-label="Clear the search"
-                    className="shrink-0 ml-[0.1em] flex items-center justify-center rounded-full text-ink-soft hover:text-[#1d1b19] dark:hover:text-[#f1ece6] transition-colors animate-fade-in max-sm:ml-1 max-sm:!size-8 max-sm:[&>svg]:!size-[18px]"
+                    className="shrink-0 ml-[0.1em] flex items-center justify-center text-ink-soft hover:text-[#1d1b19] dark:hover:text-[#f1ece6] transition-colors animate-fade-in max-sm:ml-1 max-sm:!size-8 max-sm:[&>svg]:!size-[18px]"
                     style={{ width: "0.9em", height: "0.9em" }}
                   >
                     <X style={{ width: "0.45em", height: "0.45em" }} strokeWidth={1.5} />
@@ -549,7 +546,7 @@ const HeroSection = () => {
             </div>
             {/* Phones: with the search open and nothing written, the field's X closes it. */}
             {panelOpen && !query && (
-              <button type="button" onClick={clearSearch} aria-label="Close search" className="-mr-1 flex size-9 shrink-0 items-center justify-center rounded-full text-ink-soft sm:hidden">
+              <button type="button" onClick={clearSearch} aria-label="Close search" className="-mr-1 flex size-9 shrink-0 items-center justify-center text-ink-soft sm:hidden">
                 <X className="size-5" strokeWidth={2} />
               </button>
             )}
@@ -563,7 +560,7 @@ const HeroSection = () => {
                 aria-pressed={speech.listening}
                 aria-label={speech.listening ? "Stop listening" : "Say it instead"}
                 className={cn(
-                  "relative -mr-1 flex size-9 shrink-0 items-center justify-center rounded-full transition-colors sm:hidden",
+                  "relative -mr-1 flex size-9 shrink-0 items-center justify-center transition-colors sm:hidden",
                   speech.listening ? "bg-[#1d1b19] text-[#f1ece6] dark:bg-[#f1ece6] dark:text-[#1d1b19]" : "text-ink-soft"
                 )}
               >
@@ -598,8 +595,8 @@ const HeroSection = () => {
           {/* The other way in: saying it, under the line's hairline. Shown until the villas take the screen, and
               always while listening. */}
           {/* On phones the pill's own microphone says it; this one only returns while it is listening, to say so. */}
-          <div className={cn(!speech.listening && "max-sm:hidden")}>
-            <HeroVoice show={speech.supported && (speech.listening || !replaced)} listening={speech.listening} onToggle={toggleSpeech} />
+          <div className={cn(!speech.listening && !speech.problem && "max-sm:hidden")}>
+            <HeroVoice show={speech.supported && (speech.listening || !!speech.problem || !replaced)} listening={speech.listening} problem={speech.problem} onToggle={toggleSpeech} />
           </div>
 
           <HeroSearchPanel
@@ -659,7 +656,7 @@ const HeroSection = () => {
                 className="group shrink-0 animate-fade-in opacity-0"
                 style={{ width: `max(96px, calc(${u(t.size[0])} * var(--vibe)))`, animationDelay: `${0.35 + i * 0.06}s` }}
               >
-                <div className="overflow-hidden bg-[#e2dbd2] dark:bg-[#2b2824]" style={{ height: `max(110px, calc(${u(t.size[1])} * var(--vibe)))`, borderRadius: `max(10px, ${u(13)})` }}>
+                <div className="overflow-hidden bg-[#e2dbd2] dark:bg-[#2b2824]" style={{ height: `max(110px, calc(${u(t.size[1])} * var(--vibe)))` }}>
                   <img src={t.image} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" style={{ objectPosition: t.pos }} loading={i < 5 ? "eager" : "lazy"} />
                 </div>
                 <p className="font-semibold truncate" style={{ marginTop: u(6), fontSize: text(7.5), lineHeight: 1.45 }}>
@@ -698,7 +695,7 @@ const HeroSection = () => {
                 </label>
                 <div
                   className="relative flex items-center border border-[#1d1b19]/15 dark:border-[#f1ece6]/20 focus-within:border-[#1d1b19]/50 dark:focus-within:border-[#f1ece6]/60 transition-colors"
-                  style={{ borderRadius: `max(10px, ${u(10)})`, paddingLeft: `max(12px, ${u(10)})`, paddingRight: u(3), height: `max(44px, ${u(26)})` }}
+                  style={{ borderRadius: 0, paddingLeft: `max(12px, ${u(10)})`, paddingRight: u(3), height: `max(44px, ${u(26)})` }}
                 >
                   <input
                     id="hero-subscribe"
@@ -729,7 +726,7 @@ const HeroSection = () => {
                     type="submit"
                     disabled={subState === "loading"}
                     className="shrink-0 flex items-center justify-center font-semibold bg-[#1d1b19] text-[#f1ece6] dark:bg-[#f1ece6] dark:text-[#1d1b19] hover:opacity-80 disabled:opacity-50 transition-opacity"
-                    style={{ height: `max(36px, ${u(20)})`, padding: `0 max(12px, ${u(9)})`, borderRadius: `max(8px, ${u(8)})`, fontSize: text(7.5) }}
+                    style={{ height: `max(36px, ${u(20)})`, padding: `0 max(12px, ${u(9)})`, borderRadius: 0, fontSize: text(7.5) }}
                   >
                     {subState === "loading" ? "Sending…" : "Subscribe"}
                   </button>

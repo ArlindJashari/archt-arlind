@@ -21,8 +21,8 @@ import type { StayState } from "@/components/villa/useStay";
 const euros = (n: number) => `€${n.toLocaleString()}`;
 const guestsLabel = (n: number) => `${n} ${n === 1 ? "guest" : "guests"}`;
 
-const primary = "flex items-center gap-2 rounded-full bg-canvas px-6 py-3 text-small font-semibold text-ink transition-opacity duration-fast hover:opacity-90";
-const secondary = "flex items-center rounded-full border border-on-deep/30 px-6 py-3 text-small font-semibold transition-colors duration-fast hover:border-on-deep/70";
+const primary = "flex items-center gap-2 bg-canvas px-6 py-3 text-small font-semibold text-ink transition-opacity duration-fast hover:opacity-90";
+const secondary = "flex items-center border border-on-deep/30 px-6 py-3 text-small font-semibold transition-colors duration-fast hover:border-on-deep/70";
 
 const Concierge = ({ main }: { main?: boolean }) => (
   <Link to={askLink.to} className={main ? primary : secondary}>

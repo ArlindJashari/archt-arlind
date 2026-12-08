@@ -3,8 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import PageLayout from "@/components/PageLayout";
 import FeelingIcon from "@/components/FeelingIcon";
-import { VillaResult } from "@/components/VillaResult";
-import { MoodWash } from "@/components/search/MoodWash";
+import { VillaFeedItem, VillaResult } from "@/components/VillaResult";
 import { feelingName } from "@/components/VillaFilterFields";
 import { BarDivider, ChoiceChip, Choices, Control, GuestsStepper, ResultsHeading, Token, VillaGrid } from "@/components/search/SearchParts";
 import { euros, villaCount } from "@/components/search/format";
@@ -12,12 +11,12 @@ import { lineGap, lineTop } from "@/components/search/line";
 import { feelings, tasteArchetypes } from "@/data/villas";
 import { feelingIntro } from "@/data/feelingIntros";
 import { bedroomSteps, budgetSteps, companyLabel, countries, filterVillas, fromParams, mustHaves, priceBands, rankVillas, themeById, toParams, type Filters, type MustHave } from "@/lib/search";
-import { Button, Container, Section, Text } from "@/design-system";
+import { Button, Container, FeedItem, Section, Text, usePhone } from "@/design-system";
 
 /**
  * Collections: the hero's search, as a page. The same line on top (what is being looked for, large and light),
  * the same quiet bar of what is chosen and the controls that change it, each opening its choices under the bar
- * as the hero's do (no drawer), then the villas that fit as tall cards, the feeling's pastel washed in behind the top.
+ * as the hero's do (no drawer), then the villas that fit as tall cards.
  */
 
 // Only tastes the collection actually holds a villa for.
@@ -30,6 +29,7 @@ type Editing = "mood" | "taste" | "where" | "bedrooms" | "budget" | "must" | nul
 
 const CollectionsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const phone = usePhone();
   // One set of filters, seeded from the URL (the home search links here) and written back to it, so a search can be shared.
   const [filters, setFilters] = useState<Filters>(() => fromParams(searchParams));
   // Which control's choices are showing under the bar.
@@ -37,6 +37,13 @@ const CollectionsPage = () => {
   const toggle = (which: Editing) => setEditing((e) => (e === which ? null : which));
 
   useEffect(() => setSearchParams(toParams(filters), { replace: true }), [filters, setSearchParams]);
+  // A tab or a link to this page changes the address under it: read the filters again.
+  const address = searchParams.toString();
+  const [seen, setSeen] = useState(address);
+  if (address !== seen) {
+    setSeen(address);
+    if (address !== toParams(filters).toString()) setFilters(fromParams(searchParams));
+  }
 
   const update = (patch: Partial<Filters>) => setFilters((f) => ({ ...f, ...patch }));
   // Picking a choice sets it and folds the row away.
@@ -88,13 +95,18 @@ const CollectionsPage = () => {
       ? `Villas in the ${filters.taste} taste${party}, each visited and chosen in person.`
       : `Our whole collection: ${count}, each visited and chosen in person.`;
 
+  // Phones: the feelings as tabs under the search, in place of the Mood control.
+  const tabHref = (feeling?: Filters["feeling"]) => {
+    const query = toParams({ ...filters, feeling }).toString();
+    return query ? `/collections?${query}` : "/collections";
+  };
+  const tabs = [{ label: "All", to: tabHref(), active: !filters.feeling }, ...feelings.map((f) => ({ label: feelingName(f.id), to: tabHref(f.id), active: filters.feeling === f.id }))];
+
   return (
-    <PageLayout>
-      {/* The feeling's pastel, washed in at the top of the page (behind the header too) and faded into it. */}
-      {filters.feeling && <MoodWash key={filters.feeling} feeling={filters.feeling} />}
+    <PageLayout tabs={tabs}>
 
       {/* The header starts where the hero's line does: the same height from the top of the page. */}
-      <Section flush className="relative bg-transparent pb-section" style={{ paddingTop: `max(1.5rem, calc(${lineTop} - var(--ds-nav-h)))` }}>
+      <Section flush className="relative bg-transparent pb-section max-sm:!pt-5" style={{ paddingTop: `max(1.5rem, calc(${lineTop} - var(--ds-nav-h)))` }}>
         <Container>
           {/* A page header, not the hero's line: where you are (a trail back to every villa), the collection's name
               set solid and left-aligned, and a line about it. Nothing here looks like a field to type
@@ -102,27 +114,27 @@ const CollectionsPage = () => {
           <header key={heading} className="animate-fade-in">
             {/* The way back up, once inside a collection (the title already says which one). */}
             {filtered && (
-              <Link to="/collections" className="mb-3 inline-flex items-center gap-1.5 text-small text-ink-soft underline-offset-4 transition-colors duration-fast hover:text-ink hover:underline">
+              <Link to="/collections" className="mb-3 inline-flex max-sm:hidden items-center gap-1.5 text-small text-ink-soft underline-offset-4 transition-colors duration-fast hover:text-ink hover:underline">
                 <ArrowLeft className="size-3.5" />
                 Collections
               </Link>
             )}
-            <Text as="h1" variant="display" weight="regular" balance className="max-w-4xl" style={{ letterSpacing: "-0.03em", lineHeight: 1.05 }}>
+            <Text as="h1" variant="display" weight="regular" balance className="max-w-4xl max-sm:text-title max-sm:font-bold" style={{ letterSpacing: "-0.03em", lineHeight: 1.05 }}>
               {heading}
             </Text>
-            <Text as="p" variant="body" tone="soft" className="mt-3 max-w-2xl">
+            <Text as="p" variant="body" tone="soft" className="mt-3 max-w-2xl max-sm:mt-1 max-sm:text-small">
               {intro}
             </Text>
           </header>
 
           {/* What is chosen, the controls that change it, and the count: one quiet line. */}
-          <div role="group" aria-label="Refine" className="flex flex-col gap-3" style={{ marginTop: lineGap }}>
+          <div role="group" aria-label="Refine" className="flex flex-col gap-3" style={{ marginTop: phone ? 16 : lineGap }}>
             <div className="no-scrollbar flex flex-wrap items-center gap-2 max-sm:-mx-2 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-2 max-sm:[&>*]:shrink-0">
               {tokens.map((t) => (
                 <Token key={t.key} label={t.label} icon={t.icon} negative={t.negative} onClear={t.clear} />
               ))}
               {tokens.length > 0 && <BarDivider />}
-              <Control label="Mood" value={filters.feeling ? feelingName(filters.feeling) : "Any"} open={editing === "mood"} onToggle={() => toggle("mood")} />
+              {!phone && <Control label="Mood" value={filters.feeling ? feelingName(filters.feeling) : "Any"} open={editing === "mood"} onToggle={() => toggle("mood")} />}
               <Control label="Taste" value={filters.taste ?? "Any"} open={editing === "taste"} onToggle={() => toggle("taste")} />
               <Control label="Where" value={filters.country ?? "Anywhere"} open={editing === "where"} onToggle={() => toggle("where")} />
               <GuestsStepper value={filters.guests} onChange={(guests) => update({ guests: guests ?? undefined })} />
@@ -217,18 +229,26 @@ const CollectionsPage = () => {
             {results.length > 0 && (
               <div role="group" aria-label={anyFilter ? title : heading}>
                 {anyFilter && <ResultsHeading title={title} aside={count} />}
-                <VillaGrid cards="tall">
-                  {visible.map((villa, i) => (
-                    <VillaResult
-                      key={villa.id}
-                      villa={villa}
-                      tall
-                      priority={i < 8}
-                      // Villas added by "Show more" rise in, like the first page did on arrival.
-                      className={i >= PAGE ? "animate-ds-rise" : undefined}
-                    />
-                  ))}
-                </VillaGrid>
+                {phone ? (
+                  <div className="flex flex-col gap-6">
+                    {visible.map((villa, i) => (
+                      <VillaFeedItem key={villa.id} villa={villa} priority={i < 2} />
+                    ))}
+                  </div>
+                ) : (
+                  <VillaGrid cards="tall">
+                    {visible.map((villa, i) => (
+                      <VillaResult
+                        key={villa.id}
+                        villa={villa}
+                        tall
+                        priority={i < 8}
+                        // Villas added by "Show more" rise in, like the first page did on arrival.
+                        className={i >= PAGE ? "animate-ds-rise" : undefined}
+                      />
+                    ))}
+                  </VillaGrid>
+                )}
               </div>
             )}
           </div>

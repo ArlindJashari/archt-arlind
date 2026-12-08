@@ -31,13 +31,24 @@ const Recognizer = (): (new () => Recognition) | undefined => {
 // How long a silence ends the listening: longer before the first word, while the guest gathers the thought.
 const QUIET_BEFORE = 10_000;
 const QUIET_AFTER = 6_000;
-// Errors that mean the microphone cannot be used at all: no point starting again.
-const FATAL = ["not-allowed", "service-not-allowed", "audio-capture", "language-not-supported"];
+// Errors that mean speech cannot be used here at all: no point starting again. ("network": the browser has the API
+// but no speech service behind it, as in embedded browsers and some Chromium builds.)
+const FATAL: Record<string, string> = {
+  "not-allowed": "The microphone is blocked. Allow it in your browser's settings.",
+  "service-not-allowed": "Speech is turned off. Allow it in your browser's or device's settings.",
+  "audio-capture": "No microphone found.",
+  network: "This browser can't turn speech into text. Try Chrome or Safari.",
+  "language-not-supported": "This browser can't turn speech into text. Try Chrome or Safari.",
+};
+const NOTHING_HEARD = "We didn't hear anything. Check your microphone and try again.";
 
 const join = (...pieces: string[]) => pieces.map((p) => p.trim()).filter(Boolean).join(" ");
 
 export const useSpeech = (onText: (text: string) => void) => {
   const [listening, setListening] = useState(false);
+  // Why the last try gave nothing, to be said to the guest rather than failing silently.
+  const [problem, setProblem] = useState("");
+  const heardAny = useRef(false);
   const rec = useRef<Recognition | null>(null);
   const wanted = useRef(false);
   const quiet = useRef<ReturnType<typeof setTimeout>>();
@@ -54,7 +65,10 @@ export const useSpeech = (onText: (text: string) => void) => {
   };
   const waitQuiet = (ms: number) => {
     clearTimeout(quiet.current);
-    quiet.current = setTimeout(end, ms);
+    quiet.current = setTimeout(() => {
+      if (!heardAny.current) setProblem(NOTHING_HEARD);
+      end();
+    }, ms);
   };
 
   const session = () => {
@@ -71,11 +85,15 @@ export const useSpeech = (onText: (text: string) => void) => {
       const results = Array.from(e.results);
       heard = join(...results.filter((x) => x.isFinal).map((x) => x[0].transcript));
       const pending = join(...results.filter((x) => !x.isFinal).map((x) => x[0].transcript));
+      heardAny.current = true;
       textRef.current(join(said.current, heard, pending));
       waitQuiet(QUIET_AFTER);
     };
     r.onerror = (e) => {
-      if (e.error && FATAL.includes(e.error)) wanted.current = false;
+      if (e.error && e.error in FATAL) {
+        wanted.current = false;
+        setProblem(FATAL[e.error]);
+      }
     };
     r.onend = () => {
       said.current = join(said.current, heard);
@@ -100,6 +118,8 @@ export const useSpeech = (onText: (text: string) => void) => {
     if (!supported) return;
     wanted.current = true;
     said.current = "";
+    heardAny.current = false;
+    setProblem("");
     setListening(true);
     waitQuiet(QUIET_BEFORE);
     try {
@@ -120,5 +140,5 @@ export const useSpeech = (onText: (text: string) => void) => {
     []
   );
 
-  return { supported, listening, start, stop: end };
+  return { supported, listening, problem, start, stop: end };
 };

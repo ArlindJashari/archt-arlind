@@ -45,7 +45,7 @@ export const HeroFeed = ({ vibes }: { vibes: HeroVibe[] }) => (
       return (
         <li key={v.id}>
           <Link to={to} className="flex items-center gap-3 px-[var(--hero-edge)] py-3">
-            <span className="size-10 shrink-0 overflow-hidden rounded-full bg-[#e2dbd2] dark:bg-[#2b2824]">
+            <span className="size-10 shrink-0 overflow-hidden bg-[#e2dbd2] dark:bg-[#2b2824]">
               <img src={v.image} alt="" className="size-full object-cover" style={{ objectPosition: v.pos }} loading="lazy" />
             </span>
             <span className="min-w-0">
@@ -53,7 +53,7 @@ export const HeroFeed = ({ vibes }: { vibes: HeroVibe[] }) => (
               <span className="block truncate text-[14px] leading-5 text-ink-soft">{feelingIntro[v.id]}</span>
             </span>
           </Link>
-          <Link to={to} tabIndex={-1} aria-hidden className="block aspect-[4/5] overflow-hidden bg-[#e2dbd2] dark:bg-[#2b2824]">
+          <Link to={to} tabIndex={-1} aria-hidden className="block aspect-[3/4] overflow-hidden bg-[#e2dbd2] dark:bg-[#2b2824]">
             <img src={v.image} alt="" className="size-full object-cover" style={{ objectPosition: v.pos }} loading={i < 2 ? "eager" : "lazy"} />
           </Link>
           <div className="flex items-center justify-between gap-3 px-[var(--hero-edge)] pt-3">
@@ -62,7 +62,7 @@ export const HeroFeed = ({ vibes }: { vibes: HeroVibe[] }) => (
             </span>
             <Link
               to={to}
-              className="inline-flex h-10 items-center rounded-md bg-[#1d1b19] px-4 text-[14px] font-semibold text-[#f1ece6] transition-opacity hover:opacity-80 dark:bg-[#f1ece6] dark:text-[#1d1b19]"
+              className="inline-flex h-10 items-center bg-[#1d1b19] px-4 text-[14px] font-semibold text-[#f1ece6] transition-opacity hover:opacity-80 dark:bg-[#f1ece6] dark:text-[#1d1b19]"
             >
               Explore villas
               <span className="sr-only"> for {v.name}</span>

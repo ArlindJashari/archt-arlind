@@ -2,7 +2,10 @@ import { Link, useLocation } from "react-router-dom";
 import { useEffect, useState, type CSSProperties } from "react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { navLinks } from "@/lib/nav";
-import { LogoMark, cn } from "@/design-system";
+import { Menu, X } from "lucide-react";
+import { PhoneMenu } from "@/components/PhoneMenu";
+import { PhoneSearch } from "@/components/PhoneSearch";
+import { FeedTabs, LogoMark, cn, usePhone, type FeedTab } from "@/design-system";
 
 /**
  * Every page's header, drawn exactly as the home hero draws its own: the mark and "archtaste" on the left and a
@@ -17,10 +20,12 @@ import { LogoMark, cn } from "@/design-system";
 const u = (n: number) => `calc(${n} * var(--ds-u))`;
 const ROW = `max(56px, ${u(56)})`;
 
-const Navbar = () => {
+const Navbar = ({ tabs }: { tabs?: FeedTab[] }) => {
+  const phone = usePhone();
   const [isOpen, setIsOpen] = useState(false);
   const [atTop, setAtTop] = useState(true);
   const [pastFold, setPastFold] = useState(false);
+  const [pastSearch, setPastSearch] = useState(false);
   const { pathname } = useLocation();
 
   // Reading down, past the very top, hides the bar, and any move up brings it back. Small moves (under 6px) are
@@ -33,6 +38,7 @@ const Navbar = () => {
       const y = window.scrollY;
       setAtTop(y < 8);
       setPastFold(y > window.innerHeight - 120);
+      setPastSearch(y > 112);
       if (y <= 80) setReadingDown(false);
       if (Math.abs(y - last) < 6) return;
       if (y > 80) setReadingDown(y > last);
@@ -62,8 +68,9 @@ const Navbar = () => {
     };
   }, [isOpen]);
 
-  // The home hero draws its own header, so this one only appears once the hero is scrolled past.
-  const overHero = pathname === "/" && !pastFold && !isOpen;
+  // The home hero draws its own header, so this one only appears once the hero is scrolled past (on phones, once the
+  // hero's header and search line are).
+  const overHero = pathname === "/" && !(phone ? pastSearch : pastFold) && !isOpen;
   // A villa's full-screen photograph runs under the header: until it is scrolled past, the header is in light ink.
   const onVilla = pathname.startsWith("/villa/");
   const overImage = onVilla && !pastFold && !isOpen;
@@ -71,9 +78,12 @@ const Navbar = () => {
   const night = onVilla && !overImage && !isOpen;
   // Clear at the top of a page and over a villa's photograph; a bar on the page's surface once scrolled.
   const clear = isOpen || atTop || overImage;
-  const tucked = readingDown && !isOpen;
+  // Phones keep the header in place while reading, as the home page's feed pattern does.
+  const tucked = readingDown && !isOpen && !phone;
+  // The villa page opens on its photograph and has its booking bar: no search over it.
+  const search = phone && !onVilla;
 
-  const header: CSSProperties = { paddingTop: clear ? u(27) : 0 };
+  const header: CSSProperties = { paddingTop: clear && !phone ? u(27) : 0 };
 
   return (
     <>
@@ -82,20 +92,20 @@ const Navbar = () => {
         className={cn(
           "fixed inset-x-0 top-0 z-nav transition-[transform,opacity,background-color,padding] duration-base ease-ds-out",
           clear
-            ? cn("bg-transparent", overImage ? "text-on-image" : "text-ink")
+            ? cn("bg-transparent", overImage ? "text-on-image" : "text-ink", search && !isOpen && "max-sm:bg-canvas")
             : night
               ? "border-b border-on-deep/10 bg-night/85 text-on-deep backdrop-blur-md"
               : // Frosted glass: lightly tinted and blurred, so the bar takes the colour of what runs under it (a
-                // collection's pastel, the cream, a photograph) instead of laying a pale band across it.
-                "border-b border-ink/5 bg-canvas/40 text-ink backdrop-blur-xl backdrop-saturate-150",
+                // the cream, a photograph) instead of laying a pale band across it.
+                "border-b border-ink/5 bg-canvas/40 text-ink backdrop-blur-xl backdrop-saturate-150 max-sm:border-ink/15 max-sm:bg-canvas",
           (overHero || tucked) && "pointer-events-none -translate-y-full opacity-0"
         )}
         style={header}
       >
         <div className="flex items-center justify-between px-gutter" style={{ height: ROW }}>
           <Link to="/" aria-label="archtaste home" className="flex min-h-11 items-center gap-2" onClick={() => setIsOpen(false)}>
-            <LogoMark style={{ height: `max(18px, ${u(20)})` }} />
-            <span className="font-semibold tracking-tight" style={{ fontSize: `max(12px, ${u(9)})` }}>
+            <LogoMark className={cn("max-sm:!h-6", !overImage && !night && "fill-brand")} style={{ height: `max(18px, ${u(20)})` }} />
+            <span className="font-semibold tracking-tight max-sm:!text-[17px]" style={{ fontSize: `max(12px, ${u(9)})` }}>
               archtaste
             </span>
           </Link>
@@ -107,7 +117,9 @@ const Navbar = () => {
             className="-mr-3 flex min-h-11 min-w-11 flex-col items-center justify-center gap-[0.28em]"
             style={{ fontSize: `max(14px, ${u(16)})` }}
           >
-            {isOpen ? (
+            {phone ? (
+              isOpen ? <X className="size-6" strokeWidth={2} /> : <Menu className="size-6" strokeWidth={2} />
+            ) : isOpen ? (
               <span className="relative block h-[0.8em] w-[0.8em] before:absolute before:inset-x-0 before:top-1/2 before:h-[1.5px] before:rotate-45 before:bg-current after:absolute after:inset-x-0 after:top-1/2 after:h-[1.5px] after:-rotate-45 after:bg-current" />
             ) : (
               <>
@@ -118,10 +130,18 @@ const Navbar = () => {
             )}
           </button>
         </div>
+        {search && (
+          <div className="px-gutter py-1">
+            <PhoneSearch />
+          </div>
+        )}
+        {phone && tabs && <FeedTabs tabs={tabs} label="Feelings" />}
       </nav>
 
+      {isOpen && phone && <PhoneMenu onClose={() => setIsOpen(false)} theme={!onVilla} />}
+
       {/* The home hero's menu: every page in large light type on the cream, the current one in full ink. */}
-      {isOpen && (
+      {isOpen && !phone && (
         <div role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-[calc(var(--ds-z-nav)-1)] flex animate-fade-in flex-col justify-center bg-canvas text-ink" style={{ padding: `0 ${u(36)}` }}>
           <nav className="flex flex-col" style={{ gap: u(8) }}>
             {navLinks.map((l) => {
@@ -132,7 +152,7 @@ const Navbar = () => {
                   to={l.to}
                   aria-current={current ? "page" : undefined}
                   onClick={() => setIsOpen(false)}
-                  className={cn("w-fit font-light tracking-[-0.03em] transition-colors duration-base hover:text-ink", current ? "text-ink" : "text-ink/40")}
+                  className={cn("w-fit font-serif transition-colors duration-base hover:text-ink", current ? "text-ink" : "text-ink/40")}
                   style={{ fontSize: `max(28px, ${u(34)})`, lineHeight: 1.1 }}
                 >
                   {l.label}

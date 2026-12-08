@@ -60,7 +60,7 @@ const Snap = ({ src, alt, turn, depth = 0, first, className }: { src: string; al
         opacity: "var(--in, 1)",
       }}
     >
-      <img src={src} alt={alt} loading="lazy" className="size-full rounded-[4px] object-cover" />
+      <img src={src} alt={alt} loading="lazy" className="size-full object-cover" />
     </figure>
   );
 };
@@ -199,7 +199,7 @@ const PhilosophyPage = () => {
 
             <div ref={track} className="flex flex-col md:h-full md:w-max md:flex-row md:will-change-transform">
               {/* 1 — Where you stay: the opening line, a small pill, two snapshots, and "read on". */}
-              <Panel className="max-md:pt-28 md:w-[62rem]">
+              <Panel className="max-md:pt-28 max-sm:pt-40 md:w-[62rem]">
                 {/* Behind it all, a blank sheet of paper, as the clouds are at the end: a letter with nothing written
                     yet, faded out on every side. On the cream, white paper whose creases are multiplied in; on the warm
                     dark, a sheet of black wrinkled paper, close in tone to the page (white paper only goes murky there). */}

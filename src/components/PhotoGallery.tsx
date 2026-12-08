@@ -194,7 +194,7 @@ const PhotoGallery = ({ photos, name, note }: PhotoGalleryProps) => {
                   type="button"
                   onClick={(e) => { e.stopPropagation(); step(-1); }}
                   aria-label="Previous photo"
-                  className="absolute left-2 md:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-on-deep/10 text-on-deep hover:bg-on-deep/20 flex items-center justify-center transition-colors"
+                  className="absolute left-2 md:left-6 top-1/2 -translate-y-1/2 w-11 h-11 bg-on-deep/10 text-on-deep hover:bg-on-deep/20 flex items-center justify-center transition-colors"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -202,7 +202,7 @@ const PhotoGallery = ({ photos, name, note }: PhotoGalleryProps) => {
                   type="button"
                   onClick={(e) => { e.stopPropagation(); step(1); }}
                   aria-label="Next photo"
-                  className="absolute right-2 md:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-on-deep/10 text-on-deep hover:bg-on-deep/20 flex items-center justify-center transition-colors"
+                  className="absolute right-2 md:right-6 top-1/2 -translate-y-1/2 w-11 h-11 bg-on-deep/10 text-on-deep hover:bg-on-deep/20 flex items-center justify-center transition-colors"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>

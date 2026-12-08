@@ -19,7 +19,7 @@ export interface LightboxProps {
 }
 
 const control = cn(
-  "flex size-11 items-center justify-center rounded-full bg-on-deep/10 text-on-deep transition-colors duration-base ease-ds-out hover:bg-on-deep/20",
+  "flex size-11 items-center justify-center bg-on-deep/10 text-on-deep transition-colors duration-base ease-ds-out hover:bg-on-deep/20",
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-deep"
 );
 

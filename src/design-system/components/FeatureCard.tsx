@@ -42,8 +42,8 @@ export const FeatureCard = ({ variant, image, imageAlt = "", title, description,
   };
   return (
     <div className={cn("w-full max-w-[26rem]", className)} style={{ containerType: "inline-size", ...style }}>
-      <article className={card({ variant })} style={{ borderRadius: cq(3.6, 12, 22), padding: cq(2.3, 6, 12), gap: cq(5.3, 10, 24) }}>
-        <img src={image} alt={imageAlt} className="shrink-0 object-cover" style={{ width: "46.2cqw", aspectRatio: "96 / 91", borderRadius: cq(2.8, 8, 16) }} />
+      <article className={card({ variant })} style={{ borderRadius: 0, padding: cq(2.3, 6, 12), gap: cq(5.3, 10, 24) }}>
+        <img src={image} alt={imageAlt} className="shrink-0 object-cover" style={{ width: "46.2cqw", aspectRatio: "96 / 91" }} />
         <div className="flex min-w-0 flex-1 flex-col justify-between" style={{ padding: `${cq(2.2, 4, 10)} ${cq(3.6, 6, 16)} ${cq(1.8, 4, 8)} 0` }}>
           <div>
             <h3 className="font-semibold tracking-tight" style={{ fontSize: cq(3.4, 12, 18), lineHeight: 1.2 }}>

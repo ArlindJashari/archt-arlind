@@ -2,7 +2,7 @@ import type { ComponentPropsWithoutRef } from "react";
 import { Link } from "react-router-dom";
 import type { Villa } from "@/data/villas";
 import { OFF_SEASON_DISCOUNT, monthNames, offSeasonPrice } from "@/lib/search";
-import { Text, cn } from "@/design-system";
+import { FeedItem, Text, cn } from "@/design-system";
 
 export interface VillaResultProps extends Omit<ComponentPropsWithoutRef<typeof Link>, "to"> {
   villa: Villa;
@@ -29,7 +29,7 @@ export const VillaResult = ({ villa, offerMonth, active, priority, tall, classNa
     <div className={cn("relative overflow-hidden rounded-tile bg-canvas-sunk", tall ? "aspect-[3/4]" : "aspect-[4/3]")}>
       <img src={villa.image} alt="" loading={priority ? "eager" : "lazy"} className={cn("size-full object-cover transition-transform duration-slow ease-ds-out group-hover:scale-105", active && "scale-105")} />
       {offerMonth && (
-        <span className="absolute left-3 top-3 rounded-full bg-ink px-2.5 py-1 text-micro font-semibold text-canvas">
+        <span className="absolute left-3 top-3 bg-ink px-2.5 py-1 text-micro font-semibold text-canvas">
           −{Math.round(OFF_SEASON_DISCOUNT * 100)}% in {monthNames[offerMonth - 1]}
         </span>
       )}
@@ -56,4 +56,18 @@ export const VillaResult = ({ villa, offerMonth, active, priority, tall, classNa
       )}
     </Text>
   </Link>
+);
+
+/** The same villa as one entry of the phone feed. */
+export const VillaFeedItem = ({ villa, priority }: { villa: Villa; priority?: boolean }) => (
+  <FeedItem
+    to={`/villa/${villa.id}`}
+    image={villa.image}
+    avatar={villa.gallery?.[1]}
+    title={villa.name}
+    subtitle={`${villa.location}, ${villa.country}`}
+    meta={villa.priceFrom ? `From €${villa.priceFrom.toLocaleString()} / week` : "Price on request"}
+    action="View villa"
+    priority={priority}
+  />
 );

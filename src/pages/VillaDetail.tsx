@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useParams, useSearchParams, Link } from "react-router-dom";
 import PageLayout from "@/components/PageLayout";
-import { VillaResult } from "@/components/VillaResult";
+import { VillaFeedItem, VillaResult } from "@/components/VillaResult";
 import { VillaGrid } from "@/components/search/SearchParts";
 import { BookingBar } from "@/components/villa/BookingBar";
 import { Headline, Row } from "@/components/villa/Editorial";
@@ -14,7 +14,7 @@ import { villas } from "@/data/villas";
 import { villaProfiles } from "@/data/villaProfiles";
 import { highlights } from "@/lib/highlights";
 import { OFF_SEASON_DISCOUNT, isLowSeason, monthNames, offSeasonPrice } from "@/lib/search";
-import { Button, Container, Lightbox, PageHeader, Section, Text, type LightboxPhoto } from "@/design-system";
+import { Button, Container, Lightbox, PageHeader, Section, Text, usePhone, type LightboxPhoto } from "@/design-system";
 
 /**
  * A villa, presented like a luxury house's listing on the site's warm dark (night): the house full screen with its name
@@ -29,6 +29,7 @@ const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const VillaDetail = () => {
   const { id } = useParams();
+  const phone = usePhone();
   const [searchParams] = useSearchParams();
   const villa = villas.find((v) => v.id === id);
   const [viewing, setViewing] = useState<{ set: LightboxPhoto[]; index: number } | null>(null);
@@ -85,7 +86,7 @@ const VillaDetail = () => {
       {offer && (
         <div className="bg-night px-gutter py-6 text-on-deep">
           <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center">
-            <span className="rounded-full bg-on-deep px-2.5 py-1 text-micro font-semibold text-night">−{Math.round(OFF_SEASON_DISCOUNT * 100)}% off-season</span>
+            <span className=" bg-on-deep px-2.5 py-1 text-micro font-semibold text-night">−{Math.round(OFF_SEASON_DISCOUNT * 100)}% off-season</span>
             <Text variant="small" tone="inherit" className="opacity-85">
               In {offer.month}, the house's quiet season: from €{offer.price.toLocaleString()} a week instead of €{villa.priceFrom!.toLocaleString()}.
             </Text>
@@ -118,11 +119,19 @@ const VillaDetail = () => {
               Explore all
             </Link>
           </div>
-          <VillaGrid>
-            {kindred.map((v) => (
-              <VillaResult key={v.id} villa={v} />
-            ))}
-          </VillaGrid>
+          {phone ? (
+            <div className="flex flex-col gap-6">
+              {kindred.map((v) => (
+                <VillaFeedItem key={v.id} villa={v} />
+              ))}
+            </div>
+          ) : (
+            <VillaGrid>
+              {kindred.map((v) => (
+                <VillaResult key={v.id} villa={v} />
+              ))}
+            </VillaGrid>
+          )}
         </Row>
       )}
 

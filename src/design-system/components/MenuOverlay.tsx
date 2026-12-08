@@ -62,7 +62,7 @@ export const MenuOverlay = ({ open, onClose, items, activeKey, tiles, placement 
         <Link to="/" onClick={onClose} aria-label="archtaste home">
           <Logo />
         </Link>
-        <button ref={closeRef} type="button" onClick={onClose} aria-label="Close menu" className="-mr-2 grid size-10 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-on-deep">
+        <button ref={closeRef} type="button" onClick={onClose} aria-label="Close menu" className="-mr-2 grid size-10 place-items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-on-deep">
           <X className="size-5" strokeWidth={1.5} />
         </button>
       </header>

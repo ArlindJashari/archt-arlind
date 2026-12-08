@@ -62,7 +62,7 @@ const PhotoWord = ({ word, photo, onOpen }: { word: string; photo: WordPhoto; on
       type="button"
       onClick={onOpen}
       aria-label={`See it: ${photo.caption}`}
-      className="peer relative ml-[0.22em] inline-block h-[0.9em] w-[1.6em] -translate-y-[0.05em] overflow-hidden rounded-full align-middle ring-1 ring-on-deep/25 transition-shadow duration-base ease-ds-out hover:ring-on-deep/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-deep"
+      className="peer relative ml-[0.22em] inline-block h-[0.9em] w-[1.6em] -translate-y-[0.05em] overflow-hidden align-middle ring-1 ring-on-deep/25 transition-shadow duration-base ease-ds-out hover:ring-on-deep/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-deep"
     >
       <img src={photo.src} alt="" loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-slow ease-ds-out [button:hover>&]:scale-125" />
     </button>
@@ -71,7 +71,7 @@ const PhotoWord = ({ word, photo, onOpen }: { word: string; photo: WordPhoto; on
       aria-hidden
       className="pointer-events-none absolute bottom-[calc(100%+0.6rem)] left-full z-20 w-56 -translate-x-1/2 translate-y-2 scale-95 rounded-tile bg-night p-1.5 text-left normal-case tracking-normal opacity-0 shadow-float transition-[opacity,transform] duration-base ease-ds-out peer-hover:translate-y-0 peer-hover:scale-100 peer-hover:opacity-100 peer-focus-visible:translate-y-0 peer-focus-visible:scale-100 peer-focus-visible:opacity-100 max-md:hidden"
     >
-      <img src={photo.src} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-[calc(var(--ds-radius-tile)-6px)] object-cover" />
+      <img src={photo.src} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
       <span className="block px-1 pb-0.5 pt-2 text-caption font-normal text-on-deep/80">{photo.caption}</span>
     </span>
   </span>

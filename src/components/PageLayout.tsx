@@ -1,18 +1,22 @@
 import type { ReactNode } from "react";
+import { useLocation } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { TornEdge } from "@/design-system";
+import { cn, type FeedTab } from "@/design-system";
 
 /** Chrome for every inner page: fixed navbar, offset main, footer. Pages are stacks of Sections inside. */
-const PageLayout = ({ children }: { children: ReactNode }) => (
-  <div className="flex min-h-screen flex-col bg-canvas text-ink">
-    <Navbar />
-    <main className="relative z-10 flex-1 bg-canvas pt-[var(--ds-nav-h)]">
-      {children}
-      <TornEdge className="absolute inset-x-0 top-full" />
-    </main>
-    <Footer />
-  </div>
-);
+const PageLayout = ({ children, tabs }: { children: ReactNode; tabs?: FeedTab[] }) => {
+  // On phones the header also holds the search pill (not on a villa page) and a page's tabs, so main starts lower.
+  const onVilla = useLocation().pathname.startsWith("/villa/");
+  return (
+    <div className={cn("flex min-h-screen flex-col bg-canvas text-ink", !onVilla && (tabs ? "max-sm:[--ds-nav-h:156px]" : "max-sm:[--ds-nav-h:108px]"))}>
+      <Navbar tabs={tabs} />
+      <main className="relative z-10 flex-1 bg-canvas pt-[var(--ds-nav-h)]">
+        {children}
+      </main>
+      <Footer />
+    </div>
+  );
+};
 
 export default PageLayout;

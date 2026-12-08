@@ -30,7 +30,7 @@ export const buttonVariants = cva(
         icon: "size-10 text-small",
         "icon-lg": "size-12 text-body",
       },
-      shape: { control: "rounded-control", pill: "rounded-full" },
+      shape: { control: "rounded-control", pill: "" },
     },
     defaultVariants: { variant: "solid", size: "md", shape: "control" },
   }

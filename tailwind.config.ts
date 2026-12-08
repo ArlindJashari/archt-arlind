@@ -16,8 +16,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        serif: ['Figtree', 'system-ui', 'sans-serif'],
-        sans: ['Figtree', 'system-ui', 'sans-serif'],
+        serif: ['Cardo', 'Georgia', 'serif'],
+        sans: ['Hanken Grotesk', 'system-ui', 'sans-serif'],
         // Handwriting, for the odd playful note in a margin (the home hero's hints); never for content.
         hand: ['Caveat', 'cursive'],
       },

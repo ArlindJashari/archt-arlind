@@ -4,7 +4,7 @@ import { cn } from "../cn";
 
 const badge = cva("inline-grid shrink-0 place-items-center transition-colors duration-base ease-ds-out", {
   variants: {
-    shape: { circle: "rounded-full", square: "rounded-control" },
+    shape: { circle: "", square: "rounded-control" },
     size: { md: "size-12 [&_svg]:size-5", lg: "size-16 [&_svg]:size-6" },
     tone: {
       /** Filled with the page surface; for use on sunk sections. */

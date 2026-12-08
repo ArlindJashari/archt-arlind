@@ -1,3 +1,4 @@
+import { logoPath } from "@/design-system/components/Logo";
 import QRCode from "qrcode";
 import { photos, type Photo } from "@/data/taste/imagery";
 import type { TasteProfile } from "@/data/taste/profiles";
@@ -27,7 +28,7 @@ const loadImage = (src: string) =>
     img.src = src;
   });
 
-const FONT = "Figtree, system-ui, sans-serif";
+const FONT = "'Hanken Grotesk', system-ui, sans-serif";
 const font = (weight: number, size: number) => `${weight} ${size}px ${FONT}`;
 
 /** Paint `photo` over the whole canvas like CSS object-fit: cover, honouring its focal point and zoom. */
@@ -57,9 +58,6 @@ const roundRect = (ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
 };
-
-// The Archtaste mark (same path as design-system LogoMark, drawn on a 14x20 grid).
-const MARK = "M7 0C3.1 0 0 3 0 6.8c0 2.2 1 4 2.6 5.3L3.4 20h7.2l.8-7.9C13 10.8 14 9 14 6.8 14 3 10.9 0 7 0Z";
 
 const CREAM = "#f1ece6";
 const INK = "#1d1b19";
@@ -101,18 +99,14 @@ export async function renderShareCard(profile: TasteProfile, secondary: TastePro
   // Logo
   ctx.save();
   ctx.translate(pad, safeTop);
-  ctx.scale(3.6, 3.6);
+  ctx.scale(0.18, 0.18);
   ctx.fillStyle = CREAM;
-  ctx.fill(new Path2D(MARK));
-  ctx.fillStyle = "rgba(14,20,26,0.9)"; // the keyhole, as in the design-system mark
-  ctx.beginPath();
-  ctx.ellipse(7, 7.5, 2.6, 2.3, 0, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.fill(new Path2D(logoPath));
   ctx.restore();
   ctx.fillStyle = CREAM;
   ctx.font = font(600, 46);
   ctx.textBaseline = "middle";
-  ctx.fillText("archtaste", pad + 14 * 3.6 + 22, safeTop + 36);
+  ctx.fillText("archtaste", pad + 320 * 0.18 + 22, safeTop + 36);
 
   // Footer: CTA + QR
   const qrSize = 230;

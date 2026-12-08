@@ -14,7 +14,7 @@ export const ToggleChip = forwardRef<HTMLButtonElement, ToggleChipProps>(({ pres
     type={type ?? "button"}
     aria-pressed={pressed}
     className={cn(
-      "inline-flex items-center whitespace-nowrap rounded-full transition-colors duration-base ease-ds-out",
+      "inline-flex items-center whitespace-nowrap transition-colors duration-base ease-ds-out",
       "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
       // Disabled: an option that would leave nothing to show.
       "disabled:pointer-events-none disabled:opacity-35",

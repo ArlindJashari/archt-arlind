@@ -281,7 +281,7 @@ const QuizPage = () => {
                       <span
                         aria-hidden
                         className={cn(
-                          "absolute inset-x-0 bottom-3 mx-auto flex size-8 items-center justify-center rounded-full bg-canvas text-ink transition-[opacity,transform] duration-base ease-ds-out",
+                          "absolute inset-x-0 bottom-3 mx-auto flex size-8 items-center justify-center bg-canvas text-ink transition-[opacity,transform] duration-base ease-ds-out",
                           selected ? "scale-100 opacity-100" : "scale-75 opacity-0"
                         )}
                       >

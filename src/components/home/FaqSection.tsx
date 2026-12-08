@@ -30,7 +30,7 @@ const faqs = [
 const FaqRow = ({ q, a, open, onToggle }: { q: string; a: string; open: boolean; onToggle: () => void }) => {
   const id = useId();
   return (
-    <div className="overflow-hidden bg-canvas-sunk/60" style={{ borderRadius: r(12) }}>
+    <div className="overflow-hidden bg-canvas-sunk/60" style={{ borderRadius: 0 }}>
       <button
         type="button"
         aria-expanded={open}
@@ -61,7 +61,7 @@ const FaqSection = () => {
   return (
     <Board>
       <div className="mx-auto flex flex-col items-center text-center" style={{ maxWidth: r(860) }}>
-        <span className="inline-flex items-center rounded-full bg-canvas-sunk/60 font-medium" style={{ height: r(34), padding: `0 ${r(16)}`, fontSize: r(14), letterSpacing: "-0.03em" }}>
+        <span className="inline-flex items-center bg-canvas-sunk/60 font-medium" style={{ height: r(34), padding: `0 ${r(16)}`, fontSize: r(14), letterSpacing: "-0.03em" }}>
           FAQ
         </span>
         <h2 className="mt-[calc(24*var(--r))] text-balance text-[length:calc(34*var(--r))] font-medium min-[1200px]:text-[length:calc(42*var(--r))]" style={{ lineHeight: 1.1, letterSpacing: "-0.06em" }}>

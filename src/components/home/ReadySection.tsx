@@ -65,7 +65,7 @@ const ChatBubbles = () => {
         <p
           key={b.text}
           className={cn("absolute font-medium shadow-float", !reduced && "animate-ds-pop", b.dark ? "origin-top-right bg-ink text-canvas" : "origin-top-left bg-canvas text-ink")}
-          style={{ left: r(b.x), top: r(b.y), width: r(b.w), padding: `${r(8)} ${r(12)}`, borderRadius: r(12), fontSize: r(12), lineHeight: 1.2 }}
+          style={{ left: r(b.x), top: r(b.y), width: r(b.w), padding: `${r(8)} ${r(12)}`, borderRadius: 0, fontSize: r(12), lineHeight: 1.2 }}
         >
           {b.text}
         </p>
@@ -75,7 +75,7 @@ const ChatBubbles = () => {
           key={typing.text}
           className={cn("absolute flex animate-ds-pop items-center shadow-float", typing.dark ? "origin-top-right bg-ink text-canvas" : "origin-top-left bg-canvas text-ink")}
           // Dark (our) messages sit right-aligned, so their indicator hugs the bubble's right edge.
-          style={{ top: r(typing.y), ...(typing.dark ? { left: `calc(${r(typing.x + typing.w)} - ${r(52)})` } : { left: r(typing.x) }), width: r(52), height: r(30), padding: `0 ${r(12)}`, gap: r(4), borderRadius: r(12) }}
+          style={{ top: r(typing.y), ...(typing.dark ? { left: `calc(${r(typing.x + typing.w)} - ${r(52)})` } : { left: r(typing.x) }), width: r(52), height: r(30), padding: `0 ${r(12)}`, gap: r(4), borderRadius: 0 }}
         >
           {[0, 150, 300].map((d) => (
             <span key={d} className="animate-ds-typing rounded-full bg-current" style={{ width: r(6), height: r(6), animationDelay: `${d}ms` }} />
@@ -95,18 +95,18 @@ const ReadySection = () => (
 
     {/* Two cards then the text below 1200px; three columns (photo, phone, text) above. */}
     <div className="mt-[calc(42*var(--r))] grid gap-[calc(8*var(--r))] md:grid-cols-[442fr_490fr] min-[1200px]:grid-cols-[414fr_462fr_476fr]">
-      <Link to="/collections" className="group relative block overflow-hidden" style={{ height: r(360), borderRadius: r(24) }}>
+      <Link to="/collections" className="group relative block overflow-hidden" style={{ height: r(360), borderRadius: 0 }}>
         <img data-parallax src={cardPhoto.src} alt={cardPhoto.alt} loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-slow ease-ds-out group-hover:scale-105" style={{ objectPosition: cardPhoto.pos }} />
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-deep/60 to-transparent" />
         <p className="absolute font-medium text-on-image" style={{ left: r(24), bottom: r(28), fontSize: r(20), letterSpacing: "-0.03em", maxWidth: `min(${r(300)}, calc(100% - ${r(110)}))` }}>
           See the villas in our collection.
         </p>
-        <span className="absolute grid place-items-center rounded-full bg-canvas text-ink" style={{ right: r(24), bottom: r(24), width: r(42), height: r(42) }}>
+        <span className="absolute grid place-items-center bg-canvas text-ink" style={{ right: r(24), bottom: r(24), width: r(42), height: r(42) }}>
           <ArrowUpRight style={{ width: r(16), height: r(16) }} />
         </span>
       </Link>
 
-      <div aria-hidden className="relative overflow-hidden bg-canvas-sunk/60" style={{ height: r(360), borderRadius: r(24) }}>
+      <div aria-hidden className="relative overflow-hidden bg-canvas-sunk/60" style={{ height: r(360), borderRadius: 0 }}>
         {/* The scene is drawn 490 units wide and centred, so narrower cards crop it evenly. */}
         <div className="absolute inset-y-0 left-1/2 -translate-x-1/2" style={{ width: r(490) }}>
           <div className="absolute bg-ink" data-parallax-shift="36" style={{ left: r(90), top: r(24), width: r(310), height: r(650), borderRadius: r(48), padding: r(9) }}>

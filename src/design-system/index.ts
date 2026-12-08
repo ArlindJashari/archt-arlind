@@ -1,7 +1,7 @@
 export { cn } from "./cn";
 export { Text, DisplayXL, Display, Headline, Title, Body, Caption, Label, type TextProps } from "./components/Text";
 export { Button, buttonVariants, type ButtonProps } from "./components/Button";
-export { Logo, LogoMark, type LogoProps } from "./components/Logo";
+export { Logo, LogoMark, logoPath, type LogoProps } from "./components/Logo";
 export { MenuButton, type MenuButtonProps } from "./components/MenuButton";
 export { LinkList, type LinkListItem, type LinkListProps } from "./components/LinkList";
 export { Chip, type ChipProps } from "./components/Chip";
@@ -30,4 +30,7 @@ export { Drawer, type DrawerProps } from "./components/Drawer";
 export { Lightbox, type LightboxPhoto, type LightboxProps } from "./components/Lightbox";
 export { Eyebrow } from "./components/Eyebrow";
 export { ImageFrame } from "./components/ImageFrame";
+export { FeedItem, type FeedItemProps } from "./components/FeedItem";
+export { FeedTabs, type FeedTab } from "./components/FeedTabs";
+export { usePhone } from "./usePhone";
 export { HandNote, type HandNoteProps } from "./components/HandNote";

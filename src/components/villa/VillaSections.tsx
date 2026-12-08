@@ -221,7 +221,7 @@ export interface GalleryPhoto {
 }
 
 const Round = ({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) => (
-  <button type="button" aria-label={label} onClick={onClick} className="flex size-12 shrink-0 items-center justify-center rounded-full border border-on-image/60 text-on-image backdrop-blur-sm transition-colors duration-fast hover:bg-on-image/15">
+  <button type="button" aria-label={label} onClick={onClick} className="flex size-12 shrink-0 items-center justify-center border border-on-image/60 text-on-image backdrop-blur-sm transition-colors duration-fast hover:bg-on-image/15">
     {children}
   </button>
 );

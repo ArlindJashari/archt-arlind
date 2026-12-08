@@ -1,103 +1,123 @@
-import { conciergeOpen } from "@/lib/features";
+import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { Container, Logo, Text } from "@/design-system";
-import meadow from "@/assets/footer-meadow.jpg";
+import { conciergeOpen } from "@/lib/features";
+import { subscribe } from "@/lib/subscribe";
+import { photos } from "@/data/taste/imagery";
+import { Container, LogoMark, Text } from "@/design-system";
 
-const columns: { title: string; links: { to?: string; label: string }[] }[] = [
-  {
-    title: "Discover",
-    links: [
-      { to: "/quiz", label: "Taste quiz" },
-      { to: "/profiles", label: "The tastes" },
-      { to: "/collections", label: "Collections" },
-    ],
-  },
-  {
-    title: "Services",
-    links: [
-      ...(conciergeOpen ? [{ to: "/concierge", label: "Concierge" }] : []),
-      { to: "/contact", label: "Plan my stay" },
-      { to: "/contact?topic=property", label: "List your villa" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { to: "/philosophy", label: "Our philosophy" },
-      { to: "/contact", label: "Contact" },
-    ],
-  },
-  {
-    title: "Legal",
-    links: [
-      // No legal pages yet: listed, not linked.
-      { label: "Privacy" },
-      { label: "Terms" },
-      { label: "Cookies" },
-    ],
-  },
+/** After Soho Home: three plain columns of links beside the newsletter, then a foot row with the mark centred. */
+
+const columns: { to?: string; label: string }[][] = [
+  [
+    { to: "/philosophy", label: "Our philosophy" },
+    { to: "/journal", label: "Journal" },
+    { to: "/quiz", label: "Taste quiz" },
+    { to: "/profiles", label: "The tastes" },
+  ],
+  [
+    { to: "/collections", label: "Collections" },
+    ...(conciergeOpen ? [{ to: "/concierge", label: "Concierge" }] : []),
+    { to: "/contact", label: "Plan my stay" },
+    { to: "/contact?topic=property", label: "List your villa" },
+  ],
+  [
+    { to: "/contact", label: "Contact us" },
+    // No legal pages yet: listed, not linked.
+    { label: "Privacy" },
+    { label: "Terms" },
+    { label: "Cookies" },
+  ],
 ];
 
-// On phones each link is a comfortable target (taller, the list tighter so the column keeps its height).
-const linkClass = "inline-block w-fit text-small opacity-80 transition-opacity duration-base hover:opacity-100 max-sm:py-1.5";
+const linkClass = "inline-block py-1.5 text-small underline-offset-4 hover:underline";
+
+const Newsletter = () => {
+  const [email, setEmail] = useState("");
+  const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setState("loading");
+    try {
+      await subscribe(email.trim(), "footer");
+      setState("done");
+      setEmail("");
+    } catch {
+      setState("error");
+    }
+  };
+
+  return (
+    <div className="flex items-start gap-4 border-on-deep/15 max-lg:border-t max-lg:pt-8 lg:flex-row-reverse lg:gap-8">
+      <img src={photos.earthCourtyard.src} alt="" loading="lazy" className="size-24 shrink-0 object-cover lg:size-32" />
+      <div className="min-w-0 flex-1">
+        <Text variant="title" as="h2" tone="inherit">
+          Our newsletter
+        </Text>
+        <Text variant="small" tone="inherit" className="mt-2 max-w-xs">
+          Be the first to hear about new villas and stories from the journal.
+        </Text>
+        <form onSubmit={submit} className="mt-3 flex max-w-xs items-center gap-3 border-b border-on-deep/40 focus-within:border-on-deep">
+          <input
+            type="email"
+            required
+            autoComplete="email"
+            aria-label="Email address"
+            placeholder="Your email"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setState("idle");
+            }}
+            className="h-11 min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-on-deep/60 sm:text-small"
+          />
+          <button type="submit" disabled={state === "loading"} className="h-11 shrink-0 text-small font-semibold disabled:opacity-50">
+            Subscribe
+          </button>
+        </form>
+        <p role="status" className="mt-2 text-caption">
+          {state === "done" ? "Thank you. You're on the list." : state === "error" ? "Something went wrong. Please try again." : ""}
+        </p>
+      </div>
+    </div>
+  );
+};
 
 const Footer = () => (
-  <footer className="relative isolate overflow-hidden bg-canvas text-on-image">
-    {/* The meadow dissolves into the page colour towards the top, like distance, so the paper's edge
-        meets a soft field rather than a hard line. */}
-    <img
-      data-parallax="0.14"
-      style={{
-        objectPosition: "50% 0%",
-        maskImage: "linear-gradient(to bottom, rgb(0 0 0 / 0.15) 0%, rgb(0 0 0 / 0.55) 22%, rgb(0 0 0 / 0.9) 42%, black 60%)",
-        WebkitMaskImage: "linear-gradient(to bottom, rgb(0 0 0 / 0.15) 0%, rgb(0 0 0 / 0.55) 22%, rgb(0 0 0 / 0.9) 42%, black 60%)",
-      }}
-      src={meadow}
-      alt=""
-      aria-hidden
-      loading="lazy"
-      className="absolute inset-0 -z-10 size-full object-cover"
-    />
-    {/* Keeps white type legible over the pale grass. */}
-    <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-transparent via-deep/20 to-deep/45" />
-
-    {/* Room for the page's torn edge (TornEdge), which hangs over the top of the footer. */}
-    <div aria-hidden className="h-28 md:h-40 lg:h-48" />
-
-    <Container>
-      <div className="grid gap-12 pb-10 pt-16 md:grid-cols-[1fr_auto] md:gap-16 md:pt-20 lg:pt-24">
-        <div>
-          <Logo />
-          <Text variant="small" tone="inherit" className="mt-4 max-w-xs opacity-90">
-            Villas chosen in person for their architecture, their atmosphere and the way they make you feel.
-          </Text>
-        </div>
-
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-12 gap-y-10 sm:grid-cols-4 lg:gap-x-16">
-          {columns.map((col) => (
-            <div key={col.title}>
-              <p className="mb-3 text-small font-semibold">{col.title}</p>
-              <ul className="flex flex-col gap-2 max-sm:gap-0">
-                {col.links.map((l) => (
-                  <li key={l.label}>
-                    {l.to ? (
-                      <Link to={l.to} className={linkClass}>
-                        {l.label}
-                      </Link>
-                    ) : (
-                      <span className="text-small opacity-80">{l.label}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
+  <footer className="relative bg-deep text-on-deep">
+    <Container className="py-10">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] lg:gap-16">
+        <nav aria-label="Footer" className="grid grid-cols-3 gap-4 lg:max-w-2xl">
+          {columns.map((links, i) => (
+            <ul key={i} className="flex flex-col max-sm:[&:nth-child(2)]:items-center max-sm:[&:nth-child(2)]:text-center max-sm:[&:nth-child(3)]:items-end max-sm:[&:nth-child(3)]:text-right">
+              {links.map((l) => (
+                <li key={l.label}>
+                  {l.to ? (
+                    <Link to={l.to} className={linkClass}>
+                      {l.label}
+                    </Link>
+                  ) : (
+                    <span className="inline-block py-1.5 text-small">{l.label}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
           ))}
         </nav>
+        <Newsletter />
       </div>
 
-      <Text variant="caption" tone="inherit" className="pb-8 pt-16 text-center opacity-75 md:pt-24 lg:pt-32">
-        © 2026 archtaste. All rights reserved.
-      </Text>
+      <div className="mt-10 grid items-center gap-4 border-on-deep/15 text-center max-sm:border-t max-sm:pt-8 sm:grid-cols-3">
+        <Text variant="small" tone="inherit" className="max-sm:order-2 sm:text-left">
+          © 2026 archtaste
+        </Text>
+        <Link to="/" aria-label="archtaste home" className="flex min-h-11 items-center justify-center">
+          <LogoMark className="h-9" />
+        </Link>
+        <Text variant="small" tone="inherit" className="max-sm:order-3 sm:text-right">
+          Villas chosen in person
+        </Text>
+      </div>
     </Container>
   </footer>
 );

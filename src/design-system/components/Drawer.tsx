@@ -59,7 +59,7 @@ export const Drawer = ({ open, onClose, title, children, footer, className }: Dr
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="-mr-2 flex size-10 items-center justify-center rounded-full transition-colors duration-base hover:bg-ink/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
+            className="-mr-2 flex size-10 items-center justify-center transition-colors duration-base hover:bg-ink/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
           >
             <X className="size-5" />
           </button>

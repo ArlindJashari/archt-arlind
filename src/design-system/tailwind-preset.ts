@@ -12,6 +12,7 @@ const preset: Partial<Config> = {
       colors: {
         backdrop: channel("backdrop"),
         canvas: { DEFAULT: channel("canvas"), sunk: channel("canvas-sunk") },
+        brand: "rgb(var(--ds-brand) / <alpha-value>)",
         deep: channel("deep"),
         ink: {
           DEFAULT: channel("ink"),
@@ -32,11 +33,11 @@ const preset: Partial<Config> = {
         chip: "var(--ds-radius-chip)",
       },
       fontSize: {
-        "display-xl": ["var(--ds-text-display-xl)", { lineHeight: "0.95", letterSpacing: "-0.045em", fontWeight: "500" }],
-        display: ["var(--ds-text-display)", { lineHeight: "1", letterSpacing: "-0.035em", fontWeight: "300" }],
-        headline: ["var(--ds-text-headline)", { lineHeight: "1.05", letterSpacing: "-0.035em", fontWeight: "500" }],
-        menu: ["var(--ds-text-menu)", { lineHeight: "1.15", letterSpacing: "-0.035em", fontWeight: "600" }],
-        title: ["var(--ds-text-title)", { lineHeight: "1.25", letterSpacing: "-0.02em", fontWeight: "600" }],
+        "display-xl": ["var(--ds-text-display-xl)", { lineHeight: "1.1", letterSpacing: "0", fontWeight: "400" }],
+        display: ["var(--ds-text-display)", { lineHeight: "1.2", letterSpacing: "0", fontWeight: "400" }],
+        headline: ["var(--ds-text-headline)", { lineHeight: "1.25", letterSpacing: "0", fontWeight: "400" }],
+        menu: ["var(--ds-text-menu)", { lineHeight: "1.25", letterSpacing: "0", fontWeight: "400" }],
+        title: ["var(--ds-text-title)", { lineHeight: "1.3", letterSpacing: "0", fontWeight: "400" }],
         body: ["var(--ds-text-body)", { lineHeight: "1.55", letterSpacing: "0", fontWeight: "400" }],
         small: ["var(--ds-text-small)", { lineHeight: "1.5", letterSpacing: "0", fontWeight: "400" }],
         caption: ["var(--ds-text-caption)", { lineHeight: "1.45", letterSpacing: "0", fontWeight: "400" }],

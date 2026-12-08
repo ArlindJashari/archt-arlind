@@ -79,7 +79,7 @@ export const SubscribeForm = ({ result, answers, className }: SubscribeFormProps
   if (status === "done") {
     return (
       <div className={cn("rounded-tile bg-canvas-sunk p-6 md:p-8", className)} role="status">
-        <span className="mb-4 flex size-9 items-center justify-center rounded-full bg-ink text-canvas">
+        <span className="mb-4 flex size-9 items-center justify-center bg-ink text-canvas">
           <Check className="size-4" strokeWidth={3} />
         </span>
         <Text variant="title">You're on the list.</Text>

@@ -5,7 +5,7 @@ import { tasteArchetypes } from "@/data/villas";
 import { getTasteImage } from "@/lib/taste";
 import {
   ImageFrame, Eyebrow, HandNote, Body, Button, Caption, Chip, Container, Display, DisplayInput, DisplayXL, Dots, FeatureCard, Field, Headline, IconBadge, InlineField, Label, LinkCard, LinkList,
-  Logo, MediaTile, PinGrid, PinTile, MenuButton, MenuOverlay, NumberedList, PageHeader, Section, SectionHeader, SplitHero, Stat, StepBar, Stepper, Drawer, Lightbox, Text, TextArea, TextField, Title, ToggleChip, ChoiceCard, SelectField, cn,
+  Logo, MediaTile, PinGrid, PinTile, MenuButton, MenuOverlay, NumberedList, PageHeader, Section, SectionHeader, SplitHero, Stat, StepBar, Stepper, Drawer, Lightbox, Text, TextArea, TextField, Title, ToggleChip, ChoiceCard, SelectField, FeedItem, FeedTabs, cn,
 } from "@/design-system";
 
 const images = tasteArchetypes.map((a) => ({ name: a.name, src: getTasteImage(a.name) }));
@@ -149,7 +149,7 @@ const DesignSystem = () => {
                 </div>
               ))}
             </div>
-            <Caption className="mt-4">Typeface: Figtree. Use light (300) only for display prompts; everything else is regular, medium or semibold.</Caption>
+            <Caption className="mt-4">Typefaces: Cardo for headings (regular only), Hanken Grotesk for text and controls.</Caption>
             <p className="mt-3 inline-block -rotate-3 font-hand text-title text-ink-soft">Caveat (font-hand): only for a playful note in a margin, like the home hero's hints.</p>
             <HandNote arrow="down-right" className="mt-4">
               {"HandNote: words and a drawn arrow\n(the philosophy board's captions)"}
@@ -258,6 +258,12 @@ const DesignSystem = () => {
               {images.slice(0, 5).map((img, i) => (
                 <MediaTile key={img.name} src={img.src} title={img.name} meta={`${i + 2} villas`} ratio={[0.86, 1.12, 0.77, 1.22, 0.9][i]} width={[190, 260, 220, 250, 200][i]} />
               ))}
+            </div>
+          </Specimen>
+          <Specimen label="Phone feed: FeedTabs and FeedItem (below sm)">
+            <div className="mx-auto w-full max-w-sm px-gutter">
+              <FeedTabs label="Specimen tabs" tabs={[{ label: "All", to: "/design-system", active: true }, { label: "Disconnect", to: "/collections?feeling=disconnect" }]} />
+              <FeedItem image={images[0].src} title={images[0].name} subtitle="Lake Como, Italy" meta="From €9,500 / week" action="View villa" to="/collections" />
             </div>
           </Specimen>
           <Specimen label="Pin grid · masonry of image-only tiles; hover a tile for its caption">

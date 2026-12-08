@@ -8,6 +8,7 @@
   --ds-backdrop: 167 158 147; /* taupe behind framed stages */
   --ds-canvas: 241 236 230; /* default page surface, warm cream */
   --ds-canvas-sunk: 226 219 210; /* image placeholders, soft fills */
+  --ds-brand: 66 0 2; /* the logo mark: oxblood on the cream, peach on the dark */
   --ds-deep: 27 25 23; /* inverse surface: menu, dark sections; the warm dark of dark mode, never navy */
   --ds-night: 27 25 23; /* the warm dark of dark mode, in either theme: the villa page's dark sections */
 
@@ -44,11 +45,11 @@
   --ds-mood-strength: 0.5; /* how strong the wash is where it begins: soft */
 
   /* Radius */
-  --ds-radius-frame: clamp(18px, 2.4vw, 32px); /* framed stage corners */
-  --ds-radius-tile: clamp(10px, 1.2vw, 18px); /* images and media tiles */
-  --ds-radius-card: 14px; /* floating and content cards */
-  --ds-radius-control: 12px; /* buttons, inputs, pills inside menus */
-  --ds-radius-chip: 8px;
+  --ds-radius-frame: 0px; /* stage corners: square */
+  --ds-radius-tile: 0px; /* photographs and media tiles are square-cornered */
+  --ds-radius-card: 0px; /* floating and content cards */
+  --ds-radius-control: 0px; /* buttons, inputs, pills inside menus */
+  --ds-radius-chip: 0px;
 
   /* Layout: the home hero's frame, followed by every page. The hero was drawn on a 744 x 544 board; --ds-u is
      one board pixel at this viewport (whichever side is the limiting one), and pages run edge to edge with the
@@ -88,6 +89,7 @@
 }
 
 .dark {
+  --ds-brand: 243 197 161;
   --ds-mood-strength: 0.12;
   --ds-backdrop: 43 40 36;
   --ds-canvas: 27 25 23;
@@ -123,4 +125,13 @@
   transition:
     opacity 800ms var(--ds-ease-out),
     translate 800ms var(--ds-ease-out);
+}
+
+/* Phones: the home page's measures on every page (16px sides, a 56px header, a tighter rhythm). */
+@media (max-width: 639px) {
+  :root {
+    --ds-gutter: 16px;
+    --ds-section-y: 40px;
+    --ds-nav-h: 56px;
+  }
 }

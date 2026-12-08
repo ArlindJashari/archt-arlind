@@ -17,6 +17,19 @@ const AIConcierge = () => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  // Phones: the button steps aside while reading down, so it never covers a card's own button.
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 6) return;
+      setAway(y > 80 && y > last);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -73,7 +86,7 @@ const AIConcierge = () => {
         onClick={() => setIsOpen(!isOpen)}
         // Phones: it steps aside while the hero's results take the screen, and on a villa page, whose booking bar is
         // the one action pinned to the foot (it would otherwise sit over the gallery's arrows and the text).
-        className={`fixed bottom-6 right-6 z-nav w-14 h-14 rounded-full max-sm:[html[data-hero-searching]_&]:hidden max-lg:[html[data-booking-bar]_&]:bottom-24 max-sm:[html[data-booking-bar]_&]:hidden [html[data-menu-open]_&]:hidden bg-ink text-canvas flex items-center justify-center shadow-float hover:opacity-90 transition-all duration-base ${
+        className={`fixed bottom-6 right-6 z-nav w-14 h-14 max-sm:[html[data-hero-searching]_&]:hidden max-lg:[html[data-booking-bar]_&]:bottom-24 max-sm:[html[data-booking-bar]_&]:hidden ${away ? "max-sm:pointer-events-none max-sm:translate-y-24" : ""} [html[data-menu-open]_&]:hidden bg-ink text-canvas flex items-center justify-center shadow-float hover:opacity-90 transition-all duration-base ${
           isOpen ? "scale-0 opacity-0" : "scale-100 opacity-100"
         }`}
         aria-label="Open AI Concierge"
@@ -99,7 +112,7 @@ const AIConcierge = () => {
             <Sparkles className="w-4 h-4 text-ink" />
             <span className="text-micro uppercase text-ink-subtle">AI Concierge</span>
           </div>
-          <button onClick={() => setIsOpen(false)} className="-m-2 flex size-10 items-center justify-center rounded-full text-ink-soft hover:text-ink transition-colors" aria-label="Close AI Concierge">
+          <button onClick={() => setIsOpen(false)} className="-m-2 flex size-10 items-center justify-center text-ink-soft hover:text-ink transition-colors" aria-label="Close AI Concierge">
             <X className="w-4 h-4" />
           </button>
         </div>

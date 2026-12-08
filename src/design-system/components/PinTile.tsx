@@ -35,7 +35,7 @@ export const PinTile = ({ src, alt = "", title, meta, facts, price, tag, to, rat
       <div className="relative overflow-hidden rounded-tile bg-canvas-sunk text-on-image" style={{ aspectRatio: String(ratio) }}>
         <img src={src} alt={alt} loading={priority ? "eager" : "lazy"} className="size-full object-cover transition-transform duration-slow ease-ds-out group-hover:scale-105" />
         <div className={cn("absolute inset-0 bg-gradient-to-t from-deep/70 via-deep/10 to-transparent", hoverOnly)} />
-        {tag && <span className={cn("absolute left-3 top-3 rounded-full bg-canvas/90 px-2.5 py-1 text-micro font-semibold text-ink", hoverOnly)}>{tag}</span>}
+        {tag && <span className={cn("absolute left-3 top-3 bg-canvas/90 px-2.5 py-1 text-micro font-semibold text-ink", hoverOnly)}>{tag}</span>}
         <div className="absolute inset-x-4 bottom-4 translate-y-2 opacity-0 transition-[opacity,transform] duration-base ease-ds-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
           {facts && facts.length > 0 && <p className="line-clamp-2 text-caption leading-snug text-on-image/85">{facts.join(" · ")}</p>}
           {price && <p className="mt-1 truncate text-small font-semibold leading-snug">{price}</p>}
@@ -57,7 +57,7 @@ export const PinTile = ({ src, alt = "", title, meta, facts, price, tag, to, rat
     <img src={src} alt={alt} loading={priority ? "eager" : "lazy"} className="size-full object-cover transition-transform duration-slow ease-ds-out group-hover:scale-105" />
     <div className="absolute inset-0 bg-gradient-to-t from-deep/80 via-deep/20 to-transparent opacity-0 transition-opacity duration-base ease-ds-out group-hover:opacity-100 group-focus-visible:opacity-100" />
     {tag && (
-      <span className="absolute left-3 top-3 rounded-full bg-canvas/90 px-2.5 py-1 text-micro font-semibold text-ink opacity-0 transition-opacity duration-base ease-ds-out group-hover:opacity-100 group-focus-visible:opacity-100">
+      <span className="absolute left-3 top-3 bg-canvas/90 px-2.5 py-1 text-micro font-semibold text-ink opacity-0 transition-opacity duration-base ease-ds-out group-hover:opacity-100 group-focus-visible:opacity-100">
         {tag}
       </span>
     )}

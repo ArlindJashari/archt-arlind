@@ -13,7 +13,7 @@ export interface StepperProps {
 }
 
 const stepClass = cn(
-  "flex size-8 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors duration-base ease-ds-out",
+  "flex size-8 items-center justify-center border border-ink/15 text-ink transition-colors duration-base ease-ds-out",
   "hover:border-ink/50 disabled:pointer-events-none disabled:opacity-30",
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
 );

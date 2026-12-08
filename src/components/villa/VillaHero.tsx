@@ -118,7 +118,7 @@ export const VillaHero = ({ villa, photo, photos, onPhotos, stay, requested }: {
               <button
                 type="button"
                 onClick={openBooking}
-                className="flex h-11 items-center gap-3 rounded-full border border-ink/15 px-4 text-left text-small transition-colors duration-base ease-ds-out hover:border-ink/40"
+                className="flex h-11 items-center gap-3 border border-ink/15 px-4 text-left text-small transition-colors duration-base ease-ds-out hover:border-ink/40"
               >
                 <CalendarDays className="size-4 shrink-0 text-ink-soft" />
                 <span className="text-ink-soft">Dates</span>
@@ -127,7 +127,7 @@ export const VillaHero = ({ villa, photo, photos, onPhotos, stay, requested }: {
               <button
                 type="button"
                 onClick={openBooking}
-                className="flex h-11 items-center gap-3 rounded-full border border-ink/15 px-4 text-left text-small transition-colors duration-base ease-ds-out hover:border-ink/40"
+                className="flex h-11 items-center gap-3 border border-ink/15 px-4 text-left text-small transition-colors duration-base ease-ds-out hover:border-ink/40"
               >
                 <Users className="size-4 shrink-0 text-ink-soft" />
                 <span className="text-ink-soft">Guests</span>
@@ -138,7 +138,7 @@ export const VillaHero = ({ villa, photo, photos, onPhotos, stay, requested }: {
             </div>
 
             {phase === "requested" ? (
-              <Text as="p" variant="small" weight="semibold" className="flex h-11 items-center justify-center gap-2 rounded-full bg-ink/5">
+              <Text as="p" variant="small" weight="semibold" className="flex h-11 items-center justify-center gap-2 bg-ink/5">
                 <Check className="size-4" />
                 Request sent
               </Text>

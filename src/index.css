@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=Caveat:wght@500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300..900;1,300..900&family=Cardo:ital,wght@0,400;0,700;1,400&family=Caveat:wght@500&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -34,7 +34,7 @@
     --input: 0 0% 90%;
     --ring: 30 8% 20%;
 
-    --radius: 0.75rem;
+    --radius: 0px;
 
     --stone: 30 15% 55%;
     --sand: 38 30% 85%;
@@ -42,8 +42,8 @@
     --charcoal: 30 18% 12%;
     --warm-white: 0 0% 100%;
 
-    --font-serif: 'Figtree', system-ui, sans-serif;
-    --font-sans: 'Figtree', system-ui, sans-serif;
+    --font-serif: 'Cardo', Georgia, serif;
+    --font-sans: 'Hanken Grotesk', system-ui, sans-serif;
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 30 5.3% 26.1%;
@@ -134,4 +134,14 @@
   .font-sans {
     font-family: var(--font-sans);
   }
+}
+
+/* Headings are set in the serif at its book weight, untracked. The attribute selector outranks the weight and
+   tracking that come bundled with the type roles. */
+h1[class],
+h2[class],
+h3[class],
+.font-serif[class] {
+  font-weight: 400;
+  letter-spacing: normal;
 }

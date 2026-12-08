@@ -37,7 +37,7 @@ const AboutSection = () => (
           {/* Top row: label, then the statement starting 227 units in */}
           <div className="flex flex-col md:grid" style={{ gridTemplateColumns: `${r(227)} 1fr`, gap: r(14) }}>
             <span
-              className="w-fit self-start rounded-full bg-canvas-sunk/70 text-ink"
+              className="w-fit self-start bg-canvas-sunk/70 text-ink"
               style={{ fontSize: r(9.5), lineHeight: 1, padding: `${r(8.5)} ${r(12)}` }}
             >
               About archtaste
@@ -51,7 +51,7 @@ const AboutSection = () => (
           {/* Three cards, 272 units tall */}
           <div className="grid md:grid-cols-3" style={{ gap: r(6), marginTop: r(27) }}>
             {/* 1. The promise, with the owner CTA */}
-            <div className={cn(card, "flex flex-col")} style={{ borderRadius: r(15), padding: `${r(20)} ${r(19)} ${r(19)}`, minHeight: r(272) }}>
+            <div className={cn(card, "flex flex-col")} style={{ borderRadius: 0, padding: `${r(20)} ${r(19)} ${r(19)}`, minHeight: r(272) }}>
               <Compass aria-hidden strokeWidth={1.6} style={{ width: r(22), height: r(22) }} />
               <p style={{ fontSize: r(13), lineHeight: 18 / 13, marginTop: r(40), maxWidth: r(222) }}>
                 A curated portfolio, not a marketplace. Every villa is selected against five criteria, from its architecture to its hospitality.
@@ -77,7 +77,7 @@ const AboutSection = () => (
             </div>
 
             {/* 2. One taste, full bleed, with its name in light type */}
-            <Link to={`/collections?taste=${encodeURIComponent("Mediterranean Soul")}`} className={cn(card, "group block")} style={{ borderRadius: r(15), minHeight: r(272) }}>
+            <Link to={`/collections?taste=${encodeURIComponent("Mediterranean Soul")}`} className={cn(card, "group block")} style={{ borderRadius: 0, minHeight: r(272) }}>
               <img data-parallax src={featured.src} alt={featured.alt} loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-slow ease-ds-out group-hover:scale-105" style={{ objectPosition: featured.pos }} />
               <div aria-hidden className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-deep/35 to-transparent" />
               <p className="absolute font-light text-on-image" style={{ left: r(18), top: r(20), fontSize: r(20), lineHeight: 1.2, letterSpacing: "-0.02em" }}>
@@ -86,7 +86,7 @@ const AboutSection = () => (
             </Link>
 
             {/* 3. The journal, as a fanned stack of photos */}
-            <Link to="/journal" className={cn(card, "group flex flex-col justify-end")} style={{ borderRadius: r(15), padding: `${r(20)} ${r(19)} ${r(24)}`, minHeight: r(272) }}>
+            <Link to="/journal" className={cn(card, "group flex flex-col justify-end")} style={{ borderRadius: 0, padding: `${r(20)} ${r(19)} ${r(24)}`, minHeight: r(272) }}>
               <div aria-hidden className="absolute inset-0">
                 {fan.map((f) => {
                   const photo: Photo = photos[f.id];
@@ -102,11 +102,11 @@ const AboutSection = () => (
                         left: r(f.x - 34),
                         top: r(f.y - 44),
                         transform: `rotate(${f.rotate}deg)`,
-                        borderRadius: r(6),
+                        borderRadius: 0,
                         padding: r(3),
                       }}
                     >
-                      <div className="size-full overflow-hidden" style={{ borderRadius: r(4) }}>
+                      <div className="size-full overflow-hidden" style={{ borderRadius: 0 }}>
                         <img
                           src={photo.src}
                           alt=""

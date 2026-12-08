@@ -22,13 +22,13 @@ const calendarClasses = {
   caption_label: "text-small font-semibold",
   head_cell: "w-10 text-micro font-medium uppercase text-ink-subtle",
   cell: "relative size-10 p-0 text-center text-small focus-within:relative focus-within:z-20 [&:has([aria-selected])]:bg-ink/10 [&:has(.day-range-start)]:rounded-l-full [&:has(.day-range-end)]:rounded-r-full",
-  day: "size-10 rounded-full p-0 font-normal transition-colors duration-fast hover:bg-ink/10 aria-selected:opacity-100",
+  day: "size-10 p-0 font-normal transition-colors duration-fast hover:bg-ink/10 aria-selected:opacity-100",
   day_range_start: "day-range-start",
   day_selected: "bg-ink text-canvas hover:bg-ink hover:text-canvas focus:bg-ink focus:text-canvas",
   day_range_middle: "aria-selected:bg-transparent aria-selected:text-ink",
   day_today: "font-semibold underline underline-offset-4",
   day_disabled: "text-ink-ghost line-through hover:bg-transparent",
-  nav_button: "flex size-8 items-center justify-center rounded-full border border-ink/15 transition-colors duration-fast hover:border-ink/40",
+  nav_button: "flex size-8 items-center justify-center border border-ink/15 transition-colors duration-fast hover:border-ink/40",
 };
 
 const Stepper = ({ guests, max, onChange, tone }: { guests: number; max: number; onChange: (n: number) => void; tone: "deep" | "canvas" }) => (
@@ -38,7 +38,7 @@ const Stepper = ({ guests, max, onChange, tone }: { guests: number; max: number;
       aria-label="Fewer guests"
       disabled={guests <= 1}
       onClick={() => onChange(guests - 1)}
-      className={cn("relative flex size-8 items-center justify-center rounded-full border transition-colors duration-fast after:absolute after:-inset-1 after:content-[''] disabled:opacity-30", tone === "deep" ? "border-on-deep/20 hover:border-on-deep/50" : "border-ink/15 hover:border-ink/40")}
+      className={cn("relative flex size-8 items-center justify-center border transition-colors duration-fast after:absolute after:-inset-1 after:content-[''] disabled:opacity-30", tone === "deep" ? "border-on-deep/20 hover:border-on-deep/50" : "border-ink/15 hover:border-ink/40")}
     >
       <Minus className="size-3.5" />
     </button>
@@ -50,7 +50,7 @@ const Stepper = ({ guests, max, onChange, tone }: { guests: number; max: number;
       aria-label="More guests"
       disabled={guests >= max}
       onClick={() => onChange(guests + 1)}
-      className={cn("relative flex size-8 items-center justify-center rounded-full border transition-colors duration-fast after:absolute after:-inset-1 after:content-[''] disabled:opacity-30", tone === "deep" ? "border-on-deep/20 hover:border-on-deep/50" : "border-ink/15 hover:border-ink/40")}
+      className={cn("relative flex size-8 items-center justify-center border transition-colors duration-fast after:absolute after:-inset-1 after:content-[''] disabled:opacity-30", tone === "deep" ? "border-on-deep/20 hover:border-on-deep/50" : "border-ink/15 hover:border-ink/40")}
     >
       <Plus className="size-3.5" />
     </button>
@@ -191,7 +191,7 @@ export const BookingBar = ({ villa, state }: { villa: Villa; state: StayState })
               <button type="button" onClick={() => setRange(undefined)} disabled={!range} className="text-small font-medium underline-offset-4 hover:underline disabled:opacity-30">
                 Clear dates
               </button>
-              <button type="button" onClick={() => setOpen(false)} className="rounded-full bg-ink px-5 py-2 text-small font-semibold text-canvas transition-opacity duration-fast hover:opacity-85">
+              <button type="button" onClick={() => setOpen(false)} className=" bg-ink px-5 py-2 text-small font-semibold text-canvas transition-opacity duration-fast hover:opacity-85">
                 Done
               </button>
             </div>
@@ -200,13 +200,13 @@ export const BookingBar = ({ villa, state }: { villa: Villa; state: StayState })
         )}
 
         {/* The bar: dark glass, like the hero's card. */}
-        <div className="flex items-center gap-2 rounded-full border border-on-deep/10 bg-night/90 p-2 pl-5 text-on-deep shadow-float backdrop-blur-md md:gap-0 md:pl-7">
+        <div className="flex items-center gap-2 border border-on-deep/10 bg-night/90 p-2 pl-5 text-on-deep shadow-float backdrop-blur-md md:gap-0 md:pl-7">
           {/* Phones: the price keeps its width and the dates take what is left. */}
           <div className="shrink-0 md:w-40">{priceBlock}</div>
 
           <span aria-hidden className="mx-4 hidden h-8 w-px bg-on-deep/15 md:block" />
 
-          <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex min-w-0 flex-1 items-center gap-3 rounded-full px-3 py-1.5 text-left transition-colors duration-fast hover:bg-on-deep/10">
+          <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-1.5 text-left transition-colors duration-fast hover:bg-on-deep/10">
             <CalendarDays className="hidden size-4 shrink-0 opacity-70 sm:block" />
             <span className="min-w-0">
               <Text as="span" variant="micro" tone="inherit" className="block uppercase tracking-eyebrow opacity-60">
@@ -227,7 +227,7 @@ export const BookingBar = ({ villa, state }: { villa: Villa; state: StayState })
           <button
             type="button"
             onClick={book}
-            className="ml-auto flex shrink-0 items-center gap-2 rounded-full bg-canvas px-4 py-3 text-small font-semibold text-ink transition-opacity duration-fast hover:opacity-90 md:ml-4 md:px-6"
+            className="ml-auto flex shrink-0 items-center gap-2 bg-canvas px-4 py-3 text-small font-semibold text-ink transition-opacity duration-fast hover:opacity-90 md:ml-4 md:px-6"
           >
             {sent ? (
               <>

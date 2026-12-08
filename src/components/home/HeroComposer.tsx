@@ -228,7 +228,7 @@ export const HeroComposer = ({ query, onLine, recent, onAsking, listening }: Her
         </div>
         <div className="flex items-center gap-1">
           {step && (
-            <button type="button" onMouseDown={keepFocus} onClick={skip} className="rounded-full px-2.5 py-1 text-caption text-ink-soft transition-colors duration-fast hover:text-ink">
+            <button type="button" onMouseDown={keepFocus} onClick={skip} className=" px-2.5 py-1 text-caption text-ink-soft transition-colors duration-fast hover:text-ink">
               Skip
             </button>
           )}
@@ -255,7 +255,7 @@ export const HeroComposer = ({ query, onLine, recent, onAsking, listening }: Her
                   onMouseDown={keepFocus}
                   onClick={() => answer(p)}
                   className={cn(
-                    "group relative inline-flex h-12 animate-ds-pop items-center gap-2 overflow-hidden rounded-full px-6 text-small font-medium text-on-image",
+                    "group relative inline-flex h-12 animate-ds-pop items-center gap-2 overflow-hidden px-6 text-small font-medium text-on-image",
                     "transition-transform duration-base ease-ds-out hover:-translate-y-0.5",
                     "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
                     picked && "ring-2 ring-ink ring-offset-2 ring-offset-canvas"
@@ -288,7 +288,7 @@ export const HeroComposer = ({ query, onLine, recent, onAsking, listening }: Her
                 onMouseDown={keepFocus}
                 onClick={() => answer(p)}
                 className={cn(
-                  "inline-flex h-9 items-center rounded-full border px-4 text-small transition-colors duration-base ease-ds-out",
+                  "inline-flex h-9 items-center border px-4 text-small transition-colors duration-base ease-ds-out",
                   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
                   parts[step.id] === p ? "border-ink bg-ink text-canvas" : "border-ink/15 hover:border-ink/40"
                 )}
