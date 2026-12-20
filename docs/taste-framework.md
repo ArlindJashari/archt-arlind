@@ -45,12 +45,12 @@ The two Mediterranean scoring profiles resolve to one public identity. This keep
 
 The reveal page translates the person's vector into four readable directions:
 
-1. **Energy:** Stillness ↔ Stimulation
-2. **Connection:** Private ↔ Together
-3. **Spatial feeling:** Sheltered ↔ Expansive
-4. **Place relationship:** Rooted ↔ Exploratory
+1. **Energy:** Stillness ↔ Stimulation (PAD arousal, with novelty-seeking signals)
+2. **Emotional tone:** Restorative ↔ Expressive (a visitor-facing translation of PAD pleasure)
+3. **Spatial feeling:** Sheltered ↔ Expansive (a spatial translation of PAD dominance/control)
+4. **Place relationship:** Rooted ↔ Exploratory (place attachment versus novelty/exploration)
 
-These are product-level interpretations derived from hand-authored quiz weights. They are informed by broad ideas around affect, sensation seeking and attachment to place, but they are **not** a validated PAD, Sensation Seeking or Place Attachment instrument, and must not be marketed as a psychological assessment. The UI says plainly that the result is a creative reading of spatial taste.
+The axes are a product interpretation of ideas from the PAD affect model, sensation-seeking research and place-attachment theory. The quiz weights are hand-authored hypotheses, not a validated psychometric scale or a clinical assessment. They must not be presented as a scientifically diagnosed personality type. The reveal UI says plainly that the result is a creative reading of spatial taste.
 
 The weights are designed by hand and sanity-checked in code, not yet validated on real users. After launch, compare quiz completion, identity distribution, match engagement and booking enquiries before adjusting the weights.
 

@@ -68,19 +68,24 @@ const axis = (id: string, label: string, low: string, high: string, lowKeys: str
 };
 
 /**
- * Four readable creative dimensions derived from the visual choices.
- * These are product interpretations, not a validated PAD, sensation-seeking or clinical scale.
+ * Four visitor-facing axes translate affective valence/arousal/control into spatial language.
+ * Place relationship adds place-attachment and novelty-seeking signals. The weights are authored
+ * product hypotheses, not a validated PAD, sensation-seeking or place-attachment instrument.
  */
 export const identityAxes = (vector: TraitVector): IdentityAxis[] => [
-  axis("energy", "Energy", "Stillness", "Stimulation",
+  // PAD arousal, with sensation-seeking signals in adventure and stimulation.
+  axis("arousal", "Energy", "Stillness", "Stimulation",
     ["atmosphere:serene", "motive:restore"],
     ["atmosphere:dramatic", "atmosphere:vibrant", "motive:adventure", "motive:celebrate"], vector),
-  axis("connection", "Connection", "Private", "Together",
-    ["atmosphere:intimate", "space:enclosed"],
-    ["atmosphere:convivial", "motive:connect", "motive:celebrate"], vector),
-  axis("space", "Spatial feeling", "Sheltered", "Expansive",
+  // PAD pleasure translated into the emotional register a guest seeks from a place.
+  axis("pleasure", "Emotional tone", "Restorative", "Expressive",
+    ["atmosphere:serene", "motive:restore"],
+    ["atmosphere:convivial", "atmosphere:vibrant", "motive:celebrate", "motive:inspire"], vector),
+  // PAD dominance/control translated into a feeling of shelter versus spatial agency.
+  axis("dominance", "Spatial feeling", "Sheltered", "Expansive",
     ["space:enclosed"],
     ["space:open", "space:fluid", "space:geometric"], vector),
+  // Place attachment (rootedness) versus novelty/exploration (sensation-seeking).
   axis("place", "Place relationship", "Rooted", "Exploratory",
     ["language:historic", "language:vernacular", "material:earth", "material:stone", "landscape:countryside"],
     ["language:contemporary", "language:eclectic", "language:sculptural", "material:glass", "material:concrete", "landscape:city", "motive:explore", "motive:inspire"], vector),
