@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, Mic, Search, Square, X } from "lucide-react";
+import { ArrowRight, Mic, Pencil, Square, X } from "lucide-react";
 import { feelings, type Feeling } from "@/data/villas";
 import { photos, type PhotoId } from "@/data/taste/imagery";
 import { feelingName } from "@/components/VillaFilterFields";
@@ -13,6 +13,7 @@ import { touchScreen } from "@/lib/touch";
 import { HeroNotes } from "@/components/home/HeroNotes";
 import { HeroVoice } from "./HeroVoice";
 import { HeroFeed } from "./HeroFeed";
+import HeroQuiz from "./HeroQuiz";
 import { useSpeech } from "./useSpeech";
 import { hairlineOffset, lineStyle, longestPrompt, promptPrefix, promptWords } from "@/components/search/line";
 
@@ -306,57 +307,26 @@ const HeroSection = () => {
         className="relative flex-1 flex flex-col overflow-hidden text-[#000000] dark:text-[#fffef7]">
         <div className="relative flex flex-col flex-1" style={{ padding: "0 var(--hero-edge)" }}>
           <h1 className="sr-only">Find a villa by architectural taste</h1>
-          {/* Phones: this top piece (header, title and field) takes 40% of the screen; it gives way once searching. */}
-          <div className={cn("flex flex-col", !panelOpen && "max-sm:min-h-[calc(40svh-var(--hero-top))] max-sm:justify-center max-sm:pb-2")}>
-          {/* The line as it always read, large and in serif, above the field. It is a title, not a field. On phones it wraps and sits left, and goes once the field is open. */}
-          <div
-            aria-hidden="true"
-            onClick={() => searchRef.current?.focus({ preventScroll: true })}
-            className={cn("animate-fade-in cursor-text text-center font-serif font-light text-[#b7b1ab] dark:text-[#6f6a65] max-sm:text-left", panelOpen && "max-sm:hidden")}
-            style={{ marginTop: phone ? 0 : "var(--hero-line-mt)", containerType: "inline-size" }}
-          >
-            <div style={phone ? { fontSize: "clamp(28px, 9.4cqw, 42px)", lineHeight: 1.1, letterSpacing: "-0.03em" } : lineStyle(longestPrompt)}>
-              <span className="sm:whitespace-nowrap max-sm:text-balance" style={{ lineHeight: phone ? 1.1 : 1.05 }}>
-                {promptPrefix}{" "}
-                <span className="inline-grid align-baseline text-left">
-                  {promptWords.map(({ word }) => (
-                    <span key={word} className="invisible col-start-1 row-start-1">
-                      {word}
-                    </span>
-                  ))}
-                  <span
-                    className={`col-start-1 row-start-1 ${
-                      wordPhase === "in"
-                        ? "opacity-100 translate-y-0 transition-[opacity,transform] duration-500 ease-out"
-                        : wordPhase === "out"
-                          ? "opacity-0 -translate-y-[0.25em] transition-[opacity,transform] duration-300 ease-in"
-                          : "opacity-0 translate-y-[0.25em]"
-                    }`}
-                  >
-                    {promptWords[wordIndex].word}
-                  </span>
-                </span>
-              </span>
-            </div>
-          </div>
+          {/* The Taste Quiz, in the hero, after Soho House's opening: a framed photograph, one serif line, a few white pills.
+              Writing it instead is the white field under them. */}
+          <HeroQuiz searching={panelOpen}>
           <form
             ref={formRef}
             data-hero-search
             onSubmit={handleSubmit}
             className={cn(
-              "relative mx-auto w-full animate-fade-in cursor-text max-sm:!mt-4 sm:!mt-[calc(28*var(--u))] sm:max-w-3xl flex min-h-11 items-center gap-2 px-3 py-1.5 transition-[background-color,box-shadow] duration-base",
-              // Open, Unsplash's field turns from grey to clear with a ring around it.
-              panelOpen ? "bg-transparent ring-1 ring-[#000000]/80 dark:ring-[#fffef7]/80" : "bg-[#000000]/[0.07] dark:bg-[#fffef7]/10"
+              "relative flex min-h-14 w-full animate-fade-in cursor-text items-center gap-3 rounded-pill border bg-white py-1.5 pl-5 pr-1.5 text-black transition-colors duration-base",
+              // White in both themes (it lies on a photograph), a hairline that darkens when it is open.
+              panelOpen ? "border-black" : "border-black/15 hover:border-black/40"
             )}
             onClick={(e) => {
               if ((e.target as HTMLElement).closest("button")) return;
               searchRef.current?.focus({ preventScroll: true });
               setSearchOpen(true);
             }}
-            style={{ marginTop: "var(--hero-line-mt)", animationDelay: "0.1s", containerType: "inline-size" }}
+            style={{ animationDelay: "0.1s", containerType: "inline-size" }}
           >
-            {/* Phones: the line is Unsplash's search pill, a magnifier first. */}
-            <Search aria-hidden className="size-5 shrink-0 text-ink-soft" strokeWidth={2} />
+            <Pencil aria-hidden className="size-5 shrink-0 text-black/60" strokeWidth={1.5} />
             <div
               className={cn("relative font-light min-w-0 flex-1 !text-[16px] !font-normal !tracking-normal", !query ? "!h-6" : "")}
               // Sized for the longest prompt; a long line written in shrinks with its length, then wraps. (On phones the
@@ -396,7 +366,7 @@ const HeroSection = () => {
                     aria-label="Find a villa by architectural taste. Describe the stay you're looking for"
                     enterKeyHint="search"
                     autoComplete="off"
-                    className="col-start-1 row-start-1 block w-full resize-none overflow-hidden border-0 bg-transparent p-0 pr-[0.08em] text-left outline-none text-[#000000] dark:text-[#fffef7] [overflow-wrap:anywhere] cursor-text"
+                    className="col-start-1 row-start-1 block w-full resize-none overflow-hidden border-0 bg-transparent p-0 pr-[0.08em] text-left outline-none text-[#000000] [overflow-wrap:anywhere] cursor-text"
                     style={{ font: "inherit", letterSpacing: "inherit", lineHeight: 1.15, caretColor: query ? undefined : "transparent" }}
                   />
                 </span>
@@ -404,7 +374,7 @@ const HeroSection = () => {
                   <button
                     type="submit"
                     aria-label="Search villas"
-                    className="shrink-0 ml-[0.2em] flex items-center justify-center bg-[#000000] text-[#fffef7] dark:bg-[#fffef7] dark:text-[#000000] hover:opacity-80 transition-opacity hidden"
+                    className="shrink-0 ml-[0.2em] flex items-center justify-center bg-[#000000] text-[#fffef7] hover:opacity-80 transition-opacity hidden"
                     style={{ width: "0.9em", height: "0.9em" }}
                   >
                     <ArrowRight style={{ width: "0.4em", height: "0.4em" }} />
@@ -416,7 +386,7 @@ const HeroSection = () => {
                     type="button"
                     onClick={clearSearch}
                     aria-label="Clear the search"
-                    className="shrink-0 flex items-center justify-center text-ink-soft hover:text-[#000000] dark:hover:text-[#fffef7] transition-colors animate-fade-in ml-1 !size-8 [&>svg]:!size-[18px]"
+                    className="shrink-0 flex items-center justify-center text-black/60 hover:text-[#000000] transition-colors animate-fade-in ml-1 !size-8 [&>svg]:!size-[18px]"
                     style={{ width: "0.9em", height: "0.9em" }}
                   >
                     <X style={{ width: "0.45em", height: "0.45em" }} strokeWidth={1.5} />
@@ -427,18 +397,15 @@ const HeroSection = () => {
                 <div
                   aria-hidden="true"
                   onClick={() => searchRef.current?.focus({ preventScroll: true })}
-                  className="pointer-events-none absolute inset-0 flex items-center justify-start text-[#b7b1ab] dark:text-[#6f6a65] text-[#767676] dark:text-[#9a948e]"
+                  className="pointer-events-none absolute inset-0 flex items-center justify-start text-[#b7b1ab] text-[#767676]"
                 >
-                  <span className="whitespace-nowrap">
-                    <span className="sm:hidden">Describe your stay</span>
-                    <span className="max-sm:hidden">Describe the stay you're looking for</span>
-                  </span>
+                  <span className="whitespace-nowrap italic">Or just describe it…</span>
                 </div>
               )}
             </div>
             {/* Phones: with the search open and nothing written, the field's X closes it. */}
             {panelOpen && !query && (
-              <button type="button" onClick={clearSearch} aria-label="Close search" className="-mr-1 flex size-9 shrink-0 items-center justify-center text-ink-soft">
+              <button type="button" onClick={clearSearch} aria-label="Close search" className="-mr-1 flex size-9 shrink-0 items-center justify-center text-black/60">
                 <X className="size-5" strokeWidth={2} />
               </button>
             )}
@@ -453,13 +420,21 @@ const HeroSection = () => {
                 aria-label={speech.listening ? "Stop listening" : "Say it instead"}
                 className={cn(
                   "relative -mr-1 flex size-9 shrink-0 items-center justify-center transition-colors",
-                  speech.listening ? "bg-[#000000] text-[#fffef7] dark:bg-[#fffef7] dark:text-[#000000]" : "text-ink-soft"
+                  speech.listening ? "bg-[#000000] text-[#fffef7]" : "text-black/60"
                 )}
               >
                 {speech.listening && <span aria-hidden className="absolute inset-0 rounded-full bg-current opacity-30 motion-safe:animate-ping" />}
                 {speech.listening ? <Square className="relative size-3.5 fill-current" /> : <Mic className="size-5" strokeWidth={2} />}
               </button>
             )}
+            <button
+              type="submit"
+              aria-label="Search villas"
+              disabled={!query.trim()}
+              className="flex size-11 shrink-0 items-center justify-center rounded-pill bg-black text-white transition-opacity duration-fast hover:opacity-80 disabled:opacity-40"
+            >
+              <ArrowRight className="size-5" strokeWidth={1.5} />
+            </button>
             {/* A hairline draws out under the line while it is being written in. */}
             <span
               aria-hidden="true"
@@ -476,14 +451,14 @@ const HeroSection = () => {
             {query.length >= WARN_AT && (
               <span
                 aria-live="polite"
-                className="pointer-events-none absolute right-0 animate-fade-in text-ink-soft tabular-nums"
+                className="pointer-events-none absolute right-0 animate-fade-in text-black/60 tabular-nums"
                 style={{ bottom: `calc(-1 * ${hairlineOffset} - 1.6em)`, fontSize: text(6.5) }}
               >
                 {MAX_LINE - query.length === 0 ? "That's the longest a search can be" : `${MAX_LINE - query.length} letters left`}
               </span>
             )}
           </form>
-          </div>
+          </HeroQuiz>
 
           {/* The other way in: saying it, under the line's hairline. Shown until the villas take the screen, and
               always while listening. */}
@@ -539,23 +514,6 @@ const HeroSection = () => {
           {/* Phones and tablets: a carousel of the feelings, in place of the row of cards below. */}
           <div className="lg:hidden" style={{ marginTop: 8 }}>
             <HeroFeed vibes={vibeCards} />
-          </div>
-          <div className="no-scrollbar flex items-start overflow-x-auto max-lg:hidden" style={{ marginTop: u(27), marginInline: `calc(-1 * ${u(36)})`, padding: `0 ${u(36)}`, gap: u(8) }}>
-            {vibeCards.slice(0, 5).map((t, i) => (
-              <Link
-                key={t.id}
-                to={`/collections?feeling=${t.id}`}
-                className="group min-w-0 basis-0 animate-fade-in opacity-0"
-                style={{ flexGrow: t.size[0], animationDelay: `${0.35 + i * 0.06}s` }}
-              >
-                <div className="overflow-hidden bg-[#f0eeeb] dark:bg-[#1a1a1a]" style={{ aspectRatio: `${t.size[0]} / ${t.size[1]}` }}>
-                  <img src={t.image} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" style={{ objectPosition: t.pos }} loading={i < 5 ? "eager" : "lazy"} />
-                </div>
-                <p className="font-semibold truncate" style={{ marginTop: u(6), fontSize: text(7.5), lineHeight: 1.45 }}>
-                  {t.name}
-                </p>
-              </Link>
-            ))}
           </div>
           </div>
           </div>
