@@ -7,5 +7,10 @@
  */
 export const conciergeOpen = false;
 
+/**
+ * The floating chat button and its panel (the AI concierge) on every page. Off for now; set to true to show it again.
+ */
+export const chatWidget = false;
+
 /** Where "ask a person" leads while the concierge is paused, and what it is called. */
 export const askLink = conciergeOpen ? { to: "/concierge", label: "Ask our concierge" } : { to: "/contact", label: "Contact us" };

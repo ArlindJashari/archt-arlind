@@ -33,7 +33,7 @@ export const HeroFeed = ({ vibes }: { vibes: HeroVibe[] }) => (
         <section key={v.id} aria-labelledby={`hero-feeling-${v.id}`}>
           <div className="flex items-start justify-between gap-4 px-[var(--hero-edge)]">
             <div className="min-w-0">
-              <h2 id={`hero-feeling-${v.id}`} className="font-sans text-title font-semibold">
+              <h2 id={`hero-feeling-${v.id}`} className="text-title">
                 {v.name}
               </h2>
               <p className="mt-1 text-small text-ink-soft">{feelingIntro[v.id]}</p>
@@ -44,9 +44,9 @@ export const HeroFeed = ({ vibes }: { vibes: HeroVibe[] }) => (
           </div>
           <ul data-lenis-prevent className="no-scrollbar mt-4 flex snap-x snap-mandatory scroll-px-[var(--hero-edge)] gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain px-[var(--hero-edge)] pb-1">
             {villas.slice(0, PER_ROW).map((villa, i) => (
-              <li key={villa.id} className="w-[62vw] max-w-xs shrink-0 snap-start sm:w-[34vw]">
+              <li key={villa.id} className="w-[253px] shrink-0 snap-start sm:w-[300px]">
                 <Link to={`/villa/${villa.id}`} className="block text-ink">
-                  <span className="block aspect-[4/5] overflow-hidden bg-canvas-sunk">
+                  <span className="block aspect-square overflow-hidden bg-canvas-sunk">
                     <img src={villa.image} alt="" className="size-full object-cover" loading={i < 2 ? "eager" : "lazy"} />
                   </span>
                   <span className="mt-3 block truncate text-body font-semibold">{villa.name}</span>

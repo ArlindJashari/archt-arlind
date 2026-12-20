@@ -50,8 +50,8 @@ const WARN_AT = MAX_LINE - 40;
 // Phones follow Unsplash's mobile layout (a plain header, a pill search, tabs and a feed, a drop-down menu). These
 // measures differ there; everything else in the hero reads them, so wide screens keep the board-scaled values.
 const heroMeasures =
-  "[--hero-top:var(--ds-nav-h)] [--hero-edge:calc(36*var(--u))] [--hero-line-mt:calc(40*var(--u))] [--hero-panel-gap:8px] " +
-  "max-sm:[--hero-edge:16px] max-sm:[--hero-line-mt:8px] max-sm:[--hero-panel-gap:12px]";
+  "[--hero-top:var(--ds-nav-h)] [--hero-edge:var(--ds-gutter)] [--hero-line-mt:calc(40*var(--u))] [--hero-panel-gap:8px] " +
+  "max-sm:[--hero-line-mt:8px] max-sm:[--hero-panel-gap:12px]";
 
 const heroVars = {
   // The design system's board pixel (tokens.css), which also sets every page's gutter.
@@ -315,7 +315,7 @@ const HeroSection = () => {
             data-hero-search
             onSubmit={handleSubmit}
             className={cn(
-              "relative flex min-h-14 w-full animate-fade-in cursor-text items-center gap-3 rounded-pill border bg-white py-1.5 pl-5 pr-1.5 text-black transition-colors duration-base",
+              "relative flex min-h-11 w-full animate-fade-in cursor-text items-center gap-2 rounded-pill border bg-white py-1 pl-4 pr-1 text-black transition-colors duration-base",
               // White in both themes (it lies on a photograph), a hairline that darkens when it is open.
               panelOpen ? "border-black" : "border-black/15 hover:border-black/40"
             )}
@@ -326,9 +326,9 @@ const HeroSection = () => {
             }}
             style={{ animationDelay: "0.1s", containerType: "inline-size" }}
           >
-            <Pencil aria-hidden className="size-5 shrink-0 text-black/60" strokeWidth={1.5} />
+            <Pencil aria-hidden className="size-4 shrink-0 text-black/60" strokeWidth={1.5} />
             <div
-              className={cn("relative font-light min-w-0 flex-1 !text-[16px] !font-normal !tracking-normal", !query ? "!h-6" : "")}
+              className={cn("relative font-light min-w-0 flex-1 !text-[14px] max-lg:!text-[16px] !font-normal !tracking-normal", !query ? "!h-6" : "")}
               // Sized for the longest prompt; a long line written in shrinks with its length, then wraps. (On phones the
               // pill's own 16px text, which is also what keeps iOS from zooming in on focus.)
               style={lineStyle(Math.max(longestPrompt, query.length + 6))}
@@ -405,7 +405,7 @@ const HeroSection = () => {
             </div>
             {/* Phones: with the search open and nothing written, the field's X closes it. */}
             {panelOpen && !query && (
-              <button type="button" onClick={clearSearch} aria-label="Close search" className="-mr-1 flex size-9 shrink-0 items-center justify-center text-black/60">
+              <button type="button" onClick={clearSearch} aria-label="Close search" className="flex size-8 shrink-0 items-center justify-center text-black/60">
                 <X className="size-5" strokeWidth={2} />
               </button>
             )}
@@ -419,7 +419,7 @@ const HeroSection = () => {
                 aria-pressed={speech.listening}
                 aria-label={speech.listening ? "Stop listening" : "Say it instead"}
                 className={cn(
-                  "relative -mr-1 flex size-9 shrink-0 items-center justify-center transition-colors",
+                  "relative flex size-8 shrink-0 items-center justify-center rounded-pill transition-colors",
                   speech.listening ? "bg-[#000000] text-[#fffef7]" : "text-black/60"
                 )}
               >
@@ -431,9 +431,9 @@ const HeroSection = () => {
               type="submit"
               aria-label="Search villas"
               disabled={!query.trim()}
-              className="flex size-11 shrink-0 items-center justify-center rounded-pill bg-black text-white transition-opacity duration-fast hover:opacity-80 disabled:opacity-40"
+              className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-black text-white transition-opacity duration-fast hover:opacity-80 disabled:opacity-40"
             >
-              <ArrowRight className="size-5" strokeWidth={1.5} />
+              <ArrowRight className="size-4" strokeWidth={1.5} />
             </button>
             {/* A hairline draws out under the line while it is being written in. */}
             <span

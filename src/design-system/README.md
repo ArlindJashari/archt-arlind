@@ -54,7 +54,7 @@ Home keeps its search pill; inner pages search through the header icon. Collecti
 | `ChipRow` | One line of square 44px chips after Airbnb's category row, with an optional lead (the Filters button) and a divider; sticky under the header, centred when it fits, scrolls sideways only (Collections) | `chips` (label, to, active), `lead` |
 | `BottomSheet`, `SheetSection`, `SheetChip` | The phone's filter sheet after Unsplash (Collections): handle, close, title, Clear, 44px pills, pinned action (`rounded-sheet`, `rounded-pill`, `rounded-action`) | `title`, `onClear`, `footer` |
 | `PhotoRow` | Titled sideways row of portrait cards (330x403) on a sunk band, arrows beside the title (villa pages) | `items` (image, name, meta, to or onClick), `aside` |
-| `ListingHeader`, `ListingGrid`, `ListingCard` | Listing pages after Soho Home: centred title, then portrait cards (395x482) three to a row, name and details under each (Collections, Journal, The tastes) | `line`, `meta`, `badge`, `to` |
+| `ListingHeader`, `ListingGrid`, `ListingCard` | Listing pages after Soho Home: centred title, then square cards four to a row on a desktop (three on a tablet, two on a phone), 12px apart, name and details under each (Collections, Journal, The tastes) | `line`, `meta`, `badge`, `to` |
 | `FeedTabs` | One sideways-scrolling line of tabs, current underlined (Collections on phones) | `tabs` (label, to, active) |
 | `Dots` | Carousel pagination | `tone` image / ink |
 | `TextField`, `TextArea`, `SelectField`, `Field`, `InlineField` | Forms | `Field` wires label, hint, error and aria |

@@ -12,7 +12,7 @@ const ProfilesPage = () => {
     <PageLayout tabs={feelingTabs({ label: "Tastes", to: "/profiles", active: true })}>
       <div className="pb-section">
         <ListingHeader title="Nine ways of loving a place." lead="Most people are a blend. The quiz finds your primary taste and the one that quietly influences it." />
-        <div className="border-t border-ink/10 px-6 pt-6 max-sm:px-gutter">
+        <div className="border-t border-ink/10 px-gutter pt-6">
           <ListingGrid>
             {profiles.map((p, i) => (
               <ListingCard key={p.id} to={`/p/${p.id}`} image={photos[p.hero].src} name={p.name} meta={p.tagline} priority={i < 3} />

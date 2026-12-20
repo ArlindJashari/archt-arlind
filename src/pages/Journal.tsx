@@ -9,7 +9,7 @@ const JournalPage = () => {
   <PageLayout tabs={feelingTabs({ label: "Journal", to: "/journal", active: true })}>
     <div className="pb-section">
       <ListingHeader title="Inspiration for the architecturally minded traveller" lead="Stories about space, light, material, and the art of living well in beautiful places." />
-      <div className="border-t border-ink/10 px-6 pt-6 max-sm:px-gutter">
+      <div className="border-t border-ink/10 px-gutter pt-6">
         {phone ? (
           <div className="flex flex-col gap-6">
             {editorialArticles.map((article, i) => (

@@ -4,7 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import { ThemeProvider } from "next-themes";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { conciergeOpen } from "@/lib/features";
+import { chatWidget, conciergeOpen } from "@/lib/features";
 import Index from "./pages/Index";
 import Quiz from "./pages/Quiz";
 import Result from "./pages/Result";
@@ -63,7 +63,7 @@ const App = () => {
           <Route path="/design-system" element={<DesignSystem />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
-        <AIConcierge />
+        {chatWidget && <AIConcierge />}
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

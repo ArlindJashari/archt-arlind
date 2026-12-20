@@ -5,7 +5,7 @@ import { Text } from "./Text";
 
 /** A listing page's opening, after Soho Home: the name and a few words about it, centred. */
 export const ListingHeader = ({ title, lead, children, quietTitle }: { title: string; lead?: ReactNode; children?: ReactNode; /** Phones: the title is for screen readers only (a lit tab already shows it). */ quietTitle?: boolean }) => (
-  <header className="mx-auto max-w-2xl px-6 py-8 text-center max-sm:py-5">
+  <header className="mx-auto max-w-2xl px-gutter py-8 text-center max-sm:py-5">
     {children}
     <Text as="h1" variant="lead" balance className={cn(quietTitle && "max-sm:sr-only")}>
       {title}
@@ -18,9 +18,9 @@ export const ListingHeader = ({ title, lead, children, quietTitle }: { title: st
   </header>
 );
 
-/** Three portrait cards to a row on a desktop, two below, 24px apart. */
+/** Soho House's listing grid: four squares to a row on a desktop, three on a tablet, two on a phone, 12px apart. */
 export const ListingGrid = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <ul className={cn("grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-6 md:gap-y-12 lg:grid-cols-3", className)}>{children}</ul>
+  <ul className={cn("grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 lg:grid-cols-4", className)}>{children}</ul>
 );
 
 export interface ListingCardProps {
@@ -36,11 +36,11 @@ export interface ListingCardProps {
   className?: string;
 }
 
-/** A portrait photograph (395 by 482) with its name and details under it, left-aligned. */
+/** A square photograph with its name and details under it, left-aligned. */
 export const ListingCard = ({ image, name, line, meta, to, badge, priority, className }: ListingCardProps) => {
   const body = (
     <>
-      <span className="relative block aspect-[395/482] overflow-hidden bg-canvas-sunk">
+      <span className="relative block aspect-square overflow-hidden bg-canvas-sunk">
         <img src={image} alt="" loading={priority ? "eager" : "lazy"} className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
         {badge && (
           <Text as="span" variant="caption" className="absolute left-3 top-3 bg-canvas px-2 py-1">

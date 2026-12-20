@@ -62,7 +62,7 @@
      one board pixel at this viewport (whichever side is the limiting one), and pages run edge to edge with the
      hero's 36 of them as side padding. */
   --ds-u: max(0.95px, min(calc(100vw / 744), calc(100svh / 544)));
-  --ds-gutter: calc(36 * var(--ds-u)); /* page side padding */
+  --ds-gutter: 24px; /* page side padding, as Soho House sets it (16px on a phone) */
   --ds-section-y: clamp(64px, 9vw, 140px); /* vertical rhythm between sections */
   --ds-container: none; /* no cap: as wide as the hero */
   /* The header every page shares, as the home hero draws it: 27 board pixels from the top, a row 56 tall. */
@@ -71,7 +71,7 @@
 
   /* Type scale (fluid) */
   --ds-text-display-xl: clamp(2.75rem, 0.8rem + 5.4vw, 6.25rem);
-  --ds-text-display: clamp(1.75rem, 0.6rem + 3.4vw, 3.75rem);
+  --ds-text-display: clamp(1.75rem, 0.6rem + 3.4vw, 3.5rem); /* tops out at Soho House's 56px */
   --ds-text-headline: clamp(1.75rem, 1rem + 2.2vw, 3rem);
   --ds-text-menu: clamp(2rem, 1rem + 3.4vw, 4rem);
   --ds-text-title: 1.25rem;
@@ -80,7 +80,7 @@
   --ds-text-small: 0.875rem;
   --ds-text-caption: 0.75rem;
   --ds-text-micro: 0.6875rem;
-  --ds-text-nav: 0.875rem; /* header links */
+  --ds-text-nav: 1rem; /* header links, as Soho House sets them: 16px */
   --ds-text-banner: 0.75rem;
 
   /* Elevation: flat by default, only floating cards lift */
@@ -152,6 +152,7 @@
 @media (max-width: 1023px) {
   :root {
     --ds-strip-h: 0px;
+    --ds-nav-h: 52px; /* Soho House's compact bar */
   }
 }
 

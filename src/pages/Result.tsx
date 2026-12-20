@@ -44,7 +44,7 @@ const ResultPage = () => {
         </Caption>
       </header>
 
-      <div className="px-6 pb-12 max-sm:px-4">
+      <div className="px-gutter pb-12">
         <ListingGrid>
           {tasteQuestions.map((q, i) => {
             const choices = answersOf(profile, q.dimension)
@@ -53,7 +53,7 @@ const ResultPage = () => {
             return (
               <li key={q.dimension} className="min-w-0">
                 {/* The photographs chosen share one portrait frame; a quiet one when the question was skipped. */}
-                <div className="flex aspect-[395/482] gap-px overflow-hidden bg-canvas-sunk">
+                <div className="flex aspect-square gap-px overflow-hidden bg-canvas-sunk">
                   {choices.length ? (
                     choices.map((c) => <TastePhoto key={c.value} id={c.photo} className="h-full min-w-0 flex-1" />)
                   ) : (

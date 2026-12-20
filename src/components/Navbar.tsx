@@ -147,7 +147,7 @@ const Navbar = ({ tabs, headerRow, chipsRow }: { tabs?: FeedTab[]; /** Phones: w
           )}
         >
           {phone ? (
-            <div className="flex h-14 items-center gap-2 px-gutter">
+            <div className="flex h-[52px] items-center gap-2 px-gutter">
               <Link to="/" aria-label="archtaste home" className="flex h-11 shrink-0 items-center pr-3">
                 <LogoMark className="h-7" />
               </Link>

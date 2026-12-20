@@ -124,7 +124,7 @@ const CollectionsPage = () => {
           type="button"
           onClick={openSheet}
           aria-haspopup="dialog"
-          className="inline-flex h-11 shrink-0 items-center gap-2 border border-ink/15 px-4 text-small transition-colors duration-fast hover:border-ink/40"
+          className="inline-flex h-10 shrink-0 items-center gap-2 border border-ink/15 px-6 text-small transition-colors duration-fast hover:border-ink/40"
         >
           <SlidersHorizontal className="size-4" strokeWidth={1.5} />
           Filters
@@ -151,7 +151,7 @@ const CollectionsPage = () => {
         {/* Airbnb's row on wider screens; a phone or tablet has it in the header, beside the mark. */}
         {rowOnPage}
         {/* On a phone the lit chip names the collection, so only its line is shown. */}
-        <header className="px-6 pb-4 pt-6 max-lg:hidden">
+        <header className="px-gutter pb-4 pt-6 max-lg:hidden">
           <Text as="h1" variant="lead" balance>
             {heading}
           </Text>
@@ -180,7 +180,7 @@ const CollectionsPage = () => {
             )}
           </div>
         </div>
-        <div className="px-6 max-sm:px-gutter">
+        <div className="px-gutter">
           {/* What is chosen, each removable; the choosing happens in the Filters sheet. */}
           {chosen.length > 0 && (
             <div role="group" aria-label="Chosen filters" className="flex flex-wrap gap-2 pb-2 max-lg:hidden">

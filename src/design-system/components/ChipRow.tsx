@@ -32,7 +32,7 @@ export const ChipRow = ({
   }, [current]);
 
   return (
-    <div className={cn("flex items-center bg-canvas", docked ? "pl-gutter" : "sticky top-[var(--ds-nav-h)] z-20 pl-gutter md:pl-6", className)}>
+    <div className={cn("flex items-center bg-canvas", docked ? "pl-gutter" : "sticky top-[var(--ds-nav-h)] z-20 pl-gutter", className)}>
       {/* The lead stays put; only the chips scroll. */}
       {lead && (
         <>
@@ -41,15 +41,14 @@ export const ChipRow = ({
         </>
       )}
       <nav ref={scroller} aria-label={label} data-lenis-prevent className="no-scrollbar relative min-w-0 flex-1 overflow-x-auto overflow-y-hidden overscroll-x-contain">
-        <div className={cn("flex w-max min-w-full items-center gap-2 pr-gutter md:pr-6", docked ? "pb-3 pt-1" : "py-3")}>
+        <div className={cn("flex w-max min-w-full items-center gap-2 pr-gutter", docked ? "pb-3 pt-1" : "py-3")}>
           {chips.map((c) => (
             <Link
               key={c.to}
               to={c.to}
               aria-current={c.active ? "page" : undefined}
               className={cn(
-                "inline-flex shrink-0 items-center border px-4 text-small transition-colors duration-fast",
-                docked ? "h-10" : "h-11",
+                "inline-flex h-10 shrink-0 items-center border px-6 text-small transition-colors duration-fast",
                 c.active ? "border-ink bg-ink font-semibold text-canvas" : "border-ink/15 hover:border-ink/40"
               )}
             >

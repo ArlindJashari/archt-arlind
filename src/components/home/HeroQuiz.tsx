@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import { Text, cn } from "@/design-system";
 import { TastePhoto } from "@/components/taste/TastePhoto";
 import { tasteQuestions } from "@/data/taste/quiz";
@@ -8,11 +9,46 @@ import { answersOf, completeProfile, emptyProfile, loadQuizDraft, saveQuizDraft,
 import { track } from "@/lib/analytics";
 
 const ADVANCE_MS = 380;
+const FADE_MS = 1100;
+
+// The photograph behind each answer: the mood photographs of "What kind of space are you drawn to?", one for each,
+// never two the same within a question.
+const backdrop: Record<string, PhotoId> = {
+  sea: "rivieraPool",
+  mountains: "rockPool",
+  countryside: "earthCourtyard",
+  city: "gardenLounge",
+  minimalist: "aerialPool",
+  traditional: "earthCourtyard",
+  contemporary: "gardenLounge",
+  organic: "rockPool",
+  "warm-natural": "gardenLounge",
+  rustic: "earthCourtyard",
+  "modern-refined": "aerialPool",
+  eclectic: "slowAfternoon",
+  "quiet-secluded": "desertNight",
+  "social-lively": "rivieraPool",
+  romantic: "lanternSupper",
+  adventurous: "safariTent",
+  relaxation: "aerialPool",
+  exploration: "safariTent",
+  wellness: "rockPool",
+  adventure: "desertNight",
+  "private-villa": "rivieraPool",
+  "boutique-hotel": "slowAfternoon",
+  "cabin-chalet": "earthCourtyard",
+  "architectural-stay": "desertNight",
+  "private-pool": "aerialPool",
+  "spa-wellness": "gardenLounge",
+  views: "rivieraPool",
+  architecture: "desertNight",
+};
+const backdropOf = (value: string): PhotoId => backdrop[value] ?? "rivieraPool";
 
 /**
  * The home page's opening, after Soho House's: a photograph in a frame under the header, one large serif line over it
- * in white, a few small white pills. Here the line is the Taste Quiz's question and the pills are its answers (a tap
- * answers and moves on; the photograph behind follows the answer under the finger). Under them, a white field to write
+ * in white, a few small white buttons. Here the line is the Taste Quiz's question and the pills are its answers (a tap
+ * answers and moves on; the photograph behind follows the answer under the finger). Low in the frame, a white field to write
  * it instead (the `children`). It keeps the same draft as /quiz/play. Once the field is used (`searching`) the frame
  * gives way to the results, and the field stays where it is, so it keeps its focus.
  */
@@ -27,22 +63,33 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
   const [step, setStep] = useState(start.step);
   const [picked, setPicked] = useState<string | null>(null);
   const [hover, setHover] = useState<PhotoId | null>(null);
+  // The photographs on the frame, oldest first: a new one fades in over the one before it, so the picture never dips.
+  const layerId = useRef(0);
+  const [layers, setLayers] = useState<{ id: PhotoId; n: number }[]>(() => [{ id: backdropOf(tasteQuestions[start.step].choices[0].value), n: 0 }]);
   const timer = useRef<number>();
   const started = useRef(start.step > 0);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  // Warm the next question's photographs so the change never shows empty frames.
+  // Warm this and the next question's photographs, so a hover never waits for one to load.
   useEffect(() => {
-    tasteQuestions[step + 1]?.choices.forEach((c) => {
-      const img = new Image();
-      img.src = photos[c.photo].src;
-    });
+    [tasteQuestions[step], tasteQuestions[step + 1]].forEach((question) =>
+      question?.choices.forEach((c) => {
+        const img = new Image();
+        img.src = photos[backdropOf(c.value)].src;
+      })
+    );
   }, [step]);
 
   const q = tasteQuestions[step];
   const last = step === tasteQuestions.length - 1;
-  const lit = picked ? q.choices.find((c) => c.value === picked)!.photo : (hover ?? q.choices[0].photo);
+  const lit = picked ? backdropOf(picked) : (hover ?? backdropOf(q.choices[0].value));
+
+  useEffect(() => {
+    setLayers((prev) => (prev[prev.length - 1]?.id === lit ? prev : [...prev.slice(-1), { id: lit, n: ++layerId.current }]));
+    const t = window.setTimeout(() => setLayers((prev) => prev.slice(-1)), FADE_MS + 100);
+    return () => window.clearTimeout(t);
+  }, [lit]);
 
   const go = (next: TasteProfile) => {
     track("quiz_answer", { question: q.dimension, step: step + 1, answers: answersOf(next, q.dimension).length, from: "hero" });
@@ -88,21 +135,16 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
       aria-label="Taste quiz"
       className={cn(
         "relative isolate flex flex-col items-center",
-        // Soho's frame: inset from the page's edges, the photograph running to its own.
-        !searching && "-mx-[calc(var(--hero-edge)-12px)] min-h-[calc(100svh-var(--hero-top)-12px)] justify-center overflow-hidden bg-night px-4 py-20 text-center text-on-image max-lg:min-h-[calc(100svh-var(--hero-top)-5rem)]"
+        // Soho's frame: a gutter in from the page's edges, from the header down to the foot of the screen.
+        !searching && "min-h-[calc(100svh-var(--hero-top))] justify-center overflow-hidden bg-night px-4 py-20 text-center text-on-image max-lg:min-h-[calc(100svh-var(--hero-top)-4rem)]"
       )}
-      style={{ marginTop: searching ? "var(--hero-line-mt)" : 12 }}
+      style={{ marginTop: searching ? "var(--hero-line-mt)" : 0 }}
     >
       {!searching && (
         <>
-          {/* Every answer's photograph is laid under the frame; the one under the finger is the one shown. */}
-          {q.choices.map((c) => (
-            <TastePhoto
-              key={`${q.dimension}-${c.value}`}
-              id={c.photo}
-              eager={step === 0}
-              className={cn("absolute inset-0 -z-20 transition-opacity duration-slow ease-ds-out", lit === c.photo ? "opacity-100" : "opacity-0")}
-            />
+          {/* The photograph under the finger fades in over the last one, slowly, with the smallest settling of its scale. */}
+          {layers.map((l, i) => (
+            <TastePhoto key={l.n} id={l.id} eager className={cn("absolute inset-0 -z-20", i > 0 && layers.length > 1 && "hero-photo-in")} />
           ))}
           <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-night/35 via-night/25 to-night/55" />
 
@@ -135,16 +177,17 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
                     type="button"
                     aria-pressed={on}
                     onClick={() => choose(c.value)}
-                    onMouseEnter={() => setHover(c.photo)}
+                    onMouseEnter={() => setHover(backdropOf(c.value))}
                     onMouseLeave={() => setHover(null)}
-                    onFocus={() => setHover(c.photo)}
+                    onFocus={() => setHover(backdropOf(c.value))}
                     onBlur={() => setHover(null)}
                     className={cn(
-                      "h-11 rounded-pill bg-canvas/95 px-6 text-small font-semibold text-black outline-none transition-[background-color,opacity] duration-fast hover:bg-white focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-night",
+                      "group inline-flex h-10 cursor-pointer items-center gap-2 bg-[#f0eeeb] pl-6 pr-4 text-small font-bold text-[#121212] outline-none transition-[background-color,color,opacity,transform] duration-fast hover:bg-[#121212] hover:text-white active:scale-[0.98] focus-visible:bg-[#121212] focus-visible:text-white focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-night",
                       picked && !on && "opacity-50"
                     )}
                   >
                     {c.label}
+                    <ArrowRight aria-hidden className="size-4 opacity-50 transition-[opacity,transform] duration-fast group-hover:translate-x-0.5 group-hover:opacity-100 group-focus-visible:opacity-100" strokeWidth={1.5} />
                   </button>
                 );
               })}
@@ -159,7 +202,8 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
         </>
       )}
 
-      <div className={cn("w-full max-w-xl", !searching && "mt-8")}>{children}</div>
+      {/* The field sits low in the frame, like a chat composer, and returns to the flow once it is used. */}
+      <div className={cn("max-w-xl", searching ? "w-full" : "absolute inset-x-4 bottom-6 mx-auto max-sm:bottom-20 md:bottom-8")}>{children}</div>
     </section>
   );
 };

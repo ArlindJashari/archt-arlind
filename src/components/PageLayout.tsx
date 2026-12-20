@@ -12,7 +12,7 @@ const PageLayout = ({ children, tabs, headerRow, chipsRow }: { children: ReactNo
   const { pathname } = useLocation();
   const bare = pathname.startsWith("/villa/");
   return (
-    <div className={cn("flex min-h-screen flex-col bg-canvas text-ink", !bare && "max-lg:pb-[calc(4rem+env(safe-area-inset-bottom))]", !bare && tabs && "max-lg:[--ds-nav-h:104px]", chipsRow && "max-lg:[--ds-nav-h:112px]")}>
+    <div className={cn("flex min-h-screen flex-col bg-canvas text-ink", !bare && "max-lg:pb-[calc(4rem+env(safe-area-inset-bottom))]", !bare && tabs && "max-lg:[--ds-nav-h:100px]", chipsRow && "max-lg:[--ds-nav-h:108px]")}>
       <Navbar tabs={tabs} headerRow={headerRow} chipsRow={chipsRow} />
       <main className="relative z-10 flex-1 bg-canvas pt-[var(--ds-nav-h)]">
         {children}
