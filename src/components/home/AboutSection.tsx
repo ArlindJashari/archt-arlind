@@ -1,13 +1,15 @@
-import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, BadgeCheck, Compass, MessageCircle, Ruler } from "lucide-react";
 import { photos, type Photo, type PhotoId } from "@/data/taste/imagery";
 import { Button, Container, cn } from "@/design-system";
 
-// Measured from the reference: the content is drawn on an 850-unit-wide board. --r is one board unit,
-// so every size and position below keeps the reference's proportions at any width (never below 1px).
+// Measured from the reference: the content is drawn on an 850-unit-wide board. --r is one board unit, so every
+// size and position below keeps the reference's proportions from `md` up. On a phone the cards stack, so a unit is
+// a plain pixel (and the fanned photos, --rf, a little larger), with type floored to sizes that read on a phone.
 const r = (n: number) => `calc(${n} * var(--r))`;
-const boardVars = { "--r": "max(1px, calc(100cqw / 850))" } as CSSProperties;
+const rf = (n: number) => `calc(${n} * var(--rf))`;
+const read = (n: number, floor: number) => `max(${floor}px, ${r(n)})`;
+const board = "[--r:1px] [--rf:1.4px] md:[--r:max(1px,calc(100cqw/850))] md:[--rf:var(--r)]";
 
 // Warm, golden-hour photography only: it sets the mood of the whole section.
 const featured = photos.rivieraPool;
@@ -33,32 +35,32 @@ const AboutSection = () => (
   <section className="bg-canvas text-ink">
     <Container>
       <div style={{ containerType: "inline-size" }}>
-        <div style={{ ...boardVars, paddingTop: r(40), paddingBottom: r(45) }}>
+        <div className={board} style={{ paddingTop: r(40), paddingBottom: r(45) }}>
           {/* Top row: label, then the statement starting 227 units in */}
           <div className="flex flex-col md:grid" style={{ gridTemplateColumns: `${r(227)} 1fr`, gap: r(14) }}>
             <span
               className="w-fit self-start bg-canvas-sunk/70 text-ink"
-              style={{ fontSize: r(9.5), lineHeight: 1, padding: `${r(8.5)} ${r(12)}` }}
+              style={{ fontSize: read(9.5, 12), lineHeight: 1, padding: `${r(8.5)} ${r(12)}` }}
             >
               About archtaste
             </span>
-            <h2 className="font-normal" style={{ fontSize: r(30), lineHeight: 1.13, letterSpacing: "-0.03em", marginTop: r(7) }}>
+            <h2 className="font-normal" style={{ fontSize: read(30, 26), lineHeight: 1.13, letterSpacing: "-0.03em", marginTop: r(7) }}>
               We visit every villa in person and choose it for its architecture,{" "}
               <span className="text-ink-soft">its atmosphere and the way it makes you feel.</span>
             </h2>
           </div>
 
           {/* Three cards, 272 units tall */}
-          <div className="grid md:grid-cols-3" style={{ gap: r(6), marginTop: r(27) }}>
+          <div className="grid [--mh:17rem] md:grid-cols-3 md:[--mh:calc(272*var(--r))]" style={{ gap: r(6), marginTop: r(27) }}>
             {/* 1. The promise, with the owner CTA */}
-            <div className={cn(card, "flex flex-col")} style={{ borderRadius: 0, padding: `${r(20)} ${r(19)} ${r(19)}`, minHeight: r(272) }}>
+            <div className={cn(card, "flex flex-col")} style={{ borderRadius: 0, padding: `${r(20)} ${r(19)} ${r(19)}`, minHeight: "var(--mh)" }}>
               <Compass aria-hidden strokeWidth={1.6} style={{ width: r(22), height: r(22) }} />
-              <p style={{ fontSize: r(13), lineHeight: 18 / 13, marginTop: r(40), maxWidth: r(222) }}>
+              <p className="md:max-w-[calc(222*var(--r))]" style={{ fontSize: read(13, 16), lineHeight: 18 / 13, marginTop: r(40) }}>
                 A curated portfolio, not a marketplace. Every villa is selected against five criteria, from its architecture to its hospitality.
               </p>
-              <ul className="flex" style={{ marginTop: r(21), gap: r(14) }}>
+              <ul className="flex flex-wrap" style={{ marginTop: r(21), columnGap: r(14), rowGap: 8 }}>
                 {features.map(({ icon: Icon, label }) => (
-                  <li key={label} className="flex items-start gap-1.5 text-caption text-ink-soft" style={{ maxWidth: r(82) }}>
+                  <li key={label} className="flex items-start gap-1.5 text-caption text-ink-soft md:max-w-[calc(82*var(--r))]">
                     <Icon aria-hidden className="mt-px size-3.5 shrink-0 text-ink" strokeWidth={1.6} />
                     {label}
                   </li>
@@ -77,16 +79,16 @@ const AboutSection = () => (
             </div>
 
             {/* 2. One taste, full bleed, with its name in light type */}
-            <Link to={`/collections?taste=${encodeURIComponent("Mediterranean Soul")}`} className={cn(card, "group block")} style={{ borderRadius: 0, minHeight: r(272) }}>
+            <Link to={`/collections?taste=${encodeURIComponent("Mediterranean Soul")}`} className={cn(card, "group block")} style={{ borderRadius: 0, minHeight: "var(--mh)" }}>
               <img data-parallax src={featured.src} alt={featured.alt} loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-slow ease-ds-out group-hover:scale-105" style={{ objectPosition: featured.pos }} />
               <div aria-hidden className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-deep/35 to-transparent" />
-              <p className="absolute font-light text-on-image" style={{ left: r(18), top: r(20), fontSize: r(20), lineHeight: 1.2, letterSpacing: "-0.02em" }}>
+              <p className="absolute font-light text-on-image" style={{ left: r(18), top: r(20), fontSize: read(20, 22), lineHeight: 1.2, letterSpacing: "-0.02em" }}>
                 Mediterranean Soul
               </p>
             </Link>
 
             {/* 3. The journal, as a fanned stack of photos */}
-            <Link to="/journal" className={cn(card, "group flex flex-col justify-end")} style={{ borderRadius: 0, padding: `${r(20)} ${r(19)} ${r(24)}`, minHeight: r(272) }}>
+            <Link to="/journal" className={cn(card, "group flex flex-col justify-end max-md:[--mh:23rem]")} style={{ borderRadius: 0, padding: `${r(20)} ${r(19)} ${r(24)}`, minHeight: "var(--mh)" }}>
               <div aria-hidden className="absolute inset-0">
                 {fan.map((f) => {
                   const photo: Photo = photos[f.id];
@@ -97,10 +99,10 @@ const AboutSection = () => (
                       data-parallax-rotate={f.turn || undefined}
                       className="absolute overflow-hidden bg-canvas shadow-float transition-transform duration-slow ease-ds-out group-hover:-translate-y-1"
                       style={{
-                        width: r(68),
-                        height: r(88),
-                        left: r(f.x - 34),
-                        top: r(f.y - 44),
+                        width: rf(68),
+                        height: rf(88),
+                        left: rf(f.x - 34),
+                        top: rf(f.y - 44),
                         transform: `rotate(${f.rotate}deg)`,
                         borderRadius: 0,
                         padding: r(3),
@@ -119,7 +121,7 @@ const AboutSection = () => (
                   );
                 })}
               </div>
-              <p className="relative" style={{ fontSize: r(13), lineHeight: 18 / 13, maxWidth: r(240) }}>
+              <p className="relative md:max-w-[calc(240*var(--r))]" style={{ fontSize: read(13, 16), lineHeight: 18 / 13 }}>
                 Stories about space, light and the art of staying well, from our journal.
               </p>
             </Link>

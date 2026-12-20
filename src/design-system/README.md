@@ -51,6 +51,7 @@ Home keeps its search pill; inner pages search through the header icon. Collecti
 | `TornEdge` | Torn-paper bottom edge for page content; hang it at `absolute inset-x-0 top-full` | Not used at present (the footer is a plain dark band) |
 | `FeatureCard` | Thumbnail, title, copy, action | `variant` floating / flat |
 | `FeedItem` | One entry of the phone feed: edge-to-edge 4:3 photo, then title, subtitle and meta with an arrow; the whole entry is the link. Phones only (pick with `usePhone`); sits directly in a `Container` | `meta`, `to`, `badge` |
+| `ChipRow` | One line of square 44px chips after Airbnb's category row, with an optional lead (the Filters button) and a divider; sticky under the header, centred when it fits, scrolls sideways only (Collections) | `chips` (label, to, active), `lead` |
 | `BottomSheet`, `SheetSection`, `SheetChip` | The phone's filter sheet after Unsplash (Collections): handle, close, title, Clear, 44px pills, pinned action (`rounded-sheet`, `rounded-pill`, `rounded-action`) | `title`, `onClear`, `footer` |
 | `PhotoRow` | Titled sideways row of portrait cards (330x403) on a sunk band, arrows beside the title (villa pages) | `items` (image, name, meta, to or onClick), `aside` |
 | `ListingHeader`, `ListingGrid`, `ListingCard` | Listing pages after Soho Home: centred title, then portrait cards (395x482) three to a row, name and details under each (Collections, Journal, The tastes) | `line`, `meta`, `badge`, `to` |

@@ -15,7 +15,7 @@ export interface BottomSheetProps {
 }
 
 /**
- * The phone's sheet from the bottom, after Unsplash's "Filter & Sort": a handle, close and clear beside a centred
+ * The phone's sheet from the bottom, after Unsplash's "Filter & Sort" (a centred dialog from `md`): a handle, close and clear beside a centred
  * title, a scrolling body and a pinned action. Mounted while open; closes on Escape, the scrim and the cross.
  */
 export const BottomSheet = ({ onClose, title, onClear, canClear, children, footer }: BottomSheetProps) => {
@@ -43,7 +43,7 @@ export const BottomSheet = ({ onClose, title, onClear, canClear, children, foote
   const corner = "flex min-h-11 min-w-11 items-center text-body disabled:opacity-30";
 
   return createPortal(
-    <div className="fixed inset-0 z-overlay flex flex-col justify-end">
+    <div className="fixed inset-0 z-overlay flex flex-col justify-end md:items-center md:justify-center">
       <div onClick={onClose} className="absolute inset-0 animate-fade-in bg-night/40" />
       <div
         ref={panel}
@@ -51,9 +51,9 @@ export const BottomSheet = ({ onClose, title, onClear, canClear, children, foote
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="relative flex max-h-[90dvh] animate-ds-rise flex-col rounded-t-sheet bg-canvas text-ink outline-none"
+        className="relative flex max-h-[90dvh] w-full animate-ds-rise flex-col rounded-t-sheet bg-canvas text-ink outline-none md:max-h-[85dvh] md:max-w-lg md:rounded-sheet"
       >
-        <span aria-hidden className="mx-auto mt-2 h-1 w-12 shrink-0 rounded-pill bg-ink/20" />
+        <span aria-hidden className="mx-auto mt-2 h-1 w-12 shrink-0 rounded-pill bg-ink/20 md:hidden" />
         <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center px-4 py-2">
           <button type="button" onClick={onClose} aria-label="Close" className={corner}>
             <X className="size-6" strokeWidth={1.5} />

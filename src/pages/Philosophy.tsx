@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import BottomNav from "@/components/BottomNav";
 import dockDive from "@/assets/letter-dock-dive.jpg";
 import ponyRiver from "@/assets/letter-pony-river.jpg";
 import arrivalDogs from "@/assets/letter-arrival-dogs.jpg";
@@ -327,6 +328,7 @@ const PhilosophyPage = () => {
         </div>
       </div>
 
+      <BottomNav />
     </div>
   );
 };

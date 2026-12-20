@@ -12,7 +12,7 @@ import { clearRecentSearches, recentSearches, rememberSearch } from "@/lib/recen
 import { touchScreen } from "@/lib/touch";
 import { HeroNotes } from "@/components/home/HeroNotes";
 import { HeroVoice } from "./HeroVoice";
-import { HeroFeed, HeroTabs } from "./HeroFeed";
+import { HeroFeed } from "./HeroFeed";
 import { useSpeech } from "./useSpeech";
 import { hairlineOffset, lineStyle, longestPrompt, promptPrefix, promptWords } from "@/components/search/line";
 
@@ -49,7 +49,7 @@ const WARN_AT = MAX_LINE - 40;
 // Phones follow Unsplash's mobile layout (a plain header, a pill search, tabs and a feed, a drop-down menu). These
 // measures differ there; everything else in the hero reads them, so wide screens keep the board-scaled values.
 const heroMeasures =
-  "[--hero-top:var(--ds-nav-h)] [--hero-edge:calc(36*var(--u))] [--hero-line-mt:calc(40*var(--u))] [--hero-panel-gap:calc(28*var(--u))] " +
+  "[--hero-top:var(--ds-nav-h)] [--hero-edge:calc(36*var(--u))] [--hero-line-mt:calc(40*var(--u))] [--hero-panel-gap:8px] " +
   "max-sm:[--hero-edge:16px] max-sm:[--hero-line-mt:8px] max-sm:[--hero-panel-gap:12px]";
 
 const heroVars = {
@@ -306,14 +306,47 @@ const HeroSection = () => {
         className="relative flex-1 flex flex-col overflow-hidden text-[#000000] dark:text-[#fffef7]">
         <div className="relative flex flex-col flex-1" style={{ padding: "0 var(--hero-edge)" }}>
           <h1 className="sr-only">Find a villa by architectural taste</h1>
+          {/* Phones: this top piece (header, title and field) takes 40% of the screen; it gives way once searching. */}
+          <div className={cn("flex flex-col", !panelOpen && "max-sm:min-h-[calc(40svh-var(--hero-top))] max-sm:justify-center max-sm:pb-2")}>
+          {/* The line as it always read, large and in serif, above the field. It is a title, not a field. On phones it wraps and sits left, and goes once the field is open. */}
+          <div
+            aria-hidden="true"
+            onClick={() => searchRef.current?.focus({ preventScroll: true })}
+            className={cn("animate-fade-in cursor-text text-center font-serif font-light text-[#b7b1ab] dark:text-[#6f6a65] max-sm:text-left", panelOpen && "max-sm:hidden")}
+            style={{ marginTop: phone ? 0 : "var(--hero-line-mt)", containerType: "inline-size" }}
+          >
+            <div style={phone ? { fontSize: "clamp(28px, 9.4cqw, 42px)", lineHeight: 1.1, letterSpacing: "-0.03em" } : lineStyle(longestPrompt)}>
+              <span className="sm:whitespace-nowrap max-sm:text-balance" style={{ lineHeight: phone ? 1.1 : 1.05 }}>
+                {promptPrefix}{" "}
+                <span className="inline-grid align-baseline text-left">
+                  {promptWords.map(({ word }) => (
+                    <span key={word} className="invisible col-start-1 row-start-1">
+                      {word}
+                    </span>
+                  ))}
+                  <span
+                    className={`col-start-1 row-start-1 ${
+                      wordPhase === "in"
+                        ? "opacity-100 translate-y-0 transition-[opacity,transform] duration-500 ease-out"
+                        : wordPhase === "out"
+                          ? "opacity-0 -translate-y-[0.25em] transition-[opacity,transform] duration-300 ease-in"
+                          : "opacity-0 translate-y-[0.25em]"
+                    }`}
+                  >
+                    {promptWords[wordIndex].word}
+                  </span>
+                </span>
+              </span>
+            </div>
+          </div>
           <form
             ref={formRef}
             data-hero-search
             onSubmit={handleSubmit}
             className={cn(
-              "relative animate-fade-in cursor-text max-sm:flex max-sm:min-h-11 max-sm:items-center max-sm:gap-2 max-sm:px-3 max-sm:py-1.5 max-sm:transition-[background-color,box-shadow] max-sm:duration-base",
+              "relative mx-auto w-full animate-fade-in cursor-text max-sm:!mt-4 sm:!mt-[calc(28*var(--u))] sm:max-w-3xl flex min-h-11 items-center gap-2 px-3 py-1.5 transition-[background-color,box-shadow] duration-base",
               // Open, Unsplash's field turns from grey to clear with a ring around it.
-              panelOpen ? "max-sm:bg-transparent max-sm:ring-1 max-sm:ring-[#000000]/80 max-sm:dark:ring-[#fffef7]/80" : "max-sm:bg-[#000000]/[0.07] max-sm:dark:bg-[#fffef7]/10"
+              panelOpen ? "bg-transparent ring-1 ring-[#000000]/80 dark:ring-[#fffef7]/80" : "bg-[#000000]/[0.07] dark:bg-[#fffef7]/10"
             )}
             onClick={(e) => {
               if ((e.target as HTMLElement).closest("button")) return;
@@ -323,20 +356,20 @@ const HeroSection = () => {
             style={{ marginTop: "var(--hero-line-mt)", animationDelay: "0.1s", containerType: "inline-size" }}
           >
             {/* Phones: the line is Unsplash's search pill, a magnifier first. */}
-            <Search aria-hidden className="size-5 shrink-0 text-ink-soft sm:hidden" strokeWidth={2} />
+            <Search aria-hidden className="size-5 shrink-0 text-ink-soft" strokeWidth={2} />
             <div
-              className={cn("relative font-light sm:font-serif max-sm:min-w-0 max-sm:flex-1 max-sm:!text-[16px] max-sm:!font-normal max-sm:!tracking-normal", !query ? "h-[2.2em] sm:h-[1em] max-sm:!h-6" : "")}
+              className={cn("relative font-light min-w-0 flex-1 !text-[16px] !font-normal !tracking-normal", !query ? "!h-6" : "")}
               // Sized for the longest prompt; a long line written in shrinks with its length, then wraps. (On phones the
               // pill's own 16px text, which is also what keeps iOS from zooming in on focus.)
               style={lineStyle(Math.max(longestPrompt, query.length + 6))}
             >
-              <div className={cn("flex justify-center max-sm:justify-start", query ? "items-center" : "absolute inset-0 items-start sm:items-center max-sm:items-center")}>
+              <div className={cn("flex justify-start", query ? "items-center" : "absolute inset-0 items-center")}>
                 {/* Empty: the line spans the width. Typing: it shrinks to the text (wrapping when long), the buttons right after
                     it. On phones the text takes the full width, kept clear of the × in its corner; the keyboard's Search key
                     and "Show N villas" (pinned to the bottom of the screen) do the searching. */}
-                <span className={`relative inline-grid min-w-0 ${query ? "max-w-[calc(100%-2.2em)] max-sm:max-w-full" : "w-full"}`}>
+                <span className={`relative inline-grid min-w-0 ${query ? "min-w-0 flex-1" : "w-full"}`}>
                   {/* An invisible copy of the text sizes the field, so it grows a line at a time as the text wraps. */}
-                  <span aria-hidden="true" className="invisible col-start-1 row-start-1 whitespace-pre-wrap pr-[0.08em] text-center max-sm:text-left [overflow-wrap:anywhere]" style={{ lineHeight: 1.15 }}>
+                  <span aria-hidden="true" className="invisible col-start-1 row-start-1 whitespace-pre-wrap pr-[0.08em] text-left [overflow-wrap:anywhere]" style={{ lineHeight: 1.15 }}>
                     {query || " "}
                   </span>
                   <textarea
@@ -363,7 +396,7 @@ const HeroSection = () => {
                     aria-label="Find a villa by architectural taste. Describe the stay you're looking for"
                     enterKeyHint="search"
                     autoComplete="off"
-                    className="col-start-1 row-start-1 block w-full resize-none overflow-hidden border-0 bg-transparent p-0 pr-[0.08em] text-center max-sm:text-left outline-none text-[#000000] dark:text-[#fffef7] [overflow-wrap:anywhere] cursor-text"
+                    className="col-start-1 row-start-1 block w-full resize-none overflow-hidden border-0 bg-transparent p-0 pr-[0.08em] text-left outline-none text-[#000000] dark:text-[#fffef7] [overflow-wrap:anywhere] cursor-text"
                     style={{ font: "inherit", letterSpacing: "inherit", lineHeight: 1.15, caretColor: query ? undefined : "transparent" }}
                   />
                 </span>
@@ -371,7 +404,7 @@ const HeroSection = () => {
                   <button
                     type="submit"
                     aria-label="Search villas"
-                    className="shrink-0 ml-[0.2em] flex items-center justify-center bg-[#000000] text-[#fffef7] dark:bg-[#fffef7] dark:text-[#000000] hover:opacity-80 transition-opacity max-sm:hidden"
+                    className="shrink-0 ml-[0.2em] flex items-center justify-center bg-[#000000] text-[#fffef7] dark:bg-[#fffef7] dark:text-[#000000] hover:opacity-80 transition-opacity hidden"
                     style={{ width: "0.9em", height: "0.9em" }}
                   >
                     <ArrowRight style={{ width: "0.4em", height: "0.4em" }} />
@@ -383,7 +416,7 @@ const HeroSection = () => {
                     type="button"
                     onClick={clearSearch}
                     aria-label="Clear the search"
-                    className="shrink-0 ml-[0.1em] flex items-center justify-center text-ink-soft hover:text-[#000000] dark:hover:text-[#fffef7] transition-colors animate-fade-in max-sm:ml-1 max-sm:!size-8 max-sm:[&>svg]:!size-[18px]"
+                    className="shrink-0 flex items-center justify-center text-ink-soft hover:text-[#000000] dark:hover:text-[#fffef7] transition-colors animate-fade-in ml-1 !size-8 [&>svg]:!size-[18px]"
                     style={{ width: "0.9em", height: "0.9em" }}
                   >
                     <X style={{ width: "0.45em", height: "0.45em" }} strokeWidth={1.5} />
@@ -394,40 +427,18 @@ const HeroSection = () => {
                 <div
                   aria-hidden="true"
                   onClick={() => searchRef.current?.focus({ preventScroll: true })}
-                  className="pointer-events-none absolute inset-0 flex items-start sm:items-center justify-center max-sm:items-center max-sm:justify-start text-[#b7b1ab] dark:text-[#6f6a65] max-sm:text-[#767676] max-sm:dark:text-[#9a948e]"
+                  className="pointer-events-none absolute inset-0 flex items-center justify-start text-[#b7b1ab] dark:text-[#6f6a65] text-[#767676] dark:text-[#9a948e]"
                 >
-                  <span className="text-center sm:whitespace-nowrap max-sm:whitespace-nowrap max-sm:text-left max-sm:text-[clamp(12px,4cqw,15px)]" style={{ lineHeight: 1.05 }}>
-                    <span
-                      className="caret-blink inline-block bg-[#000000] dark:bg-[#fffef7] align-[-0.1em]"
-                      style={{ width: "max(1.5px, 0.045em)", height: "0.95em", marginRight: "0.06em" }}
-                    />
-                    {promptPrefix}{" "}
-                    {/* Every word is stacked in one grid cell so the slot is always as wide as the widest word: the line never shifts. */}
-                    <span className="inline-grid align-baseline text-left">
-                      {promptWords.map(({ word }) => (
-                        <span key={word} className="invisible col-start-1 row-start-1">
-                          {word}
-                        </span>
-                      ))}
-                      <span
-                        className={`col-start-1 row-start-1 ${
-                          wordPhase === "in"
-                            ? "opacity-100 translate-y-0 transition-[opacity,transform] duration-500 ease-out"
-                            : wordPhase === "out"
-                              ? "opacity-0 -translate-y-[0.25em] transition-[opacity,transform] duration-300 ease-in"
-                              : "opacity-0 translate-y-[0.25em]"
-                        }`}
-                      >
-                        {promptWords[wordIndex].word}
-                      </span>
-                    </span>
+                  <span className="whitespace-nowrap">
+                    <span className="sm:hidden">Describe your stay</span>
+                    <span className="max-sm:hidden">Describe the stay you're looking for</span>
                   </span>
                 </div>
               )}
             </div>
             {/* Phones: with the search open and nothing written, the field's X closes it. */}
             {panelOpen && !query && (
-              <button type="button" onClick={clearSearch} aria-label="Close search" className="-mr-1 flex size-9 shrink-0 items-center justify-center text-ink-soft sm:hidden">
+              <button type="button" onClick={clearSearch} aria-label="Close search" className="-mr-1 flex size-9 shrink-0 items-center justify-center text-ink-soft">
                 <X className="size-5" strokeWidth={2} />
               </button>
             )}
@@ -441,7 +452,7 @@ const HeroSection = () => {
                 aria-pressed={speech.listening}
                 aria-label={speech.listening ? "Stop listening" : "Say it instead"}
                 className={cn(
-                  "relative -mr-1 flex size-9 shrink-0 items-center justify-center transition-colors sm:hidden",
+                  "relative -mr-1 flex size-9 shrink-0 items-center justify-center transition-colors",
                   speech.listening ? "bg-[#000000] text-[#fffef7] dark:bg-[#fffef7] dark:text-[#000000]" : "text-ink-soft"
                 )}
               >
@@ -453,13 +464,13 @@ const HeroSection = () => {
             <span
               aria-hidden="true"
               className={cn(
-                "pointer-events-none absolute inset-x-0 mx-auto block h-px max-sm:hidden max-w-[min(100%,48rem)] origin-center bg-ink/20 transition-transform duration-slow ease-ds-out",
+                "pointer-events-none absolute inset-x-0 mx-auto block h-px hidden max-w-[min(100%,48rem)] origin-center bg-ink/20 transition-transform duration-slow ease-ds-out",
                 panelOpen ? "scale-x-100" : "scale-x-0"
               )}
               style={{ bottom: `calc(-1 * ${hairlineOffset})` }}
             />
             {/* Handwritten hints under the empty line; they step away once it is touched. */}
-            <div className="max-sm:hidden">
+            <div className="hidden">
               <HeroNotes show={!query && !panelOpen} />
             </div>
             {query.length >= WARN_AT && (
@@ -472,11 +483,12 @@ const HeroSection = () => {
               </span>
             )}
           </form>
+          </div>
 
           {/* The other way in: saying it, under the line's hairline. Shown until the villas take the screen, and
               always while listening. */}
           {/* On phones the pill's own microphone says it; this one only returns while it is listening, to say so. */}
-          <div className={cn(!speech.listening && !speech.problem && "max-sm:hidden")}>
+          <div className={cn(!speech.listening && !speech.problem && "hidden")}>
             <HeroVoice show={speech.supported && (speech.listening || !!speech.problem || !replaced)} listening={speech.listening} problem={speech.problem} onToggle={toggleSpeech} />
           </div>
 
@@ -520,16 +532,15 @@ const HeroSection = () => {
             data-hero-vibes
             aria-hidden={landingAway}
             {...{ inert: landingAway ? "" : undefined }}
-            className="grid max-sm:-mx-[var(--hero-edge)] transition-[grid-template-rows,opacity] duration-slow ease-ds-out"
+            className="grid max-lg:-mx-[var(--hero-edge)] transition-[grid-template-rows,opacity] duration-slow ease-ds-out"
             style={{ gridTemplateRows: landingAway ? "0fr" : "1fr", opacity: landingAway ? 0 : 1 }}
           >
           <div ref={vibesRef} className="min-h-0 overflow-hidden">
-          {/* Phones: Unsplash's tabs and single-column feed of the feelings, in place of the row of cards below. */}
-          <div className="sm:hidden" style={{ marginTop: 8 }}>
-            <HeroTabs vibes={vibeCards} />
+          {/* Phones and tablets: a carousel of the feelings, in place of the row of cards below. */}
+          <div className="lg:hidden" style={{ marginTop: 8 }}>
             <HeroFeed vibes={vibeCards} />
           </div>
-          <div className="no-scrollbar flex items-start overflow-x-auto max-sm:hidden" style={{ marginTop: u(27), marginInline: `calc(-1 * ${u(36)})`, padding: `0 ${u(36)}`, gap: u(8) }}>
+          <div className="no-scrollbar flex items-start overflow-x-auto max-lg:hidden" style={{ marginTop: u(27), marginInline: `calc(-1 * ${u(36)})`, padding: `0 ${u(36)}`, gap: u(8) }}>
             {vibeCards.slice(0, 5).map((t, i) => (
               <Link
                 key={t.id}

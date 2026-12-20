@@ -2,19 +2,17 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState, type ReactNode } from "react";
 import { CalendarDays, ChevronRight, Equal, Menu, Search, User, X } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
+import AccountButton from "@/components/AccountButton";
 import { navLinks } from "@/lib/nav";
-import { PhoneSearch } from "@/components/PhoneSearch";
-import { feelingTabs } from "@/lib/feeling-tabs";
-import { FeedTabs, LogoMark, cn, usePhone, type FeedTab } from "@/design-system";
+import { FeedTabs, LogoMark, cn, useCompact, type FeedTab } from "@/design-system";
 
 /**
  * Every page's header, after Soho Home: a black strip (currency, the newsletter line, sign in and membership) over
  * a bar with the pages on the left, the name in the middle and search, journal and planning on the right. Below
  * `lg` the bar is the menu and search icons, the name, then account and planning icons. Both stay at the top.
  *
- * Phones follow Unsplash instead: no strip, the mark on the left and the icons on the right, with the search pill and
- * a page's tabs held under them. The home page and the quiz's invitation open on their own first screen, so there the
- * pill (and the home page's tabs) join once that is scrolled past; a villa has its photograph and booking bar instead.
+ * Phones follow Unsplash instead: no strip, the mark on the left and the icons on the right, with a page's tabs held
+ * under them. The main places are in the bottom bar (BottomNav), so there is no search pill up here.
  */
 
 const signIn = { to: "/sign-in", label: "Sign in" };
@@ -33,7 +31,7 @@ const MenuDrawer = ({ onClose, theme }: { onClose: () => void; theme: boolean })
   return (
     <div className="lg:hidden">
       <button type="button" aria-label="Close menu" tabIndex={-1} onClick={onClose} className="fixed inset-0 z-overlay animate-fade-in cursor-default bg-deep/30" />
-      <div role="dialog" aria-modal="true" aria-label="Menu" data-lenis-prevent className="fixed inset-y-0 left-0 z-overlay max-sm:left-auto max-sm:right-0 flex w-[min(24rem,calc(100%-3rem))] animate-fade-in flex-col overflow-y-auto bg-canvas px-6 pb-4 text-ink">
+      <div role="dialog" aria-modal="true" aria-label="Menu" data-lenis-prevent className="fixed inset-y-0 left-0 z-overlay max-lg:left-auto max-lg:right-0 flex w-[min(24rem,calc(100%-3rem))] animate-fade-in flex-col overflow-y-auto bg-canvas px-6 pb-4 text-ink">
         <button type="button" onClick={onClose} aria-label="Close menu" className="-ml-3 flex size-14 shrink-0 items-center justify-center">
           <X className="size-5" strokeWidth={1.25} />
         </button>
@@ -64,8 +62,8 @@ const MenuDrawer = ({ onClose, theme }: { onClose: () => void; theme: boolean })
   );
 };
 
-const Navbar = ({ tabs, searchAction }: { tabs?: FeedTab[]; searchAction?: ReactNode }) => {
-  const phone = usePhone();
+const Navbar = ({ tabs, headerRow, chipsRow }: { tabs?: FeedTab[]; /** Phones: what sits in the header's row beside the mark (it brings its own right alignment). */ headerRow?: ReactNode; /** Phones: a row of chips under the header's row. */ chipsRow?: ReactNode }) => {
+  const phone = useCompact();
   const [isOpen, setIsOpen] = useState(false);
   const [atTop, setAtTop] = useState(true);
   const [past, setPast] = useState(false);
@@ -80,6 +78,13 @@ const Navbar = ({ tabs, searchAction }: { tabs?: FeedTab[]; searchAction?: React
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // The bottom bar (phones and tablets) opens the same menu.
+  useEffect(() => {
+    const open = () => setIsOpen(true);
+    window.addEventListener("archtaste:open-menu", open);
+    return () => window.removeEventListener("archtaste:open-menu", open);
   }, []);
 
   // A new page opens with the menu shut.
@@ -111,13 +116,12 @@ const Navbar = ({ tabs, searchAction }: { tabs?: FeedTab[]; searchAction?: React
   const mobileIcon = "size-5";
 
   const home = pathname === "/";
-  const pill = phone && !pathname.startsWith("/villa/") && (!home || past);
-  const row = tabs ?? (home && past ? feelingTabs({ label: "Featured", to: "/", active: true }) : undefined);
+  const row = tabs;
 
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-nav">
-        <div className="relative flex h-[var(--ds-strip-h)] items-center justify-center bg-strip px-6 text-center text-banner font-light text-on-strip max-sm:hidden">
+        <div className="relative flex h-[var(--ds-strip-h)] items-center justify-center bg-strip px-6 text-center text-banner font-light text-on-strip max-lg:hidden">
           <span className="absolute left-6 max-lg:hidden">Prices in EUR</span>
           <Link to={membership.to} className="underline-offset-4 hover:underline">
             Sign up to our newsletter to hear about new villas, travel stories, &amp; private offers
@@ -143,23 +147,12 @@ const Navbar = ({ tabs, searchAction }: { tabs?: FeedTab[]; searchAction?: React
           )}
         >
           {phone ? (
-            <div className="flex h-14 items-center justify-between pl-gutter pr-2">
-              <Link to="/" aria-label="archtaste home" className="flex min-h-11 items-center gap-2">
-                <LogoMark className="h-6" />
-                <span className="text-body font-semibold">archtaste</span>
+            <div className="flex h-14 items-center gap-2 px-gutter">
+              <Link to="/" aria-label="archtaste home" className="flex h-11 shrink-0 items-center pr-3">
+                <LogoMark className="h-7" />
               </Link>
-              <div className="flex items-center">
-                <ThemeToggle className="hover:bg-transparent" />
-                <Link to={signIn.to} aria-label={signIn.label} className={iconButton}>
-                  <User className={mobileIcon} strokeWidth={1.5} />
-                </Link>
-                <Link to={plan.to} aria-label={plan.label} className={iconButton}>
-                  <CalendarDays className={mobileIcon} strokeWidth={1.5} />
-                </Link>
-                <button type="button" onClick={() => setIsOpen(true)} aria-label="Open menu" aria-expanded={isOpen} className={iconButton}>
-                  <Menu className="size-6" strokeWidth={1.5} />
-                </button>
-              </div>
+              <AccountButton className="ml-auto" />
+              {headerRow}
             </div>
           ) : (
             <div className="relative flex h-14 items-center justify-between px-2 lg:h-[68px] lg:px-6">
@@ -208,15 +201,8 @@ const Navbar = ({ tabs, searchAction }: { tabs?: FeedTab[]; searchAction?: React
               </div>
             </div>
           )}
-          {pill && (
-            <div className="flex items-center gap-2 px-gutter py-1">
-              <div className="min-w-0 flex-1">
-                <PhoneSearch />
-              </div>
-              {searchAction}
-            </div>
-          )}
           {phone && row && <FeedTabs tabs={row} label="Feelings" />}
+          {phone && chipsRow}
         </nav>
       </header>
 

@@ -145,7 +145,13 @@
   :root {
     --ds-gutter: 16px;
     --ds-section-y: 40px;
-    --ds-strip-h: 0px; /* no strip on phones: Unsplash's header */
+  }
+}
+
+/* No strip on phones and tablets: Unsplash's header, with the bottom bar for the places. */
+@media (max-width: 1023px) {
+  :root {
+    --ds-strip-h: 0px;
   }
 }
 

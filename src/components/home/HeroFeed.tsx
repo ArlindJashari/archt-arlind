@@ -1,15 +1,16 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import type { Feeling } from "@/data/villas";
+import { feelingIntro } from "@/data/feelingIntros";
 import { filterVillas } from "@/lib/search";
 
 /**
- * The hero's phone layout under the search pill, after Unsplash's mobile home: a strip of tabs (the feelings, the
- * current page underlined) and then a single-column feed, one feeling at a time. Each entry is the photograph edge
- * to edge, then its name and count with an arrow. The whole entry is the link. Hidden from `sm` up, where the hero keeps its row of photograph cards.
+ * The hero's layout below `lg`, after Airbnb's carousels, one feeling after another: its name with a line about it
+ * and a round arrow to the whole collection, then one row of its villas that scrolls sideways and snaps. Hidden from
+ * `lg` up, where the hero keeps its row of photograph cards.
  *
- * Measures come from the hero's own custom properties: --hero-edge is the side padding of the hero's content. These
- * run the full width of the screen (the hero's vibe wrapper pulls out to the edges on phones), so each pads itself.
+ * Measures come from the hero's own custom properties: --hero-edge is the side padding of the hero's content. The
+ * rows run the full width of the screen (the hero's vibe wrapper pulls out to the edges), so each pads itself.
  */
 
 export interface HeroVibe {
@@ -19,45 +20,46 @@ export interface HeroVibe {
   pos?: string;
 }
 
-const hairline = "border-[#000000]/15 dark:border-[#fffef7]/20";
+// Villas shown in a feeling's row; the arrow opens the rest.
+const PER_ROW = 8;
 
-/** Unsplash's category strip: one line that scrolls sideways, the current tab in full ink and underlined. */
-export const HeroTabs = ({ vibes }: { vibes: HeroVibe[] }) => (
-  <nav aria-label="Feelings" className={`no-scrollbar flex gap-6 overflow-x-auto overflow-y-hidden overscroll-x-contain border-b px-[var(--hero-edge)] sm:hidden ${hairline}`}>
-    <span aria-current="page" className="relative shrink-0 py-3 text-[16px] font-semibold leading-6 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-current">
-      Featured
-    </span>
-    {vibes.map((v) => (
-      <Link key={v.id} to={`/collections?feeling=${v.id}`} className="shrink-0 py-3 text-[16px] font-medium leading-6 text-ink-soft transition-colors hover:text-[#000000] dark:hover:text-[#fffef7]">
-        {v.name}
-      </Link>
-    ))}
-  </nav>
-);
-
-/** One feeling per entry, photographs running to the screen's edges: its name and count under it, nothing more. */
 export const HeroFeed = ({ vibes }: { vibes: HeroVibe[] }) => (
-  <ul className="flex flex-col gap-6 pt-1 sm:hidden">
-    {vibes.map((v, i) => {
-      const count = filterVillas({ feeling: v.id }).length;
+  <div className="flex flex-col gap-8 pt-6 lg:hidden">
+    {vibes.map((v) => {
+      const villas = filterVillas({ feeling: v.id });
+      if (!villas.length) return null;
+      const to = `/collections?feeling=${v.id}`;
       return (
-        <li key={v.id}>
-          <Link to={`/collections?feeling=${v.id}`} className="block text-ink">
-            <span className="block aspect-[4/3] overflow-hidden bg-canvas-sunk">
-              <img src={v.image} alt="" className="size-full object-cover" style={{ objectPosition: v.pos }} loading={i < 2 ? "eager" : "lazy"} />
-            </span>
-            <span className="flex items-center justify-between gap-4 px-[var(--hero-edge)] py-4">
-              <span className="min-w-0">
-                <span className="block truncate text-title">{v.name}</span>
-                <span className="block text-small text-ink-soft">
-                  {count} {count === 1 ? "villa" : "villas"}
-                </span>
-              </span>
-              <ArrowRight aria-hidden className="size-6 shrink-0" strokeWidth={1.25} />
-            </span>
-          </Link>
-        </li>
+        <section key={v.id} aria-labelledby={`hero-feeling-${v.id}`}>
+          <div className="flex items-start justify-between gap-4 px-[var(--hero-edge)]">
+            <div className="min-w-0">
+              <h2 id={`hero-feeling-${v.id}`} className="font-sans text-title font-semibold">
+                {v.name}
+              </h2>
+              <p className="mt-1 text-small text-ink-soft">{feelingIntro[v.id]}</p>
+            </div>
+            <Link to={to} aria-label={`All ${villas.length} villas for ${v.name}`} className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-ink/[0.06] transition-colors duration-fast hover:bg-ink/10">
+              <ArrowRight aria-hidden className="size-5" strokeWidth={1.5} />
+            </Link>
+          </div>
+          <ul data-lenis-prevent className="no-scrollbar mt-4 flex snap-x snap-mandatory scroll-px-[var(--hero-edge)] gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain px-[var(--hero-edge)] pb-1">
+            {villas.slice(0, PER_ROW).map((villa, i) => (
+              <li key={villa.id} className="w-[62vw] max-w-xs shrink-0 snap-start sm:w-[34vw]">
+                <Link to={`/villa/${villa.id}`} className="block text-ink">
+                  <span className="block aspect-[4/5] overflow-hidden bg-canvas-sunk">
+                    <img src={villa.image} alt="" className="size-full object-cover" loading={i < 2 ? "eager" : "lazy"} />
+                  </span>
+                  <span className="mt-3 block truncate text-body font-semibold">{villa.name}</span>
+                  <span className="block truncate text-small text-ink-soft">
+                    {villa.location}, {villa.country}
+                  </span>
+                  <span className="mt-0.5 block truncate text-small">{villa.priceFrom ? `From €${villa.priceFrom.toLocaleString()} / week` : "Price on request"}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       );
     })}
-  </ul>
+  </div>
 );

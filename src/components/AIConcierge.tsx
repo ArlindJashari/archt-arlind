@@ -86,7 +86,7 @@ const AIConcierge = () => {
         onClick={() => setIsOpen(!isOpen)}
         // Phones: it steps aside while the hero's results take the screen, and on a villa page, whose booking bar is
         // the one action pinned to the foot (it would otherwise sit over the gallery's arrows and the text).
-        className={`fixed bottom-6 right-6 z-nav w-14 h-14 max-sm:[html[data-hero-searching]_&]:hidden [html[data-booking-bar]_&]:bottom-24 max-sm:[html[data-booking-bar]_&]:hidden ${away ? "max-sm:pointer-events-none max-sm:translate-y-24" : ""} [html[data-menu-open]_&]:hidden border border-canvas/30 bg-ink text-canvas flex items-center justify-center shadow-float hover:opacity-90 transition-all duration-base ${
+        className={`fixed bottom-6 max-lg:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-6 z-nav w-14 h-14 max-sm:[html[data-hero-searching]_&]:hidden [html[data-booking-bar]_&]:bottom-24 max-sm:[html[data-booking-bar]_&]:hidden ${away ? "max-sm:pointer-events-none max-sm:translate-y-24" : ""} [html[data-menu-open]_&]:hidden border border-canvas/30 bg-ink text-canvas flex items-center justify-center shadow-float hover:opacity-90 transition-all duration-base ${
           isOpen ? "scale-0 opacity-0" : "scale-100 opacity-100"
         }`}
         aria-label="Open AI Concierge"
