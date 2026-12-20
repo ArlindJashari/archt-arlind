@@ -127,7 +127,7 @@ export const TakeQuizCta = ({ heading, lead }: { heading: string; lead: string }
         {lead}
       </Text>
       <Button asChild size="lg" variant="inverse" className="mt-8">
-        <Link to="/quiz?utm_source=profile">Discover Your Taste</Link>
+        <Link to="/quiz?utm_source=profile">Discover your spatial identity</Link>
       </Button>
     </Container>
   </Section>

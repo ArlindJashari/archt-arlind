@@ -127,7 +127,7 @@ export const ShareCardPanel = ({ profile, secondary, className }: ShareCardPanel
           </Button>
         </div>
         <Text variant="caption" tone="subtle" className="max-w-sm">
-          On your phone, Share opens Instagram Stories, WhatsApp and more. Elsewhere, save the image and post it. The QR code on the card leads friends to the quiz.
+          On your phone, Share opens Instagram Stories, WhatsApp and more. Elsewhere, save the image and post it. The QR code opens this identity and gives friends a way to discover their own.
         </Text>
       </div>
     </div>

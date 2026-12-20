@@ -1,89 +1,107 @@
 import { useEffect, useMemo } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import PageLayout from "@/components/PageLayout";
-import { Caption, ListingGrid, Text, TextLink, TextSplit } from "@/design-system";
-import { TastePhoto } from "@/components/taste/TastePhoto";
-import { tasteQuestions, choiceFor } from "@/data/taste/quiz";
-import { answeredCount, answersOf, clearQuizDraft, describeProfile, loadTasteProfile } from "@/lib/taste-profile";
+import { ProfileHero, DominantPreferences, EvidenceChips } from "@/components/taste/ProfileSections";
+import { ShareCardPanel } from "@/components/taste/ShareCardPanel";
+import { Button, Container, Eyebrow, Section, Text } from "@/design-system";
+import { loadResult, clearProgress } from "@/lib/taste-store";
+import { resolveResult, evidenceFor } from "@/lib/taste-engine";
+import { identityAxes, identityProfile, resolveIdentity } from "@/lib/identity-matching";
 import { track } from "@/lib/analytics";
 import { usePageTitle } from "@/hooks/use-page-title";
 
-/**
- * /result: the guest's Taste Profile, read from their own answers: a short description written from them, then
- * every dimension with what was chosen (or that it was skipped), each with a way back into the quiz to change it.
- */
 const ResultPage = () => {
-  const navigate = useNavigate();
-  const profile = useMemo(() => loadTasteProfile(), []);
-  usePageTitle("Your taste profile · archtaste");
+  const data = useMemo(() => {
+    const stored = loadResult();
+    if (!stored) return null;
+    const result = resolveResult(stored.answers);
+    const resolved = resolveIdentity(result);
+    return {
+      result,
+      resolved,
+      axes: identityAxes(result.vector),
+      profile: identityProfile(resolved.primary, result),
+      secondary: resolved.secondary ? identityProfile(resolved.secondary, result) : undefined,
+    };
+  }, []);
+
+  usePageTitle(data ? data.resolved.primary.name + " · your spatial identity · archtaste" : "Your spatial identity · archtaste");
 
   useEffect(() => {
-    if (profile) track("result_view", { answered: answeredCount(profile), skipped: profile.skipped.length });
-  }, [profile]);
+    if (data) track("identity_reveal", { identity: data.resolved.primary.id });
+  }, [data]);
 
-  if (!profile) return <Navigate to="/quiz/play" replace />;
+  if (!data) return <Navigate to="/quiz/play" replace />;
 
-  const answered = answeredCount(profile);
-  const retake = () => {
-    // The finished profile stays until the new answers are finished.
-    clearQuizDraft();
-    navigate("/quiz/play");
-  };
-
-  const first = tasteQuestions.flatMap((q) => answersOf(profile, q.dimension).map((v) => choiceFor(q.dimension, v)?.photo)).find((p) => !!p);
+  const evidence = evidenceFor(data.result.vector, data.result.primary);
 
   return (
     <PageLayout>
-      <header className="mx-auto max-w-2xl px-6 py-12 text-center max-sm:py-8">
-        <Text variant="small">Your taste profile</Text>
-        <Text as="h1" variant="lead" balance className="mt-4">
-          {describeProfile(profile)}
-        </Text>
-        <Caption className="mt-5">
-          From {answered} of {tasteQuestions.length} answers{profile.skipped.length ? ` · ${profile.skipped.length} skipped` : ""}
-        </Caption>
-      </header>
+      <ProfileHero profile={data.profile} secondary={data.secondary} eyebrow="Your spatial identity">
+        <Button asChild variant="inverse" size="lg">
+          <Link to="/matches?source=quiz">See your villa matches</Link>
+        </Button>
+      </ProfileHero>
 
-      <div className="px-6 pb-12 max-sm:px-4">
-        <ListingGrid>
-          {tasteQuestions.map((q, i) => {
-            const choices = answersOf(profile, q.dimension)
-              .map((v) => choiceFor(q.dimension, v))
-              .filter((c): c is NonNullable<typeof c> => !!c);
-            return (
-              <li key={q.dimension} className="min-w-0">
-                {/* The photographs chosen share one portrait frame; a quiet one when the question was skipped. */}
-                <div className="flex aspect-[395/482] gap-px overflow-hidden bg-canvas-sunk">
-                  {choices.length ? (
-                    choices.map((c) => <TastePhoto key={c.value} id={c.photo} className="h-full min-w-0 flex-1" />)
-                  ) : (
-                    <Caption className="m-auto">{profile.skipped.includes(q.dimension) ? "Skipped" : "Not answered"}</Caption>
-                  )}
-                </div>
-                <Text variant="small" className="mt-3">
-                  {q.name}
-                </Text>
-                {choices.length > 0 && (
-                  <Text variant="caption" tone="soft" className="mt-1 font-light">
-                    {choices.map((c) => c.label).join(" · ")}
-                  </Text>
-                )}
-                <Link to={`/quiz/play?edit=1&step=${i + 1}`} onClick={() => clearQuizDraft()} aria-label={`Change ${q.name.toLowerCase()}`} className="inline-flex min-h-11 items-center text-small font-medium underline-offset-4 hover:underline">
-                  Change
-                </Link>
-              </li>
-            );
-          })}
-        </ListingGrid>
-      </div>
+      <Section>
+        <Container>
+          <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(18rem,0.8fr)] md:gap-16">
+            <div>
+              <Eyebrow className="mb-4">What your choices reveal</Eyebrow>
+              <Text variant="headline" balance>{data.resolved.primary.insight}</Text>
+              <Text variant="small" tone="soft" className="mt-5">
+                Your identity is a creative reading of the spaces and moments you chose, not a psychological assessment.
+              </Text>
+              <div className="mt-8">
+                <Eyebrow className="mb-4">The details behind your identity</Eyebrow>
+                <EvidenceChips traits={evidence} />
+              </div>
+            </div>
 
-      <TextSplit title="Places to match it" media={<TastePhoto id={first ?? "olivePool"} className="size-full" />}>
-        <Text variant="small">Your profile is kept on this device. It reads your preferences in places, architecture and travel, and we'll use it to match you with places as the collection grows.</Text>
-        <TextLink to="/collections">Explore the collections</TextLink>
-        <button type="button" onClick={retake} className="inline-flex min-h-11 items-center text-small font-medium underline-offset-4 hover:underline">
-          Retake the quiz
-        </button>
-      </TextSplit>
+            <div>
+              <Eyebrow className="mb-4">Your four spatial axes</Eyebrow>
+              <ul className="flex flex-col gap-5">
+                {data.axes.map((axis) => (
+                  <li key={axis.id}>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <Text variant="small" weight="semibold">{axis.label}</Text>
+                      <Text variant="caption" tone="soft">{axis.low} · {axis.high}</Text>
+                    </div>
+                    <div className="relative mt-2 h-1 rounded-full bg-ink/10">
+                      <div className="absolute inset-y-0 left-0 rounded-full bg-ink" style={{ width: axis.score + "%" }} />
+                    </div>
+                    <div className="mt-1 flex justify-between text-micro text-ink-soft">
+                      <span>{axis.low}</span><span>{axis.high}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <div className="mt-12 border-t border-ink/10 pt-8">
+            <DominantPreferences dominant={data.result.dominant} limit={5} />
+          </div>
+        </Container>
+      </Section>
+
+      <Section tone="sunk">
+        <Container>
+          <Eyebrow className="mb-6">A card to share</Eyebrow>
+          <ShareCardPanel profile={data.profile} secondary={data.secondary} />
+        </Container>
+      </Section>
+
+      <Section>
+        <Container className="flex flex-wrap items-center justify-between gap-4">
+          <Button asChild size="lg">
+            <Link to="/matches?source=quiz">See your villa matches</Link>
+          </Button>
+          <div className="flex flex-wrap items-center gap-5">
+            <Link to="/quiz/play" onClick={clearProgress} className="min-h-11 inline-flex items-center text-small underline-offset-4 hover:underline">Retake the quiz</Link>
+            <Link to="/collections" className="min-h-11 inline-flex items-center text-small underline-offset-4 hover:underline">The full collection</Link>
+          </div>
+        </Container>
+      </Section>
     </PageLayout>
   );
 };

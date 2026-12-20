@@ -2,6 +2,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BottomNav from "@/components/BottomNav";
 import HeroSection from "@/components/home/HeroSection";
+import ReturningMatches from "@/components/home/ReturningMatches";
 import TasteSection from "@/components/home/TasteSection";
 import AboutSection from "@/components/home/AboutSection";
 import ReadySection from "@/components/home/ReadySection";
@@ -12,6 +13,7 @@ const Index = () => (
     <Navbar />
     <div className="relative z-10 bg-canvas">
       <HeroSection />
+      <ReturningMatches />
       <AboutSection />
       <TasteSection />
       <ReadySection />

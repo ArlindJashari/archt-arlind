@@ -11,6 +11,10 @@ import { Feature, Statement, Trio } from "@/components/villa/VillaSections";
 import { villaPhotos } from "@/data/villaMood";
 import { villas } from "@/data/villas";
 import { villaProfiles } from "@/data/villaProfiles";
+import { loadResult } from "@/lib/taste-store";
+import { resolveResult } from "@/lib/taste-engine";
+import { resolveIdentity, whyThisVilla, identityForVilla } from "@/lib/identity-matching";
+import { identityById } from "@/data/taste/identities";
 import { highlights } from "@/lib/highlights";
 import { OFF_SEASON_DISCOUNT, isLowSeason, monthNames, offSeasonPrice } from "@/lib/search";
 import { Button, Container, Lightbox, PageHeader, PhotoRow, Section, Text, usePhone, type LightboxPhoto } from "@/design-system";
@@ -33,6 +37,13 @@ const VillaDetail = () => {
   const [viewing, setViewing] = useState<{ set: LightboxPhoto[]; index: number } | null>(null);
   // The stay being planned, shared by the hero's card, the invitation and the booking bar.
   const stayState = useStay(villa);
+  const savedIdentity = useMemo(() => {
+    const saved = loadResult();
+    return saved ? resolveIdentity(resolveResult(saved.answers)).primary : null;
+  }, []);
+  const linkedIdentity = identityById(searchParams.get("identity") ?? "");
+  const identity = linkedIdentity ?? savedIdentity;
+  const provisionalIdentity = !!linkedIdentity && (!savedIdentity || linkedIdentity.id !== savedIdentity.id);
 
   const kindred = useMemo(
     () => (villa ? villas.filter((v) => v.id !== villa.id && (v.archetype === villa.archetype || v.feelings.some((f) => villa.feelings.includes(f)))).slice(0, 4) : []),
@@ -55,7 +66,8 @@ const VillaDetail = () => {
   }
 
   const profile = villaProfiles[villa.id];
-  // The house's own photo shoot where it has one, otherwise the shared mood set.
+  const villaIdentity = identityForVilla(villa);
+  // The house's own photo shoot where it has one, otherwise its declared primary image.
   const photos = villaPhotos(villa, profile);
   const gallery = photos.gallery.map((p) => p.src);
   const amenities = profile?.amenities ?? [];
@@ -84,6 +96,31 @@ const VillaDetail = () => {
   return (
     <PageLayout>
       <VillaHero villa={villa} photo={photos.hero} count={gallery.length} onPhotos={() => open(all, 0)} />
+
+      {identity ? (
+        <Section tone="sunk">
+          <Container className="flex flex-col gap-3">
+            <Text variant="micro" className="uppercase tracking-eyebrow">
+              {provisionalIdentity ? "A possible fit for " : "Why this house fits "}{identity.name}
+            </Text>
+            <Text variant="headline" balance>{whyThisVilla(villa, identity)}</Text>
+            {provisionalIdentity && (
+              <div className="mt-2">
+                <Text variant="small" tone="soft">This is a first reading based on the direction you chose. Confirm it through twelve visual scenes.</Text>
+                <Button asChild variant="outline" size="lg" className="mt-4"><Link to="/quiz/play">Confirm your identity · 2 min</Link></Button>
+              </div>
+            )}
+          </Container>
+        </Section>
+      ) : (
+        <Section>
+          <Container className="flex flex-col items-start gap-4">
+            <Text variant="headline" balance>Would this house fit you?</Text>
+            <Text variant="small" tone="soft">Discover your spatial identity in 12 visual scenes, then see why this house does or does not match.</Text>
+            <Button asChild size="lg"><Link to="/quiz/play">Find out in 2 min</Link></Button>
+          </Container>
+        </Section>
+      )}
 
       <Statement
         note={
@@ -126,7 +163,7 @@ const VillaDetail = () => {
 
       <Trio photos={[2, 3, 4].map(shot).filter((src, i, list) => list.indexOf(src) === i)} onOpen={show} />
 
-      <StayInvite villa={villa} state={stayState} offerMonth={offer?.month} />
+      <StayInvite villa={villa} state={stayState} offerMonth={offer?.month} identityId={identity?.id} source={searchParams.get("source") ?? (provisionalIdentity ? "prompt" : savedIdentity ? "quiz" : "villa-detail")} note={searchParams.get("note") ?? undefined} />
 
       {kindred.length > 0 &&
         (phone ? (
@@ -144,7 +181,7 @@ const VillaDetail = () => {
           <PhotoRow
             title="Villas with a similar soul"
             aside={
-              <Link to={`/collections?taste=${encodeURIComponent(villa.archetype)}`} className="mr-4 text-small underline-offset-4 hover:underline">
+              <Link to={villaIdentity ? `/collections?identity=${villaIdentity.id}` : "/collections"} className="mr-4 text-small underline-offset-4 hover:underline">
                 Explore all
               </Link>
             }
@@ -160,7 +197,7 @@ const VillaDetail = () => {
 
       {/* Room for the booking bar at the end of the page. */}
       <div aria-hidden className="h-20" />
-      <BookingBar villa={villa} state={stayState} />
+      <BookingBar villa={villa} state={stayState} identityId={identity?.id} source={searchParams.get("source") ?? (provisionalIdentity ? "prompt" : savedIdentity ? "quiz" : "villa-detail")} note={searchParams.get("note") ?? undefined} />
 
       <Lightbox photos={viewing?.set ?? []} index={viewing?.index ?? null} onIndex={(index) => setViewing((v) => (v && index !== null ? { ...v, index } : null))} label={villa.name} />
     </PageLayout>

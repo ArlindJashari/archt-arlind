@@ -57,9 +57,10 @@ export const VillaResult = ({ villa, offerMonth, active, priority, className, ..
 );
 
 /** The villa as a card of a listing page (Collections). */
-export const VillaCardListing = ({ villa, priority, className }: { villa: Villa; priority?: boolean; className?: string }) => (
+export const VillaCardListing = ({ villa, priority, className, to, onClick }: { villa: Villa; priority?: boolean; className?: string; to?: string; onClick?: () => void }) => (
+  <div onClick={onClick}>
   <ListingCard
-    to={`/villa/${villa.id}`}
+    to={to ?? `/villa/${villa.id}`}
     image={villa.image}
     name={villa.name}
     line={
@@ -76,6 +77,7 @@ export const VillaCardListing = ({ villa, priority, className }: { villa: Villa;
     priority={priority}
     className={className}
   />
+  </div>
 );
 
 /** The same villa as one entry of the phone feed. */

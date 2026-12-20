@@ -13,11 +13,11 @@ export const cardSizes: Record<CardFormat, { w: number; h: number }> = {
 
 const origin = () => (typeof window === "undefined" ? "https://archtaste.com" : window.location.origin);
 
-/** Where a scan of the card's QR code lands: the landing page, tagged so we can see card-driven acquisition. */
-export const cardQrUrl = (profileId: string) => `${origin()}/?utm_source=share&utm_medium=qr&utm_campaign=${profileId}`;
+/** A QR scan lands on the public identity itself, with attribution preserved. */
+export const cardQrUrl = (profileId: string) => `${origin()}/p/${profileId}?utm_source=share&utm_medium=qr`;
 /** The link that goes with a shared card: a public page for the profile. */
 export const profileShareUrl = (profileId: string, medium = "link") => `${origin()}/p/${profileId}?utm_source=share&utm_medium=${medium}`;
-export const shareText = (profile: TasteProfile) => `My taste in places: ${profile.name}. “${profile.tagline}” What's yours?`;
+export const shareText = (profile: TasteProfile) => `My spatial identity: ${profile.name}. “${profile.tagline}” Discover yours in 12 visual scenes.`;
 export const whatsappUrl = (profile: TasteProfile) => `https://wa.me/?text=${encodeURIComponent(`${shareText(profile)} ${profileShareUrl(profile.id, "whatsapp")}`)}`;
 
 const loadImage = (src: string) =>
@@ -119,12 +119,12 @@ export async function renderShareCard(profile: TasteProfile, secondary: TastePro
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = CREAM;
   ctx.font = font(600, 54);
-  const ctaLines = wrap(ctx, "Discover your taste in places.", w - pad * 2 - qrSize - 50);
+  const ctaLines = wrap(ctx, "Discover your spatial identity.", w - pad * 2 - qrSize - 50);
   ctaLines.forEach((l, i) => ctx.fillText(l, pad, footerY + 62 + i * 64));
   ctx.globalAlpha = 0.7;
   ctx.font = font(500, 32);
   const host = origin().replace(/^https?:\/\//, "");
-  ctx.fillText(`${host} · 12 images, 2 minutes`, pad, footerY + qrSize - 8);
+  ctx.fillText(`${host} · 12 scenes, 2 minutes`, pad, footerY + qrSize - 8);
   ctx.globalAlpha = 1;
 
   // Divider
@@ -166,7 +166,7 @@ export async function renderShareCard(profile: TasteProfile, secondary: TastePro
 
   ctx.font = font(600, 30);
   ctx.globalAlpha = 0.75;
-  const label = secondary ? `MY TASTE IN PLACES · WITH ${secondary.name.replace(/^The /, "").toUpperCase()}` : "MY TASTE IN PLACES";
+  const label = secondary ? `MY SPATIAL IDENTITY · WITH ${secondary.name.replace(/^The /, "").toUpperCase()}` : "MY SPATIAL IDENTITY";
   ctx.fillText(label.split("").join(" "), pad, nameTop - 40);
   ctx.globalAlpha = 1;
 

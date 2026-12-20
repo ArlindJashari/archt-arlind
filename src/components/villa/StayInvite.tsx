@@ -46,7 +46,7 @@ const Summary = ({ rows }: { rows: [string, ReactNode][] }) => (
   </dl>
 );
 
-export const StayInvite = ({ villa, state, offerMonth }: { villa: Villa; state: StayState; offerMonth?: string }) => {
+export const StayInvite = ({ villa, state, offerMonth, identityId, source, note }: { villa: Villa; state: StayState; offerMonth?: string; identityId?: string; source?: string; note?: string }) => {
   const { stay, requested } = state;
   const phase = stayPhase(stay, requested);
   const price = quote(villa, stay);
@@ -103,7 +103,7 @@ export const StayInvite = ({ villa, state, offerMonth }: { villa: Villa; state: 
       ),
       actions: (
         <>
-          <Link to={bookingHref(villa, stay)} className={primary}>
+          <Link to={bookingHref(villa, stay, identityId, source, note)} className={primary}>
             Send your request
             <ArrowRight className="size-4" />
           </Link>
@@ -147,7 +147,7 @@ export const StayInvite = ({ villa, state, offerMonth }: { villa: Villa; state: 
       </Text>
       <div className="flex flex-wrap justify-center gap-2">
         {actions}
-        <Link to={`/contact?villa=${villa.id}`} className={secondary}>
+        <Link to={`/contact?${new URLSearchParams({ villa: villa.id, ...(identityId ? { identity: identityId } : {}), ...(source ? { source } : {}), ...(note ? { note } : {}), guests: String(stay.guests), ...(stay.from ? { from: format(stay.from, "yyyy-MM-dd") } : {}), ...(stay.to ? { to: format(stay.to, "yyyy-MM-dd") } : {}) })}`} className={secondary}>
           Make an inquiry
         </Link>
       </div>

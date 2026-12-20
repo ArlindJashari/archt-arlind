@@ -79,7 +79,7 @@ const AboutSection = () => (
             </div>
 
             {/* 2. One taste, full bleed, with its name in light type */}
-            <Link to={`/collections?taste=${encodeURIComponent("Mediterranean Soul")}`} className={cn(card, "group block")} style={{ borderRadius: 0, minHeight: "var(--mh)" }}>
+            <Link to="/p/mediterranean-soul" className={cn(card, "group block")} style={{ borderRadius: 0, minHeight: "var(--mh)" }}>
               <img data-parallax src={featured.src} alt={featured.alt} loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-slow ease-ds-out group-hover:scale-105" style={{ objectPosition: featured.pos }} />
               <div aria-hidden className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-deep/35 to-transparent" />
               <p className="absolute font-light text-on-image" style={{ left: r(18), top: r(20), fontSize: read(20, 22), lineHeight: 1.2, letterSpacing: "-0.02em" }}>

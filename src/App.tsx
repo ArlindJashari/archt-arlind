@@ -8,6 +8,7 @@ import { conciergeOpen } from "@/lib/features";
 import Index from "./pages/Index";
 import Quiz from "./pages/Quiz";
 import Result from "./pages/Result";
+import Matches from "./pages/Matches";
 import Profiles from "./pages/Profiles";
 import PublicProfile from "./pages/PublicProfile";
 import VillaDetail from "./pages/VillaDetail";
@@ -46,6 +47,7 @@ const App = () => {
           <Route path="/quiz" element={<QuizRedirect />} />
           <Route path="/quiz/play" element={<Quiz />} />
           <Route path="/result" element={<Result />} />
+          <Route path="/matches" element={<Matches />} />
           <Route path="/profiles" element={<Profiles />} />
           <Route path="/p/:id" element={<PublicProfile />} />
           <Route path="/villa/:id" element={<VillaDetail />} />
@@ -63,7 +65,7 @@ const App = () => {
           <Route path="/design-system" element={<DesignSystem />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
-        <AIConcierge />
+        {conciergeOpen && <AIConcierge />}
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

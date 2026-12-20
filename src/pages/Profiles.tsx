@@ -1,26 +1,33 @@
 import PageLayout from "@/components/PageLayout";
-import { feelingTabs } from "@/lib/feeling-tabs";
 import { photos } from "@/data/taste/imagery";
-import { TakeQuizCta } from "@/components/taste/ProfileSections";
+import { identities } from "@/data/taste/identities";
 import { ListingCard, ListingGrid, ListingHeader } from "@/design-system";
-import { profiles } from "@/data/taste/profiles";
 import { usePageTitle } from "@/hooks/use-page-title";
 
 const ProfilesPage = () => {
-  usePageTitle("The nine tastes · archtaste");
+  usePageTitle("Eight spatial identities · archtaste");
   return (
-    <PageLayout tabs={feelingTabs({ label: "Tastes", to: "/profiles", active: true })}>
+    <PageLayout>
       <div className="pb-section">
-        <ListingHeader title="Nine ways of loving a place." lead="Most people are a blend. The quiz finds your primary taste and the one that quietly influences it." />
+        <ListingHeader
+          title="Eight ways of loving a place."
+          lead="Twelve visual scenes reveal which spatial identity is closest to you. Most people carry traces of more than one."
+        />
         <div className="border-t border-ink/10 px-6 pt-6 max-sm:px-gutter">
           <ListingGrid>
-            {profiles.map((p, i) => (
-              <ListingCard key={p.id} to={`/p/${p.id}`} image={photos[p.hero].src} name={p.name} meta={p.tagline} priority={i < 3} />
+            {identities.map((identity, index) => (
+              <ListingCard
+                key={identity.id}
+                to={"/p/" + identity.id}
+                image={photos[identity.hero].src}
+                name={identity.name}
+                meta={identity.tagline}
+                priority={index < 3}
+              />
             ))}
           </ListingGrid>
         </div>
       </div>
-      <TakeQuizCta heading="Find out which one is yours." lead="Twelve images, about two minutes, no sign-up." />
     </PageLayout>
   );
 };

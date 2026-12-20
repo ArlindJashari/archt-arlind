@@ -47,11 +47,16 @@ const INTERIOR = /living|lounge|salon|sitting|interior|library|kitchen|bedroom|s
 /**
  * The photographs a villa page shows. A house with its own photo shoot (`villa.gallery`) shows only its own
  * pictures: the profile's chosen hero first, then the photos the profile captions, its moments, and the rest
- * of the shoot; behind "about the house", a captioned interior. A house without one keeps the mood set above.
+ * of the shoot; behind "about the house", a captioned interior. Without a verified shoot, it uses that villa's own
+ * declared image rather than borrowing another property's photographs.
  */
 export const villaPhotos = (villa: Villa, profile?: VillaProfile): { hero: string; gallery: MoodPhoto[]; interior: string; real: boolean } => {
   const shoot = villa.gallery ?? [];
-  if (shoot.length < 2) return { hero: villaHeroPhoto.src, gallery: villaGallery, interior: villaInteriorPhoto.src, real: false };
+  if (shoot.length < 2) {
+    // Never substitute another house’s photography. Use the villa’s own declared image until a verified shoot exists.
+    const ownPhoto: MoodPhoto = { src: villa.image || villaHeroPhoto.src, caption: villa.name, credit: villa.name };
+    return { hero: ownPhoto.src, gallery: [ownPhoto], interior: ownPhoto.src, real: false };
+  }
 
   const captioned = [...(profile?.architecture ?? []), ...(profile?.amenities ?? [])].filter((p) => shoot[p.i]);
   const captions = new Map(captioned.map((p) => [p.i, p.caption]));
