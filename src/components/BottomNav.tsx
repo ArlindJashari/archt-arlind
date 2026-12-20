@@ -1,23 +1,23 @@
 import { Link, useLocation } from "react-router-dom";
-import { LayoutGrid, Menu, Search, Sparkles } from "lucide-react";
+import { Home, LayoutGrid, Menu, Sparkles } from "lucide-react";
 import { cn } from "@/design-system";
 
 const items = [
-  { to: "/", label: "Explore", icon: Search },
-  { to: "/collections", label: "Collections", icon: LayoutGrid },
-  { to: "/quiz/play", label: "Quiz", icon: Sparkles },
+  { to: "/", label: "Home", icon: Home },
+  { to: "/quiz/play", label: "Discover", icon: Sparkles },
+  { to: "/profiles", label: "Identities", icon: LayoutGrid },
 ];
 
 /**
  * The phone and tablet bottom bar, after Airbnb's: an icon over a label for the main places, the current one in ink and the
- * rest quiet. The last item opens the full menu (Navbar listens for the event). Below `lg` only. Steps aside while the menu or the home search covers the page, or the keyboard is up.
+ * rest quiet. The last item opens the full menu (Navbar listens for the event). Below `lg` only. Steps aside while the menu covers the page.
  */
 const BottomNav = () => {
   const { pathname } = useLocation();
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-nav border-t border-ink/10 bg-canvas pb-[env(safe-area-inset-bottom)] lg:hidden [html[data-hero-searching]_&]:hidden [html[data-keyboard]_&]:hidden [html[data-menu-open]_&]:hidden"
+      className="fixed inset-x-0 bottom-0 z-nav border-t border-ink/10 bg-canvas pb-[env(safe-area-inset-bottom)] lg:hidden [html[data-keyboard]_&]:hidden [html[data-menu-open]_&]:hidden"
     >
       <ul className="flex h-16">
         {items.map(({ to, label, icon: Icon }) => {

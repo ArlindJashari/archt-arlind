@@ -14,12 +14,12 @@ const faqs = [
     a: "Each villa's page lists what the house includes, from its pool to its kitchen. If something matters to you, ask us before you book: we check it with the house and reply within 24 hours.",
   },
   {
-    q: "How does the taste quiz work?",
-    a: "Twelve images, about two minutes. Your choices build a profile of your architectural taste, which we use to suggest villas that fit it.",
+    q: "How does the spatial identity quiz work?",
+    a: "Twelve visual scenes, about two minutes. Your choices reveal one of eight spatial identities, then we curate a short list of villas whose architecture and atmosphere fit it.",
   },
   {
     q: "Are the villas suitable for families?",
-    a: "Many are. Look for the Family Sanctuary taste, or tell us who's travelling and we'll suggest homes with the right space.",
+    a: "Many are. Look for the Family Sanctuary identity, or tell us who's travelling and we'll suggest homes with the right space.",
   },
   {
     q: "How do I book or check availability?",

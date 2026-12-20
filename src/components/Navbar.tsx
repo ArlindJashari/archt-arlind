@@ -1,6 +1,6 @@
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useEffect, useState, type ReactNode } from "react";
-import { CalendarDays, ChevronRight, Equal, Menu, Search, User, X } from "lucide-react";
+import { CalendarDays, ChevronRight, Equal, User, X } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import AccountButton from "@/components/AccountButton";
 import { navLinks } from "@/lib/nav";
@@ -8,8 +8,8 @@ import { FeedTabs, LogoMark, cn, useCompact, type FeedTab } from "@/design-syste
 
 /**
  * Every page's header, after Soho Home: a black strip (currency, the newsletter line, sign in and membership) over
- * a bar with the pages on the left, the name in the middle and search, journal and planning on the right. Below
- * `lg` the bar is the menu and search icons, the name, then account and planning icons. Both stay at the top.
+ * a bar with the pages on the left, the name in the middle journal and planning on the right. Below
+ * `lg` the bar is the menu, the name, then account and planning icons. Both stay at the top.
  *
  * Phones follow Unsplash instead: no strip, the mark on the left and the icons on the right, with a page's tabs held
  * under them. The main places are in the bottom bar (BottomNav), so there is no search pill up here.
@@ -36,7 +36,7 @@ const MenuDrawer = ({ onClose, theme }: { onClose: () => void; theme: boolean })
           <X className="size-5" strokeWidth={1.25} />
         </button>
         <nav aria-label="Menu">
-          {[...navLinks, journal, plan].map((l) => (
+          {[...navLinks, { to: "/collections", label: "The full collection" }, journal, plan].map((l) => (
             <Link key={l.to} to={l.to} onClick={onClose} aria-current={pathname === l.to ? "page" : undefined} className="flex min-h-12 items-center justify-between gap-4 text-body aria-[current=page]:underline">
               {l.label}
               <ChevronRight className="size-5" strokeWidth={1.25} />
@@ -68,7 +68,6 @@ const Navbar = ({ tabs, headerRow, chipsRow }: { tabs?: FeedTab[]; /** Phones: w
   const [atTop, setAtTop] = useState(true);
   const [past, setPast] = useState(false);
   const { pathname } = useLocation();
-  const navigate = useNavigate();
 
   useEffect(() => {
     const onScroll = () => {
@@ -106,16 +105,8 @@ const Navbar = ({ tabs, headerRow, chipsRow }: { tabs?: FeedTab[]; /** Phones: w
     };
   }, [isOpen]);
 
-  // There is one search, the home page's line: go to it.
-  const search = () => {
-    if (pathname !== "/") return navigate("/?search");
-    window.scrollTo(0, 0);
-    document.querySelector<HTMLTextAreaElement>("[data-hero-search] textarea")?.focus({ preventScroll: true });
-  };
-
   const mobileIcon = "size-5";
 
-  const home = pathname === "/";
   const row = tabs;
 
   return (
@@ -160,9 +151,6 @@ const Navbar = ({ tabs, headerRow, chipsRow }: { tabs?: FeedTab[]; /** Phones: w
                 <button type="button" onClick={() => setIsOpen(true)} aria-label="Open menu" aria-expanded={isOpen} className={iconButton}>
                   <Equal className="size-6" strokeWidth={1.25} />
                 </button>
-                <button type="button" onClick={search} aria-label="Search" className={iconButton}>
-                  <Search className={mobileIcon} strokeWidth={1.25} />
-                </button>
               </div>
               <ul className="hidden items-center gap-6 lg:flex">
                 {navLinks.map((l) => (
@@ -188,9 +176,6 @@ const Navbar = ({ tabs, headerRow, chipsRow }: { tabs?: FeedTab[]; /** Phones: w
                 </Link>
               </div>
               <div className="hidden items-center gap-6 lg:flex">
-                <button type="button" onClick={search} className={link}>
-                  Search
-                </button>
                 <Link to={journal.to} aria-current={pathname === journal.to ? "page" : undefined} className={link}>
                   {journal.label}
                 </Link>

@@ -2,44 +2,109 @@ import { useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import PageLayout from "@/components/PageLayout";
-import { tasteArchetypes, villas } from "@/data/villas";
+import { identities, identityById } from "@/data/taste/identities";
+import { villas } from "@/data/villas";
 import { format, isValid, parseISO } from "date-fns";
 import { OFF_SEASON_DISCOUNT, monthNames } from "@/lib/search";
 import { markRequested, stayLabel } from "@/lib/booking";
+import { submitInquiry } from "@/lib/inquiry";
+import { track } from "@/lib/analytics";
 import { Button, Container, Field, PageHeader, Section, SelectField, TextArea, TextField } from "@/design-system";
 
-const empty = { name: "", email: "", dates: "", guests: "", taste: "", location: "", link: "", message: "" };
+const empty = { name: "", email: "", dates: "", guests: "", identity: "", location: "", link: "", message: "" };
 
 const ContactPage = () => {
   const [searchParams] = useSearchParams();
-  // ?topic=property turns the page into the property-owner enquiry.
   const owner = searchParams.get("topic") === "property";
-  // ?villa=<id> comes from a villa page: with &offer=<month> from an off-season offer, with &from, &to and
-  // &guests from its booking bar. Either way the request is written out for the guest.
   const offerVilla = villas.find((v) => v.id === searchParams.get("villa"));
   const offerMonth = monthNames[Number(searchParams.get("offer")) - 1];
   const from = parseISO(searchParams.get("from") ?? "");
   const to = parseISO(searchParams.get("to") ?? "");
   const guests = Number(searchParams.get("guests")) || undefined;
+  const linkedIdentity = identityById(searchParams.get("identity") ?? "");
   const [formData, setFormData] = useState(() => {
+    const base = { ...empty, identity: linkedIdentity?.name ?? "", guests: guests ? String(guests) : "" };
     if (offerVilla && offerMonth) {
-      return { ...empty, dates: offerMonth, message: `I'd like to stay at ${offerVilla.name} in ${offerMonth}, at the off-season rate (${Math.round(OFF_SEASON_DISCOUNT * 100)}% less).` };
+      return {
+        ...base,
+        dates: offerMonth,
+        message: "I'd like to stay at " + offerVilla.name + " in " + offerMonth + ", at the off-season rate (" + Math.round(OFF_SEASON_DISCOUNT * 100) + "% less).",
+      };
     }
-    if (offerVilla && isValid(from) && isValid(to)) {
-      const dates = stayLabel({ from, to });
-      const who = guests ? `, for ${guests} ${guests === 1 ? "guest" : "guests"}` : "";
-      return { ...empty, dates, guests: guests ? String(guests) : "", message: `I'd like to book ${offerVilla.name}, ${dates} ${format(to, "yyyy")}${who}.` };
+    const dates = isValid(from) && isValid(to)
+      ? stayLabel({ from, to })
+      : isValid(from)
+        ? format(from, "d MMM yyyy")
+        : "";
+    if (offerVilla) {
+      const who = base.guests ? ", for " + base.guests + " guests" : "";
+      return {
+        ...base,
+        dates,
+        message: "I'd like to enquire about " + offerVilla.name + (dates ? " for " + dates : "") + who + ".",
+      };
     }
-    return empty;
+    return base;
   });
-  const set = (key: keyof typeof empty) => (e: { target: { value: string } }) => setFormData({ ...formData, [key]: e.target.value });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const set = (key: keyof typeof empty) => (e: { target: { value: string } }) =>
+    setFormData((current) => ({ ...current, [key]: e.target.value }));
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    toast.success(owner ? "Thank you. Our curators will review your property and be in touch." : "Thank you. Our team will be in touch within 24 hours.");
-    // A request for a villa is remembered for the visit, so its page says it is with us rather than asking again.
-    if (offerVilla && !owner) markRequested(offerVilla.id, { from: isValid(from) ? from : undefined, to: isValid(to) ? to : undefined, guests: guests ?? Math.min(2, offerVilla.guests) });
-    setFormData(empty);
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+
+    const selectedIdentity = identities.find((item) => item.name === formData.identity);
+    const source = searchParams.get("source") ?? (owner ? "property-owner" : offerVilla ? "villa-page" : "contact");
+
+    try {
+      await submitInquiry({
+        kind: owner ? "property" : "stay",
+        source,
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        dates: formData.dates.trim() || undefined,
+        guests: Number(formData.guests) || undefined,
+        identityId: selectedIdentity?.id,
+        identityName: formData.identity || undefined,
+        villa: offerVilla ? {
+          id: offerVilla.id,
+          name: offerVilla.name,
+          location: offerVilla.location,
+          country: offerVilla.country,
+        } : undefined,
+        propertyLocation: formData.location.trim() || undefined,
+        propertyUrl: formData.link.trim() || undefined,
+        message: formData.message.trim() || undefined,
+      });
+
+      if (offerVilla && !owner) {
+        markRequested(offerVilla.id, {
+          from: isValid(from) ? from : undefined,
+          to: isValid(to) ? to : undefined,
+          guests: Number(formData.guests) || guests || Math.min(2, offerVilla.guests),
+        });
+      }
+
+      track("inquiry_submit", {
+        kind: owner ? "property" : "stay",
+        source,
+        villaId: offerVilla?.id,
+        identityId: selectedIdentity?.id,
+      });
+      toast.success(owner
+        ? "Your property enquiry has been sent. Our curators will be in touch."
+        : "Your enquiry has been sent. Our team will be in touch within 24 hours.");
+      setFormData({ ...empty, identity: linkedIdentity?.name ?? "" });
+    } catch (error) {
+      const notConfigured = error instanceof Error && error.message === "inquiry_endpoint_not_configured";
+      toast.error(notConfigured
+        ? "Enquiry delivery is not configured yet. Your details have not been sent."
+        : "We couldn't send your enquiry. Your details are still here. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -74,14 +139,12 @@ const ContactPage = () => {
                   <Field label="Number of guests">{(p) => <TextField inputMode="numeric" value={formData.guests} onChange={set("guests")} {...p} />}</Field>
                 </div>
 
-                <Field label="Taste preference">
+                <Field label="Spatial identity">
                   {(p) => (
-                    <SelectField value={formData.taste} onChange={set("taste")} {...p}>
-                      <option value="">Select a taste archetype</option>
-                      {tasteArchetypes.map((a) => (
-                        <option key={a.name} value={a.name}>
-                          {a.name}
-                        </option>
+                    <SelectField value={formData.identity} onChange={set("identity")} {...p}>
+                      <option value="">Not sure yet</option>
+                      {identities.map((identity) => (
+                        <option key={identity.id} value={identity.name}>{identity.name}</option>
                       ))}
                     </SelectField>
                   )}
@@ -102,8 +165,8 @@ const ContactPage = () => {
               )}
             </Field>
 
-            <Button type="submit" size="lg" className="mt-2 self-start">
-              {owner ? "Submit your property" : "Send inquiry"}
+            <Button type="submit" size="lg" className="mt-2 self-start" disabled={isSubmitting}>
+              {isSubmitting ? "Sending…" : owner ? "Submit your property" : "Send inquiry"}
             </Button>
           </form>
         </Container>

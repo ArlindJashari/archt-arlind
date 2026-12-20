@@ -1,138 +1,88 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { dimensionOrder, dimensionValues, tasteQuestions } from "@/data/taste/quiz";
+import { describe, expect, it } from "vitest";
+import { questions } from "@/data/taste/questions";
 import { photos } from "@/data/taste/imagery";
-import {
-  answersOf,
-  completeProfile,
-  describeProfile,
-  emptyProfile,
-  loadQuizDraft,
-  loadTasteProfile,
-  parseProfile,
-  saveQuizDraft,
-  toggleChoice,
-  updateTasteProfile,
-  withAnswers,
-  withSkipped,
-  type TasteProfile,
-} from "@/lib/taste-profile";
+import { allTraits } from "@/data/taste/traits";
+import { identities, identityForProfileId } from "@/data/taste/identities";
+import { buildVector, resolveResult, type Answers } from "@/lib/taste-engine";
+import { guessIdentityFromPrompt, identityAxes, promptConstraints, rankVillasForIdentity, resolveIdentity } from "@/lib/identity-matching";
+import { villas, tasteArchetypes } from "@/data/villas";
 
-const answer = (p: TasteProfile, d: (typeof dimensionOrder)[number], ...values: string[]) => withAnswers(p, d, values);
+const sampleAnswers: Answers = Object.fromEntries(
+  questions.map((question) => [question.id, [question.options[0].id]])
+);
 
-describe("the questions", () => {
-  it("are seven, one per dimension, in order", () => {
-    expect(tasteQuestions.map((q) => q.dimension)).toEqual(dimensionOrder);
+describe("the active visual quiz", () => {
+  it("contains twelve scenario-based scenes", () => {
+    expect(questions).toHaveLength(12);
+    expect(new Set(questions.map((question) => question.id)).size).toBe(12);
   });
-  it("allow one answer for atmosphere and feature, up to two for the rest", () => {
-    const single = tasteQuestions.filter((q) => q.max === 1).map((q) => q.dimension);
-    expect(single).toEqual(["atmosphere", "feature"]);
+
+  it("shows four or five photographic choices in every scene", () => {
+    for (const question of questions) {
+      expect(question.options.length).toBeGreaterThanOrEqual(4);
+      expect(question.options.length).toBeLessThanOrEqual(5);
+      for (const option of question.options) expect(photos[option.photo]).toBeDefined();
+    }
   });
-  it("offer exactly the four choices of each dimension, each with a photograph", () => {
-    for (const q of tasteQuestions) {
-      expect(q.choices.map((c) => c.value)).toEqual([...dimensionValues[q.dimension]]);
-      for (const c of q.choices) expect(photos[c.photo]).toBeDefined();
+
+  it("uses only registered trait keys and caps the multi-select scene at two", () => {
+    expect(questions.filter((question) => question.max === 2)).toHaveLength(1);
+    for (const question of questions) {
+      for (const option of question.options) {
+        for (const key of Object.keys(option.weights)) expect(allTraits).toContain(key);
+      }
     }
   });
 });
 
-describe("choosing", () => {
-  it("a two-answer question takes one or two, and refuses a third", () => {
-    let r = toggleChoice([], "sea", 2);
-    expect(r).toEqual({ next: ["sea"], blocked: false });
-    r = toggleChoice(r.next, "city", 2);
-    expect(r.next).toEqual(["sea", "city"]);
-    r = toggleChoice(r.next, "mountains", 2);
-    expect(r).toEqual({ next: ["sea", "city"], blocked: true });
+describe("the eight public identities", () => {
+  it("uses the same eight archetype names as the villa collection", () => {
+    expect(identities).toHaveLength(8);
+    expect(identities.map((identity) => identity.name).sort()).toEqual(tasteArchetypes.map((item) => item.name).sort());
   });
-  it("tapping a chosen answer again deselects it", () => {
-    expect(toggleChoice(["sea", "city"], "sea", 2).next).toEqual(["city"]);
-    expect(toggleChoice(["romantic"], "romantic", 1).next).toEqual([]);
-  });
-  it("a one-answer question keeps exactly one: another choice replaces it", () => {
-    expect(toggleChoice(["romantic"], "adventurous", 1)).toEqual({ next: ["adventurous"], blocked: false });
+
+  it("maps all nine internal profiles into a public identity", () => {
+    const internalIds = ["quiet-purist", "canopy-dweller", "terracotta-wanderer", "shadow-sculptor", "horizon-seeker", "gallery-wanderer", "long-table-host", "clear-line-modernist", "candlelit-romantic"];
+    for (const id of internalIds) expect(identities.some((identity) => identity.profileIds.includes(id))).toBe(true);
+    expect(identities.find((identity) => identity.id === "mediterranean-soul")?.profileIds).toHaveLength(2);
+    expect(identityForProfileId("candlelit-romantic")?.id).toBe("mediterranean-soul");
   });
 });
 
-describe("the profile", () => {
-  it("stores two-answer questions as arrays and one-answer questions as single values", () => {
-    let p = answer(emptyProfile(), "environment", "sea", "mountains");
-    p = answer(p, "atmosphere", "quiet-secluded");
-    expect(p.environment).toEqual(["sea", "mountains"]);
-    expect(p.atmosphere).toBe("quiet-secluded");
-    expect(answersOf(p, "atmosphere")).toEqual(["quiet-secluded"]);
+describe("the reveal and matches", () => {
+  it("derives four readable axes with bounded values", () => {
+    const axes = identityAxes(buildVector(sampleAnswers));
+    expect(axes).toHaveLength(4);
+    for (const item of axes) {
+      expect(item.score).toBeGreaterThanOrEqual(0);
+      expect(item.score).toBeLessThanOrEqual(100);
+    }
   });
-  it("represents skipped questions as empty values, and remembers them as skipped", () => {
-    let p = answer(emptyProfile(), "interior", "rustic");
-    p = withSkipped(p, "interior");
-    p = withSkipped(p, "feature");
-    expect(p.interior).toEqual([]);
-    expect(p.feature).toBeNull();
-    expect(p.skipped).toEqual(["interior", "feature"]);
-    // Answering later clears the mark.
-    expect(answer(p, "feature", "views").skipped).toEqual(["interior"]);
-  });
-  it("holds a value for all seven dimensions even when nothing was answered", () => {
-    const p = emptyProfile();
-    for (const d of dimensionOrder) expect(d in p).toBe(true);
-  });
-  it("reads back only what the quiz knows", () => {
-    const p = parseProfile({ ...emptyProfile(), environment: ["sea", "moon", "sea", "city", "countryside"], atmosphere: ["romantic", "adventurous"], feature: "jacuzzi" })!;
-    expect(p.environment).toEqual(["sea", "city"]);
-    expect(p.atmosphere).toBe("romantic");
-    expect(p.feature).toBeNull();
-    expect(parseProfile({ version: 2 })).toBeNull();
-    expect(parseProfile("nonsense")).toBeNull();
-  });
-});
 
-describe("the description", () => {
-  it("is written from the answers given", () => {
-    let p = answer(emptyProfile(), "environment", "sea", "mountains");
-    p = answer(p, "architecture", "minimalist");
-    p = answer(p, "interior", "warm-natural");
-    p = answer(p, "atmosphere", "quiet-secluded");
-    p = answer(p, "purpose", "relaxation", "wellness");
-    p = answer(p, "stay", "private-villa");
-    p = answer(p, "feature", "views");
-    expect(describeProfile(p)).toBe(
-      "You are drawn to the sea and the mountains, and to minimalist architecture, with warm, natural interiors. You like a stay that feels quiet and secluded, and you travel to relax and for wellness. A private villa suits you best, and an exceptional view matters most."
-    );
+  it("resolves a scored result to one of the eight public identities", () => {
+    const result = resolveResult(sampleAnswers);
+    expect(identities.some((identity) => identity.id === resolveIdentity(result).primary.id)).toBe(true);
   });
-  it("leaves out what was skipped, and changes with the answers", () => {
-    const a = describeProfile(answer(emptyProfile(), "atmosphere", "social-lively"));
-    const b = describeProfile(answer(emptyProfile(), "atmosphere", "romantic"));
-    expect(a).toBe("You like a stay that feels social and lively.");
-    expect(b).not.toBe(a);
-    expect(describeProfile(answer(emptyProfile(), "stay", "cabin-chalet", "boutique-hotel"))).toBe("A cabin or chalet and a boutique hotel suit you best.");
-  });
-  it("says so plainly when everything was skipped", () => {
-    expect(describeProfile(emptyProfile())).toMatch(/skipped every question/);
-  });
-});
 
-describe("keeping it", () => {
-  beforeEach(() => localStorage.clear());
+  it("interprets a natural-language prompt as a provisional spatial identity", () => {
+    const guess = guessIdentityFromPrompt("A quiet house by the sea, with warm stone and long afternoons");
+    expect(["minimal-zen", "mediterranean-soul"]).toContain(guess.identity.id);
+    expect(guess.fallback).toBe(false);
+  });
 
-  it("keeps a quiz in progress apart from the finished profile", () => {
-    const done = completeProfile(answer(emptyProfile(), "environment", "city"));
-    saveQuizDraft({ profile: emptyProfile(), step: 3, editing: false });
-    expect(loadTasteProfile()?.environment).toEqual(["city"]);
-    expect(loadTasteProfile()?.completedAt).toBe(done.completedAt);
-    expect(loadQuizDraft()?.step).toBe(3);
+  it("extracts explicit guest counts and ISO dates from the prompt", () => {
+    expect(promptConstraints("A quiet place for 6 guests, 2027-09-14")).toEqual({ guests: 6, when: "2027-09-14" });
+    expect(promptConstraints("Somewhere quiet by the sea")).toEqual({ guests: undefined, when: undefined });
   });
-  it("finishing turns the draft into the profile and clears it", () => {
-    saveQuizDraft({ profile: answer(emptyProfile(), "feature", "views"), step: 6, editing: false });
-    completeProfile(loadQuizDraft()!.profile);
-    expect(loadTasteProfile()?.feature).toBe("views");
-    expect(loadQuizDraft()).toBeNull();
-  });
-  it("can be updated afterwards", () => {
-    completeProfile(answer(emptyProfile(), "feature", "views"));
-    updateTasteProfile({ feature: "private-pool", purpose: ["adventure"] });
-    expect(loadTasteProfile()).toMatchObject({ feature: "private-pool", purpose: ["adventure"] });
-  });
-  it("an unfinished draft is never shown as a profile", () => {
-    saveQuizDraft({ profile: answer(emptyProfile(), "feature", "views"), step: 2, editing: false });
-    expect(loadTasteProfile()).toBeNull();
+
+  it("returns a shortlist with a grounded explanation for each selected villa", () => {
+    for (const identity of identities) {
+      const matches = rankVillasForIdentity(identity, villas);
+      expect(matches.length).toBe(5);
+      for (const match of matches) {
+        expect(match.villa.id).toBeTruthy();
+        expect(match.reason).toContain(identity.name);
+      }
+    }
   });
 });

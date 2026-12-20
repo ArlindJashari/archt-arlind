@@ -91,9 +91,11 @@ export const requestedStay = (villaId: string) => read(`archtaste:requested:${vi
 export const markRequested = (villaId: string, stay: Stay | null) => write(`archtaste:requested:${villaId}`, stay);
 
 /** The stay as the Contact page reads it: ?villa=…&from=yyyy-MM-dd&to=yyyy-MM-dd&guests=n. */
-export const bookingHref = (villa: Villa, stay: Stay) => {
+export const bookingHref = (villa: Villa, stay: Stay, identityId?: string, source?: string) => {
   const params = new URLSearchParams({ villa: villa.id, guests: String(stay.guests) });
   if (stay.from) params.set("from", format(stay.from, "yyyy-MM-dd"));
   if (stay.to) params.set("to", format(stay.to, "yyyy-MM-dd"));
+  if (identityId) params.set("identity", identityId);
+  if (source) params.set("source", source);
   return `/contact?${params}`;
 };

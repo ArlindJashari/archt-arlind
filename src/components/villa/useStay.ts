@@ -1,35 +1,46 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import type { DateRange } from "react-day-picker";
 import type { Villa } from "@/data/villas";
 import { loadStay, requestedStay, saveStay, type Stay } from "@/lib/booking";
 
-/**
- * The stay being planned on a villa's page, shared by everything that shows or changes it (the hero's card, the
- * booking bar, the invitation further down) and remembered for the visit. Also the stay a request was already
- * sent for, if one was.
- */
 export interface StayState {
   range: DateRange | undefined;
   setRange: (range: DateRange | undefined) => void;
   guests: number;
   setGuests: (guests: number) => void;
   stay: Stay;
-  /** The stay a request was sent for during this visit, if any. */
   requested: Stay | null;
 }
 
-// Takes the villa as found from the URL, which may be none (the page then says so; hooks still run first).
+const parseLocalDate = (value: string | null): Date | undefined => {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+  const [year, month, day] = value.split("-").map(Number);
+  const parsed = new Date(year, month - 1, day);
+  return parsed.getFullYear() === year && parsed.getMonth() === month - 1 && parsed.getDate() === day ? parsed : undefined;
+};
+
 export const useStay = (villa: Villa | undefined): StayState => {
   const id = villa?.id ?? "";
-  // A remembered stay whose dates have already passed is forgotten.
+  const [searchParams] = useSearchParams();
   const [saved] = useState(() => {
-    const s = loadStay(id);
+    const stored = loadStay(id);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    return s?.from && s.from < today ? { guests: s.guests } : s;
+    const savedStay = stored?.from && stored.from < today ? { guests: stored.guests } : stored;
+    const requestedDate = parseLocalDate(searchParams.get("when"));
+    const validRequestedDate = requestedDate && requestedDate >= today ? requestedDate : undefined;
+    const requestedGuests = Number(searchParams.get("guests"));
+    const validRequestedGuests = Number.isInteger(requestedGuests) && requestedGuests > 0
+      ? Math.min(requestedGuests, villa?.guests ?? requestedGuests)
+      : undefined;
+    return {
+      range: validRequestedDate ? { from: validRequestedDate, to: undefined } : savedStay?.from ? { from: savedStay.from, to: savedStay.to } : undefined,
+      guests: validRequestedGuests ?? savedStay?.guests ?? Math.min(2, villa?.guests ?? 2),
+    };
   });
-  const [range, setRange] = useState<DateRange | undefined>(saved?.from ? { from: saved.from, to: saved.to } : undefined);
-  const [guests, setGuests] = useState(saved?.guests ?? Math.min(2, villa?.guests ?? 2));
+  const [range, setRange] = useState<DateRange | undefined>(saved.range);
+  const [guests, setGuests] = useState(saved.guests);
   const [requested] = useState(() => requestedStay(id));
 
   const stay = { from: range?.from, to: range?.to, guests };

@@ -11,11 +11,11 @@ const columns: { to?: string; label: string }[][] = [
   [
     { to: "/philosophy", label: "Our philosophy" },
     { to: "/journal", label: "Journal" },
-    { to: "/quiz/play", label: "Taste quiz" },
-    { to: "/profiles", label: "The tastes" },
+    { to: "/quiz/play", label: "Discover your identity" },
+    { to: "/profiles", label: "The eight identities" },
   ],
   [
-    { to: "/collections", label: "Collections" },
+    { to: "/collections", label: "The full collection" },
     ...(conciergeOpen ? [{ to: "/concierge", label: "Concierge" }] : []),
     { to: "/contact", label: "Plan my stay" },
     { to: "/contact?topic=property", label: "List your villa" },

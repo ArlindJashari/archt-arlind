@@ -57,7 +57,7 @@ const Stepper = ({ guests, max, onChange }: { guests: number; max: number; onCha
   </div>
 );
 
-export const BookingBar = ({ villa, state }: { villa: Villa; state: StayState }) => {
+export const BookingBar = ({ villa, state, identityId, source }: { villa: Villa; state: StayState; identityId?: string; source?: string }) => {
   const navigate = useNavigate();
   const { range, setRange, guests, setGuests } = state;
   const [open, setOpen] = useState(false);
@@ -106,7 +106,7 @@ export const BookingBar = ({ villa, state }: { villa: Villa; state: StayState })
   const sent = stayPhase(stay, state.requested) === "requested";
   const book = () => {
     if (sent || !range?.from || !range?.to) return setOpen(true);
-    navigate(bookingHref(villa, stay));
+    navigate(bookingHref(villa, stay, identityId, source));
   };
 
   const today = new Date();

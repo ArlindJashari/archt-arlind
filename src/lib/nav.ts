@@ -1,9 +1,8 @@
 import { conciergeOpen } from "@/lib/features";
 
 export const navLinks = [
-  { to: "/collections", label: "Collections" },
-  { to: "/quiz/play", label: "Taste Quiz" },
-  // Hidden while the concierge service is paused (see lib/features).
+  { to: "/quiz/play", label: "Discover your identity" },
+  { to: "/profiles", label: "The eight identities" },
   ...(conciergeOpen ? [{ to: "/concierge", label: "Concierge" }] : []),
   { to: "/philosophy", label: "Our Philosophy" },
 ];
