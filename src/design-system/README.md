@@ -42,7 +42,7 @@ Home keeps its search pill; inner pages search through the header icon. Collecti
 | `Text` (+ `DisplayXL`, `Display`, `Headline`, `Title`, `Body`, `Caption`, `Label`) | All typography | `variant` (role), `tone` (ink, soft, subtle, ghost, inverse, image, inherit), `weight`, `balance`, `as` |
 | `Button` | Actions | `variant` solid / inverse / outline / ghost; `size` sm / md / lg / icon-sm / icon / icon-lg; `shape` control / pill / round (Soho House pill, the quiz page only); `asChild` |
 | `Chip` | Tags and labels | `variant` solid / soft / outline / inverse; `size` sm / md |
-| `Logo`, `LogoMark` | Brand: an arched opening in a stepped frame, flat and one colour (`fill-brand` on page surfaces, inherited colour on photos and dark bands). `logoPath` is the outline (320x375) for canvas drawing; `public/favicon.svg` is the same shape | `wordmark` |
+| `Logo`, `LogoMark` | Brand: the line mark, an arched opening in a stepped frame traced in one colour and a hairline (`fill-brand` on page surfaces, inherited colour on photos and dark bands). `logoPath` is the outline (320x375) for canvas drawing; `public/favicon.svg` is the same shape | `wordmark` |
 | `MenuButton` | Hamburger and close | `open` |
 | `LinkList` | Quiet stacked links, "/" on the active one | `tone` ink / inverse / image |
 | `MediaTile` | Image with name, meta and optional detail line | `ratio`, `width`, `to`, `overlay` (badges, slideshows), `footer` (extra copy) |

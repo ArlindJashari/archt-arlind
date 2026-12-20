@@ -1,7 +1,7 @@
 export { cn } from "./cn";
 export { Text, DisplayXL, Display, Headline, Title, Body, Caption, Label, type TextProps } from "./components/Text";
 export { Button, buttonVariants, type ButtonProps } from "./components/Button";
-export { Logo, LogoMark, logoPath, type LogoProps } from "./components/Logo";
+export { Logo, LogoMark, logoPath, logoLinePath, type LogoProps } from "./components/Logo";
 export { MenuButton, type MenuButtonProps } from "./components/MenuButton";
 export { LinkList, type LinkListItem, type LinkListProps } from "./components/LinkList";
 export { Chip, type ChipProps } from "./components/Chip";
