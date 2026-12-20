@@ -43,6 +43,7 @@ const MatchesPage = () => {
     const query = new URLSearchParams({ identity: identity.id, source: provisional ? "prompt" : requestedIdentity ? "profile" : "quiz" });
     if (constraints.guests) query.set("guests", String(constraints.guests));
     if (constraints.when) query.set("when", constraints.when);
+    if (prompt) query.set("note", prompt);
     return "/villa/" + villaId + "?" + query.toString();
   };
 

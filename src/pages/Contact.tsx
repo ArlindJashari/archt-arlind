@@ -22,13 +22,14 @@ const ContactPage = () => {
   const to = parseISO(searchParams.get("to") ?? "");
   const guests = Number(searchParams.get("guests")) || undefined;
   const linkedIdentity = identityById(searchParams.get("identity") ?? "");
+  const note = searchParams.get("note")?.trim();
   const [formData, setFormData] = useState(() => {
     const base = { ...empty, identity: linkedIdentity?.name ?? "", guests: guests ? String(guests) : "" };
     if (offerVilla && offerMonth) {
       return {
         ...base,
         dates: offerMonth,
-        message: "I'd like to stay at " + offerVilla.name + " in " + offerMonth + ", at the off-season rate (" + Math.round(OFF_SEASON_DISCOUNT * 100) + "% less).",
+        message: ["I'd like to stay at " + offerVilla.name + " in " + offerMonth + ", at the off-season rate (" + Math.round(OFF_SEASON_DISCOUNT * 100) + "% less).", note ? "Additional preferences: " + note : ""].filter(Boolean).join("\n\n"),
       };
     }
     const dates = isValid(from) && isValid(to)
@@ -41,7 +42,7 @@ const ContactPage = () => {
       return {
         ...base,
         dates,
-        message: "I'd like to enquire about " + offerVilla.name + (dates ? " for " + dates : "") + who + ".",
+        message: ["I'd like to enquire about " + offerVilla.name + (dates ? " for " + dates : "") + who + ".", note ? "Additional preferences: " + note : ""].filter(Boolean).join("\n\n"),
       };
     }
     return base;

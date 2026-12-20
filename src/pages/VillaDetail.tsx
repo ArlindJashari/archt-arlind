@@ -163,7 +163,7 @@ const VillaDetail = () => {
 
       <Trio photos={[2, 3, 4].map(shot).filter((src, i, list) => list.indexOf(src) === i)} onOpen={show} />
 
-      <StayInvite villa={villa} state={stayState} offerMonth={offer?.month} identityId={identity?.id} source={searchParams.get("source") ?? (provisionalIdentity ? "prompt" : savedIdentity ? "quiz" : "villa-detail")} />
+      <StayInvite villa={villa} state={stayState} offerMonth={offer?.month} identityId={identity?.id} source={searchParams.get("source") ?? (provisionalIdentity ? "prompt" : savedIdentity ? "quiz" : "villa-detail")} note={searchParams.get("note") ?? undefined} />
 
       {kindred.length > 0 &&
         (phone ? (
@@ -197,7 +197,7 @@ const VillaDetail = () => {
 
       {/* Room for the booking bar at the end of the page. */}
       <div aria-hidden className="h-20" />
-      <BookingBar villa={villa} state={stayState} identityId={identity?.id} source={searchParams.get("source") ?? (provisionalIdentity ? "prompt" : savedIdentity ? "quiz" : "villa-detail")} />
+      <BookingBar villa={villa} state={stayState} identityId={identity?.id} source={searchParams.get("source") ?? (provisionalIdentity ? "prompt" : savedIdentity ? "quiz" : "villa-detail")} note={searchParams.get("note") ?? undefined} />
 
       <Lightbox photos={viewing?.set ?? []} index={viewing?.index ?? null} onIndex={(index) => setViewing((v) => (v && index !== null ? { ...v, index } : null))} label={villa.name} />
     </PageLayout>
