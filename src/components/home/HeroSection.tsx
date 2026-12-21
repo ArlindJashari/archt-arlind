@@ -93,20 +93,31 @@ const HeroSection = () => {
     setSearchOpen(true);
     speech.start();
   };
-  // Where the line ends on the page, so the results can be held to the rest of the screen.
+  // Where the search bar ends in the viewport, so the results fill the rest of the screen.
+  // Measure the enclosing quiz section (which has no FLIP transform) and re-measure whenever the panel opens or query wraps.
   const [lineBottom, setLineBottom] = useState(0);
   useEffect(() => {
     const form = formRef.current;
     if (!form) return;
-    const measure = () => setLineBottom(form.getBoundingClientRect().bottom + window.scrollY);
+    const quiz = form.closest("section");
+    const measure = () => {
+      const bottom = (quiz ?? form).getBoundingClientRect().bottom;
+      setLineBottom(Math.max(0, Math.round(bottom)));
+    };
     const ro = new ResizeObserver(measure);
     ro.observe(form);
+    if (quiz) ro.observe(quiz);
+    measure();
+    const raf = window.requestAnimationFrame(measure);
     window.addEventListener("resize", measure);
+    window.addEventListener("scroll", measure, { passive: true });
     return () => {
+      window.cancelAnimationFrame(raf);
       ro.disconnect();
       window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", measure);
     };
-  }, []);
+  }, [panelOpen, searching, query]);
 
   // While searching the page holds still: no scrolling on past the hero (the results scroll inside their panel).
   useEffect(() => {
@@ -480,7 +491,7 @@ const HeroSection = () => {
               // Searching, the results keep to this screen (scrolling inside) rather than running down the page.
               // It runs to the bottom edge of the screen, so the villas carry on past it rather than stopping at a line.
               // (the bottom of what can be seen: above the on-screen keyboard while it is up)
-              maxHeight: searching && lineBottom ? `max(240px, calc(var(--seen-bottom, 100svh) - ${lineBottom}px - ${u(28)}))` : undefined,
+              maxHeight: searching && lineBottom ? `max(240px, calc(var(--seen-bottom, 100svh) - ${lineBottom}px - var(--hero-panel-gap)))` : undefined,
             }}
           />
         </div>
