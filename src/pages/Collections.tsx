@@ -109,7 +109,7 @@ const CollectionsPage = () => {
   const openSheet = () => setSheet(true);
   const chosenCount = chosen.length > 0 && <span className="flex size-5 items-center justify-center bg-ink text-micro font-semibold text-canvas">{chosen.length}</span>;
   const filtersIcon = (
-    <button type="button" onClick={openSheet} aria-haspopup="dialog" aria-label={chosen.length ? `Filters, ${chosen.length} chosen` : "Filters"} className="relative -mr-2.5 flex size-11 shrink-0 items-center justify-center">
+    <button type="button" onClick={openSheet} aria-haspopup="dialog" aria-label={chosen.length ? `Filters, ${chosen.length} chosen` : "Filters"} className="relative ml-auto -mr-2.5 flex size-11 shrink-0 items-center justify-center">
       <SlidersHorizontal className="size-6" strokeWidth={1.5} />
       {chosen.length > 0 && <span aria-hidden className="absolute right-1 top-1 flex size-4 items-center justify-center bg-ink text-micro font-semibold text-canvas">{chosen.length}</span>}
     </button>

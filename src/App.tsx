@@ -7,8 +7,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { chatWidget, conciergeOpen } from "@/lib/features";
 import Index from "./pages/Index";
 import Result from "./pages/Result";
-import Profiles from "./pages/Profiles";
-import PublicProfile from "./pages/PublicProfile";
 import VillaDetail from "./pages/VillaDetail";
 import Collections from "./pages/Collections";
 import Concierge from "./pages/Concierge";
@@ -42,8 +40,6 @@ const App = () => {
           <Route path="/quiz" element={<Navigate to="/" replace />} />
           <Route path="/quiz/play" element={<Navigate to="/" replace />} />
           <Route path="/result" element={<Result />} />
-          <Route path="/profiles" element={<Profiles />} />
-          <Route path="/p/:id" element={<PublicProfile />} />
           <Route path="/villa/:id" element={<VillaDetail />} />
           <Route path="/collections" element={<Collections />} />
           <Route path="/explore" element={<ExploreRedirect />} />
