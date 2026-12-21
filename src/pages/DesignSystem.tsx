@@ -100,14 +100,14 @@ const squareRadii = [
   { token: "rounded-frame", cls: "rounded-frame", value: "0px", note: "Stages & framed sections" },
   { token: "rounded-tile", cls: "rounded-tile", value: "0px", note: "Listing photos, media tiles, story cards" },
   { token: "rounded-card", cls: "rounded-card", value: "0px", note: "Content cards & accordions" },
-  { token: "rounded-control", cls: "rounded-control", value: "0px", note: "Buttons, inputs, SelectField, toasts" },
+  { token: "rounded-control", cls: "rounded-control", value: "0px", note: "Buttons, inputs, SelectField, SheetChip, toasts" },
+  { token: "rounded-sheet", cls: "rounded-sheet", value: "0px", note: "Filter & Sort BottomSheet modal" },
   { token: "rounded-chip", cls: "rounded-chip", value: "0px", note: "Chips, tags, inline buttons" },
 ];
 
 const exceptionRadii = [
-  { token: "rounded-sheet", cls: "rounded-sheet", value: "16px", note: "Mobile filter BottomSheet modal only" },
-  { token: "rounded-action", cls: "rounded-action", value: "8px", note: "BottomSheet primary Apply button only" },
-  { token: "rounded-pill", cls: "rounded-pill", value: "9999px", note: "BottomSheet filter pills & dots" },
+  { token: "rounded-pill", cls: "rounded-pill", value: "9999px", note: "Avatars, dots & hero search pill only" },
+  { token: "rounded-full", cls: "rounded-full", value: "9999px", note: "Pagination dots & circular icon badges" },
 ];
 
 const typeScale = [
@@ -129,7 +129,7 @@ const pageBlueprints = [
     route: "/",
     name: "Home",
     chrome: "Navbar + Footer + BottomNav",
-    structure: "HeroSection (Taste Quiz + live search) → AboutSection → TasteSection (ToggleChip + PinGrid) → ReadySection → FaqSection",
+    structure: "HeroSection (Taste Quiz + live search) → TasteSection (ToggleChip + PinGrid) → AboutSection → ReadySection → FaqSection",
   },
   {
     route: "/collections",
@@ -358,7 +358,7 @@ const DesignSystem = () => {
             <div>
               <Title className="mb-2">Core geometry · 0px square</Title>
               <Caption className="mb-4">Every frame, photograph, card, button, input, select menu and chip is square-cornered.</Caption>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                 {squareRadii.map((r) => (
                   <div key={r.token}>
                     <div className={cn("h-16 border border-ink/25 bg-canvas-sunk", r.cls)} />
@@ -370,8 +370,8 @@ const DesignSystem = () => {
             </div>
             <div>
               <Title className="mb-2">Scoped rounding exceptions</Title>
-              <Caption className="mb-4">Only the mobile filter BottomSheet modal and indicator dots use rounded radii.</Caption>
-              <div className="grid grid-cols-3 gap-3">
+              <Caption className="mb-4">Only avatars, pagination dots, and the frozen hero search pill use full rounding.</Caption>
+              <div className="grid grid-cols-2 gap-3">
                 {exceptionRadii.map((r) => (
                   <div key={r.token}>
                     <div className={cn("h-16 border border-ink/25 bg-canvas-sunk", r.cls)} />
@@ -607,9 +607,9 @@ const DesignSystem = () => {
                 onClear={() => setSheetSort("relevance")}
                 canClear={sheetSort !== "relevance"}
                 footer={
-                  <button type="button" onClick={() => setSheetOpen(false)} className="flex h-12 w-full items-center justify-center rounded-action bg-ink text-body font-semibold text-canvas">
+                  <Button size="lg" className="w-full" onClick={() => setSheetOpen(false)}>
                     Apply
-                  </button>
+                  </Button>
                 }
               >
                 <SheetSection title="Sort by">
@@ -934,7 +934,7 @@ const DesignSystem = () => {
             ],
             [
               "3. 0px square geometry everywhere",
-              "Frames, photos, cards, buttons, inputs, select dropdowns and chips are strictly square (0px). Only the mobile BottomSheet filter modal and dots use rounding.",
+              "Frames, photos, cards, buttons, inputs, select dropdowns, Filter & Sort sheets and chips are strictly square (0px). Only avatars, pagination dots and the hero search pill use full rounding.",
             ],
             [
               "4. Custom Soho controls — never OS-native chrome",

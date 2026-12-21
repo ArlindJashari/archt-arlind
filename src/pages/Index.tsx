@@ -12,8 +12,8 @@ const Index = () => (
     <Navbar />
     <div className="relative z-10 bg-canvas">
       <HeroSection />
-      <AboutSection />
       <TasteSection />
+      <AboutSection />
       <ReadySection />
       <FaqSection />
     </div>

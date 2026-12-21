@@ -13,6 +13,7 @@ export const ChipRow = ({
   label,
   lead,
   docked,
+  tone = "canvas",
   className,
 }: {
   chips: FeedTab[];
@@ -20,6 +21,8 @@ export const ChipRow = ({
   lead?: ReactNode;
   /** Inside the fixed header (phone), not sticking by itself. */
   docked?: boolean;
+  /** Surface behind the row: "sunk" matches the pale-stone header zone on Collections. */
+  tone?: "canvas" | "sunk";
   className?: string;
 }) => {
   const scroller = useRef<HTMLElement>(null);
@@ -32,7 +35,15 @@ export const ChipRow = ({
   }, [current]);
 
   return (
-    <div className={cn("flex items-center bg-canvas", docked ? "pl-gutter" : "sticky top-[var(--ds-nav-h)] z-20 pl-gutter", className)}>
+    <div
+      className={cn(
+        "flex items-center pl-gutter",
+        tone === "sunk" ? "bg-canvas-sunk" : "bg-canvas",
+        !docked && "sticky top-[var(--ds-nav-h)] z-20",
+        !docked && tone === "sunk" && "border-b border-ink/10",
+        className
+      )}
+    >
       {/* The lead stays put; only the chips scroll. */}
       {lead && (
         <>
@@ -48,10 +59,15 @@ export const ChipRow = ({
               to={c.to}
               aria-current={c.active ? "page" : undefined}
               className={cn(
-                "inline-flex h-10 shrink-0 items-center border px-6 text-small transition-colors duration-fast",
-                c.active ? "border-ink bg-ink font-semibold text-canvas" : "border-ink/15 hover:border-ink/40"
+                "inline-flex h-10 shrink-0 items-center gap-2 border px-5 text-small transition-colors duration-fast",
+                c.active
+                  ? "border-ink bg-ink font-semibold text-canvas"
+                  : tone === "sunk"
+                    ? "border-ink/15 bg-canvas hover:border-ink/40"
+                    : "border-ink/15 hover:border-ink/40"
               )}
             >
+              {c.icon}
               {c.label}
             </Link>
           ))}

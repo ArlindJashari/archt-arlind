@@ -5,13 +5,14 @@ import PageLayout from "@/components/PageLayout";
 import FeelingIcon from "@/components/FeelingIcon";
 import { VillaCardListing, VillaFeedItem } from "@/components/VillaResult";
 import { feelingName } from "@/components/VillaFilterFields";
-import { BarDivider, ChoiceChip, Choices, Control, GuestsStepper, Token } from "@/components/search/SearchParts";
+import { Token } from "@/components/search/SearchParts";
 import { FilterSheet, type ExtraFilter } from "@/components/search/FilterSheet";
+import { StaySearchBar } from "@/components/search/StaySearchBar";
 import { euros, villaCount } from "@/components/search/format";
-import { feelings, tasteArchetypes } from "@/data/villas";
+import { feelings } from "@/data/villas";
 import { feelingIntro } from "@/data/feelingIntros";
-import { bedroomSteps, budgetSteps, companyLabel, countries, filterVillas, fromParams, mustHaves, priceBands, rankVillas, themeById, toParams, type Filters, type MustHave } from "@/lib/search";
-import { Button, ChipRow, ListingGrid, Text, cn, usePhone } from "@/design-system";
+import { companyLabel, filterVillas, fromParams, mustHaves, priceBands, rankVillas, themeById, toParams, type Filters } from "@/lib/search";
+import { Button, ChipRow, ListingGrid, Text, usePhone } from "@/design-system";
 
 /**
  * Collections: the hero's search, as a page. The same line on top (what is being looked for, large and light),
@@ -60,17 +61,15 @@ const CollectionsPage = () => {
     ...(filters.must ?? []).map((id) => ({ key: id, label: mustHaves.find((m) => m.id === id)!.label, clear: () => update({ must: filters.must?.filter((m) => m !== id) }) })),
   ].filter(Boolean) as { key: string; label: string; negative?: boolean; clear: () => void }[];
 
-  // Everything chosen, as removable tokens: the sheet's groups first, then what arrived with a search's link.
+  // Secondary filters chosen in the Filters sheet (Where, Dates, Guests live in the top StaySearchBar).
   const chosen = [
     filters.taste && { key: "taste", label: filters.taste, clear: () => update({ taste: undefined }) },
-    filters.country && { key: "country", label: filters.country, clear: () => update({ country: undefined }) },
-    filters.guests && { key: "guests", label: `${filters.guests} guests`, clear: () => update({ guests: undefined }) },
     filters.bedrooms && { key: "bedrooms", label: `${filters.bedrooms}+ bedrooms`, clear: () => update({ bedrooms: undefined }) },
     filters.maxPrice && { key: "budget", label: `Under ${euros(filters.maxPrice)} / week`, clear: () => update({ maxPrice: undefined }) },
     ...otherFilters,
   ].filter(Boolean) as { key: string; label: string; icon?: ReactNode; negative?: boolean; clear: () => void }[];
 
-  const anyFilter = chosen.length > 0 || !!filters.feeling;
+  const anyFilter = chosen.length > 0 || !!filters.feeling || !!filters.country || !!filters.guests || !!filters.from;
   // With nothing chosen, the page title already says "Every villa", so the villas go without a heading of their own.
   const title = "Villas that fit";
 
@@ -102,7 +101,15 @@ const CollectionsPage = () => {
     const query = toParams({ ...filters, feeling }).toString();
     return query ? `/collections?${query}` : "/collections";
   };
-  const tabs = [{ label: "All", to: tabHref(), active: !filters.feeling }, ...feelings.map((f) => ({ label: feelingName(f.id), to: tabHref(f.id), active: filters.feeling === f.id }))];
+  const tabs = [
+    { label: "All", to: tabHref(), active: !filters.feeling },
+    ...feelings.map((f) => ({
+      label: feelingName(f.id),
+      to: tabHref(f.id),
+      active: filters.feeling === f.id,
+      icon: <FeelingIcon id={f.id} className="size-4 shrink-0" />,
+    })),
+  ];
 
   // A phone or tablet's header: the mark at the left, the Filters icon at the right, a row of chips under it. Wider screens have
   // one row under the header, with a labelled Filters button.
@@ -118,13 +125,14 @@ const CollectionsPage = () => {
     <ChipRow
       chips={tabs}
       label="Feelings"
+      tone="sunk"
       className="max-lg:hidden"
       lead={
         <button
           type="button"
           onClick={openSheet}
           aria-haspopup="dialog"
-          className="inline-flex h-10 shrink-0 items-center gap-2 border border-ink/15 px-6 text-small transition-colors duration-fast hover:border-ink/40"
+          className="inline-flex h-10 shrink-0 items-center gap-2 border border-ink/15 bg-canvas px-6 text-small transition-colors duration-fast hover:border-ink/40"
         >
           <SlidersHorizontal className="size-4" strokeWidth={1.5} />
           Filters
@@ -134,8 +142,15 @@ const CollectionsPage = () => {
     />
   );
 
+  const topSearch = (
+    <StaySearchBar
+      value={{ country: filters.country, from: filters.from, to: filters.to, guests: filters.guests }}
+      onSubmit={(next) => update(next)}
+    />
+  );
+
   return (
-    <PageLayout headerRow={filtersIcon} chipsRow={<ChipRow docked chips={tabs} label="Feelings" />}>
+    <PageLayout searchBar={topSearch} headerRow={filtersIcon} chipsRow={<ChipRow docked tone="sunk" chips={tabs} label="Feelings" />}>
       {sheet && (
         <FilterSheet
           filters={filters}

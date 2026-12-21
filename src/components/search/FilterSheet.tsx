@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { BottomSheet, SheetChip, SheetSection, cn } from "@/design-system";
+import { BottomSheet, Button, SheetChip, SheetSection } from "@/design-system";
 import { euros } from "@/components/search/format";
 import { tasteArchetypes } from "@/data/villas";
-import { bedroomSteps, budgetSteps, countries, filterVillas, mustHaves, type Filters, type MustHave } from "@/lib/search";
+import { bedroomSteps, budgetSteps, filterVillas, mustHaves, type Filters, type MustHave } from "@/lib/search";
 
 const offeredTastes = tasteArchetypes.filter((a) => filterVillas({ taste: a.name }).length > 0);
-const guestSteps = [2, 4, 6, 8, 10, 12];
 
 /** Something chosen that the sheet has no group for (it arrived with a search): removable here. */
 export interface ExtraFilter {
@@ -14,7 +13,12 @@ export interface ExtraFilter {
   patch: Partial<Filters>;
 }
 
-/** Collections' filters on a phone. Choices are held in the sheet until Apply; closing leaves the page as it was. */
+const topBarKeys = new Set(["feeling", "country", "from", "to", "guests"]);
+
+/**
+ * Collections' secondary filters in a Soho sheet (Sort by, Bedrooms, Budget, Taste, Must-haves).
+ * Primary trip controls (Where, Dates, Guests) live in the top StaySearchBar.
+ */
 export const FilterSheet = ({ filters, extras, onApply, onClose }: { filters: Filters; extras: (f: Filters) => ExtraFilter[]; onApply: (f: Filters) => void; onClose: () => void }) => {
   const [draft, setDraft] = useState(filters);
   const set = (patch: Partial<Filters>) => setDraft((f) => ({ ...f, ...patch }));
@@ -22,20 +26,19 @@ export const FilterSheet = ({ filters, extras, onApply, onClose }: { filters: Fi
   const toggleMust = (id: MustHave) => set({ must: must.includes(id) ? must.filter((m) => m !== id) : [...must, id] });
   const none = (patch: Partial<Filters>) => !filterVillas({ ...draft, ...patch }).length;
   const also = extras(draft);
-  const guests = draft.guests && !guestSteps.includes(draft.guests) ? [...guestSteps, draft.guests].sort((a, b) => a - b) : guestSteps;
-  const canClear = Object.entries(draft).some(([key, v]) => key !== "feeling" && (Array.isArray(v) ? v.length : v));
+  const canClear = Object.entries(draft).some(([key, v]) => !topBarKeys.has(key) && (Array.isArray(v) ? v.length : v));
 
   return (
     <BottomSheet
       title="Filter & Sort"
       onClose={onClose}
-      // The feeling is the tab above the page, not a filter of this sheet.
-      onClear={() => setDraft({ feeling: draft.feeling })}
+      // Preserve the feeling tab and top-bar trip controls (Where, Dates, Guests) when clearing secondary filters.
+      onClear={() => setDraft({ feeling: draft.feeling, country: draft.country, from: draft.from, to: draft.to, guests: draft.guests })}
       canClear={canClear}
       footer={
-        <button type="button" onClick={() => onApply(draft)} className={cn("flex h-12 w-full items-center justify-center rounded-action bg-ink text-body font-semibold text-canvas")}>
+        <Button size="lg" className="w-full" onClick={() => onApply(draft)}>
           Apply
-        </button>
+        </Button>
       }
     >
       <SheetSection title="Sort by">
@@ -45,26 +48,6 @@ export const FilterSheet = ({ filters, extras, onApply, onClose }: { filters: Fi
         <SheetChip pressed={draft.sort === "price"} onClick={() => set({ sort: "price" })}>
           Most accessible
         </SheetChip>
-      </SheetSection>
-      <SheetSection title="Where">
-        <SheetChip pressed={!draft.country} onClick={() => set({ country: undefined })}>
-          Anywhere
-        </SheetChip>
-        {countries.map((c) => (
-          <SheetChip key={c} pressed={draft.country === c} empty={none({ country: c })} onClick={() => set({ country: c })}>
-            {c}
-          </SheetChip>
-        ))}
-      </SheetSection>
-      <SheetSection title="Guests">
-        <SheetChip pressed={!draft.guests} onClick={() => set({ guests: undefined })}>
-          Any
-        </SheetChip>
-        {guests.map((g) => (
-          <SheetChip key={g} pressed={draft.guests === g} empty={none({ guests: g })} onClick={() => set({ guests: g })}>
-            {g}
-          </SheetChip>
-        ))}
       </SheetSection>
       <SheetSection title="Bedrooms">
         <SheetChip pressed={!draft.bedrooms} onClick={() => set({ bedrooms: undefined })}>

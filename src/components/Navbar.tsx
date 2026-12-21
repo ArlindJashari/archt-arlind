@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { CalendarDays, ChevronRight, Equal, Menu, Search, User, X } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { navLinks } from "@/lib/nav";
-import { FeedTabs, LogoMark, cn, useCompact, type FeedTab } from "@/design-system";
+import { FeedTabs, Logo, LogoMark, cn, useCompact, type FeedTab } from "@/design-system";
 
 /**
  * Every page's header, after Soho Home: a black strip (currency, the newsletter line, sign in and membership) over
@@ -61,7 +61,20 @@ const MenuDrawer = ({ onClose, theme }: { onClose: () => void; theme: boolean })
   );
 };
 
-const Navbar = ({ tabs, headerRow, chipsRow }: { tabs?: FeedTab[]; /** Phones: what sits in the header's row beside the mark (it brings its own right alignment). */ headerRow?: ReactNode; /** Phones: a row of chips under the header's row. */ chipsRow?: ReactNode }) => {
+const Navbar = ({
+  tabs,
+  headerRow,
+  chipsRow,
+  searchBar,
+}: {
+  tabs?: FeedTab[];
+  /** Phones: what sits in the header's row beside the mark (it brings its own right alignment). */
+  headerRow?: ReactNode;
+  /** Phones: a row of chips under the header's row. */
+  chipsRow?: ReactNode;
+  /** Collections & Villa Detail: Airbnb-style top bar with logo left, Where · Dates · Guests center, quiet links right. */
+  searchBar?: ReactNode;
+}) => {
   const phone = useCompact();
   const [isOpen, setIsOpen] = useState(false);
   const [atTop, setAtTop] = useState(true);
@@ -139,18 +152,42 @@ const Navbar = ({ tabs, headerRow, chipsRow }: { tabs?: FeedTab[]; /** Phones: w
           aria-label="Site"
           className={cn(
             "transition-colors duration-base ease-ds-out",
-            "bg-canvas text-ink",
+            searchBar ? "bg-canvas-sunk text-ink" : "bg-canvas text-ink",
             // The home page's search lays its results over the page: at the very top the bar needs no surface.
             pathname === "/" && atTop && "bg-transparent",
-            phone && past && "border-b border-ink/15"
+            // On desktop /collections, the sunk ChipRow sits directly beneath this bar and carries the bottom border.
+            (searchBar && (phone || pathname !== "/collections") || (!searchBar && phone && past)) && "border-b border-ink/10"
           )}
         >
           {phone ? (
             <div className="flex h-[52px] items-center gap-2 px-gutter">
-              <Link to="/" aria-label="archtaste home" className="flex h-11 shrink-0 items-center pr-3">
-                <LogoMark className="h-7" />
+              <Link to="/" aria-label="archtaste home" className={cn("flex h-11 shrink-0 items-center", searchBar ? "pr-1" : "pr-3")}>
+                <LogoMark className={searchBar ? "h-6" : "h-7"} />
               </Link>
+              {searchBar && <div className="min-w-0 flex-1">{searchBar}</div>}
               {headerRow}
+            </div>
+          ) : searchBar ? (
+            <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 lg:h-[68px]">
+              <div className="flex items-center justify-self-start">
+                <Link to="/" aria-label="archtaste home" className="flex min-h-11 items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
+                  <Logo />
+                </Link>
+              </div>
+
+              <div className="justify-self-center">{searchBar}</div>
+
+              <div className="flex items-center justify-self-end gap-5">
+                {pathname !== "/collections" && (
+                  <Link to="/collections" className={link}>
+                    Collections
+                  </Link>
+                )}
+                <Link to={plan.to} aria-current={pathname === plan.to ? "page" : undefined} className={link}>
+                  {plan.label}
+                </Link>
+                <ThemeToggle className="-mr-3 hover:bg-transparent" />
+              </div>
             </div>
           ) : (
             <div className="relative flex h-14 items-center justify-between px-2 lg:h-[68px] lg:px-6">

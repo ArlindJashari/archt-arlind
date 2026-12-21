@@ -7,11 +7,9 @@ import { budgetSteps, completeLine, starterLines, filterVillas, findVillas, isLo
 import type { Company } from "@/lib/intent";
 import FeelingIcon from "@/components/FeelingIcon";
 import { VillaResult } from "@/components/VillaResult";
-import { VibeStrip } from "@/components/VibeStrip";
 import { BarDivider, ChoiceChip, Choices, Control, GuestsStepper, ResultsHeading, Token, VillaGrid } from "@/components/search/SearchParts";
 import { euros, villaCount } from "@/components/search/format";
 import { feelingName } from "@/components/VillaFilterFields";
-import { pickVibes, vibesHeading } from "@/data/vibes";
 import { closeKeyboard } from "@/lib/touch";
 import { Button, Text, cn } from "@/design-system";
 
@@ -269,16 +267,7 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
   const offerIds = new Set(options.flatMap((o) => (o.kind === "offer" ? [o.villa.id] : [])));
   const shown = quiet ? [] : [...results.filter((v) => offerIds.has(v.id)), ...results.filter((v) => !offerIds.has(v.id))];
   const optionFor = (id: string) => options.find((o) => o.kind !== "line" && o.villa.id === id);
-  // A plain fit takes the vibe's own heading ("Far from everything, the two of you"); the fallbacks keep theirs.
-  const company = filters.company;
-  const vibed = !byValue && mode !== "near" && mode !== "words" && (filters.feeling || company);
-  // The moments the words call up ("with my wife": evenings for two), shown above the villas.
-  const moods = vibed && shown.length
-    ? pickVibes({ feeling: filters.feeling ?? undefined, company, themes: filters.themes ?? [], notThemes: filters.notThemes, adultsOnly: filters.adultsOnly, line: query })
-    : null;
-  // With the moments above, they carry the vibe's heading and the villas keep their own.
-  const vibeTitle = vibed ? vibesHeading(filters.feeling ?? undefined, company) : heading;
-  const title = moods ? heading : vibeTitle;
+  const title = heading;
 
   // The panel eases to the height of its content as rows come and go, rather than jumping.
   // Measured from the rows themselves (not the list, which fills the panel) plus the bar above them.
@@ -474,9 +463,6 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
             ))}
           </div>
         )}
-
-        {/* The vibe: a strip of moments for what was written, before the houses. */}
-        {moods && <VibeStrip vibes={moods} title={vibeTitle} />}
 
         {/* Searching: the villas that fit, as photographs with their details, in a straight grid. */}
         {shown.length > 0 && (

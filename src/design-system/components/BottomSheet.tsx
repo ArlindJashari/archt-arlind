@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "../cn";
+import { Text } from "./Text";
 
 export interface BottomSheetProps {
   onClose: () => void;
@@ -15,8 +16,8 @@ export interface BottomSheetProps {
 }
 
 /**
- * The phone's sheet from the bottom, after Unsplash's "Filter & Sort" (a centred dialog from `md`): a handle, close and clear beside a centred
- * title, a scrolling body and a pinned action. Mounted while open; closes on Escape, the scrim and the cross.
+ * Soho-styled filter sheet (anchored to the bottom on phones, centred modal from `md`): square 0px corners,
+ * Cardo serif title, hairline dividers, scrolling body and a pinned action footer. Closes on Escape, scrim and close button.
  */
 export const BottomSheet = ({ onClose, title, onClear, canClear, children, footer }: BottomSheetProps) => {
   const panel = useRef<HTMLDivElement>(null);
@@ -40,35 +41,40 @@ export const BottomSheet = ({ onClose, title, onClear, canClear, children, foote
     };
   }, []);
 
-  const corner = "flex min-h-11 min-w-11 items-center text-body disabled:opacity-30";
+  const corner =
+    "flex min-h-11 min-w-11 items-center text-small text-ink transition-opacity duration-fast hover:opacity-60 disabled:pointer-events-none disabled:opacity-30 " +
+    "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
   return createPortal(
-    <div className="fixed inset-0 z-overlay flex flex-col justify-end md:items-center md:justify-center">
-      <div onClick={onClose} className="absolute inset-0 animate-fade-in bg-night/40" />
+    <div className="fixed inset-0 z-overlay flex flex-col justify-end md:items-center md:justify-center md:p-6">
+      <div onClick={onClose} className="absolute inset-0 animate-fade-in bg-night/45" />
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="relative flex max-h-[90dvh] w-full animate-ds-rise flex-col rounded-t-sheet bg-canvas text-ink outline-none md:max-h-[85dvh] md:max-w-lg md:rounded-sheet"
+        className="relative flex max-h-[90dvh] w-full animate-ds-rise flex-col rounded-sheet border border-ink/15 bg-canvas text-ink shadow-float outline-none md:max-h-[85dvh] md:max-w-lg"
       >
-        <span aria-hidden className="mx-auto mt-2 h-1 w-12 shrink-0 rounded-pill bg-ink/20 md:hidden" />
-        <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center px-4 py-2">
-          <button type="button" onClick={onClose} aria-label="Close" className={corner}>
-            <X className="size-6" strokeWidth={1.5} />
+        <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-ink/10 px-6 py-2.5">
+          <button type="button" onClick={onClose} aria-label="Close" className={cn(corner, "-ml-2 justify-self-start")}>
+            <X className="size-5" strokeWidth={1.25} />
           </button>
-          <h2 className="font-sans text-body font-semibold">{title}</h2>
-          {onClear && (
-            <button type="button" onClick={onClear} disabled={!canClear} className={cn(corner, "justify-self-end")}>
+          <Text as="h2" variant="title">
+            {title}
+          </Text>
+          {onClear ? (
+            <button type="button" onClick={onClear} disabled={!canClear} className={cn(corner, "-mr-2 justify-self-end px-2 underline-offset-4 hover:underline")}>
               Clear
             </button>
+          ) : (
+            <span aria-hidden />
           )}
         </div>
-        <div data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-2">
+        <div data-lenis-prevent className="min-h-0 flex-1 divide-y divide-ink/10 overflow-y-auto overscroll-contain px-6">
           {children}
         </div>
-        <div className="shrink-0 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">{footer}</div>
+        <div className="shrink-0 border-t border-ink/10 px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{footer}</div>
       </div>
     </div>,
     document.body
@@ -77,22 +83,26 @@ export const BottomSheet = ({ onClose, title, onClear, canClear, children, foote
 
 /** A named group of choices inside the sheet. */
 export const SheetSection = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="py-3">
-    <h3 className="mb-3 font-sans text-body">{title}</h3>
+  <section className="py-4">
+    <h3 className="mb-3 font-sans text-small font-medium text-ink">{title}</h3>
     <div className="flex flex-wrap gap-2">{children}</div>
   </section>
 );
 
-/** A 44px pill: filled in ink when chosen, softly filled otherwise, dim when it would leave nothing. */
+/** A square Soho filter chip: filled in ink when chosen, hairline border otherwise, muted when it would leave nothing. */
 export const SheetChip = ({ pressed, empty, onClick, children }: { pressed: boolean; empty?: boolean; onClick: () => void; children: ReactNode }) => (
   <button
     type="button"
     aria-pressed={pressed}
     onClick={onClick}
     className={cn(
-      "inline-flex h-11 min-w-14 items-center justify-center rounded-pill px-4 text-small transition-colors duration-fast",
-      pressed ? "bg-ink font-semibold text-canvas" : "bg-ink/[0.06]",
-      empty && !pressed && "text-ink-subtle"
+      "inline-flex h-10 min-w-12 items-center justify-center rounded-control border px-4 text-small transition-colors duration-fast",
+      "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+      pressed
+        ? "border-ink bg-ink font-semibold text-canvas"
+        : empty
+          ? "border-ink/10 bg-transparent text-ink-subtle hover:border-ink/25"
+          : "border-ink/15 bg-transparent text-ink hover:border-ink/40"
     )}
   >
     {children}

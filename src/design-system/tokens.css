@@ -55,10 +55,10 @@
   --ds-radius-card: 0px; /* floating and content cards */
   --ds-radius-control: 0px; /* buttons, inputs, pills inside menus */
   --ds-radius-chip: 0px;
-  /* The phone's filter sheet, as Unsplash rounds it: the sheet's top, its pills and its action. */
-  --ds-radius-sheet: 16px;
+  /* Sheet & pill radii: Filter & Sort sheets follow Soho's 0px square geometry; pill is for avatars, dots and the hero search bar. */
+  --ds-radius-sheet: 0px;
   --ds-radius-pill: 9999px;
-  --ds-radius-action: 8px;
+  --ds-radius-action: 0px;
 
   /* Layout: Soho House measures. --ds-u scales the legacy 744 x 544 board proportions (Hero & HandNote). */
   --ds-u: max(0.95px, min(calc(100vw / 744), calc(100svh / 544)));

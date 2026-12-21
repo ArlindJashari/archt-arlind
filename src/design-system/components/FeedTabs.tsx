@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { cn } from "../cn";
 
@@ -6,6 +6,7 @@ export interface FeedTab {
   label: string;
   to: string;
   active?: boolean;
+  icon?: ReactNode;
 }
 
 /** A single line of tabs that scrolls sideways, the current one in full ink and underlined. */

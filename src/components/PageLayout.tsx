@@ -6,14 +6,14 @@ import BottomNav from "@/components/BottomNav";
 import { cn, type FeedTab } from "@/design-system";
 
 /** Chrome for every inner page: fixed navbar, offset main, footer. Pages are stacks of Sections inside. */
-const PageLayout = ({ children, tabs, headerRow, chipsRow }: { children: ReactNode; tabs?: FeedTab[]; headerRow?: ReactNode; chipsRow?: ReactNode }) => {
+const PageLayout = ({ children, tabs, headerRow, chipsRow, searchBar }: { children: ReactNode; tabs?: FeedTab[]; headerRow?: ReactNode; chipsRow?: ReactNode; searchBar?: ReactNode }) => {
   // On phones and tablets a page's tabs (48px) or its chips (a 56px header and a 56px row) sit in the header, so main starts lower. A villa
   // opens under the bar alone, with no bottom bar (its booking bar takes that edge).
   const { pathname } = useLocation();
   const bare = pathname.startsWith("/villa/");
   return (
     <div className={cn("flex min-h-screen flex-col bg-canvas text-ink", !bare && "max-lg:pb-[calc(4rem+env(safe-area-inset-bottom))]", !bare && tabs && "max-lg:[--ds-nav-h:100px]", chipsRow && "max-lg:[--ds-nav-h:108px]")}>
-      <Navbar tabs={tabs} headerRow={headerRow} chipsRow={chipsRow} />
+      <Navbar tabs={tabs} headerRow={headerRow} chipsRow={chipsRow} searchBar={searchBar} />
       <main className="relative z-10 flex-1 bg-canvas pt-[var(--ds-nav-h)]">
         {children}
       </main>

@@ -68,8 +68,8 @@ Opacity modifiers work on every Tailwind colour token (`border-ink/15`, `bg-canv
 
 ### Shape & Radius
 
-- **Core geometry (`0px` square)**: `rounded-frame`, `rounded-tile`, `rounded-card`, `rounded-control`, `rounded-chip` are all `0px`. Buttons, inputs, select menus, cards, chips, toasts and photographs are strictly square.
-- **Scoped rounding exceptions**: `rounded-sheet` (`16px`), `rounded-action` (`8px`), and `rounded-pill` / `rounded-full` (`9999px`) are reserved exclusively for the mobile `BottomSheet` filter modal and indicator dots.
+- **Core geometry (`0px` square)**: `rounded-frame`, `rounded-tile`, `rounded-card`, `rounded-control`, `rounded-chip`, `rounded-sheet`, `rounded-action` are all `0px`. Buttons, inputs, select menus, Filter & Sort sheets, cards, chips, toasts and photographs are strictly square.
+- **Scoped rounding exceptions**: `rounded-pill` / `rounded-full` (`9999px`) are reserved exclusively for avatars, indicator dots, and the frozen hero search pill.
 
 ### Layout, Chrome, Elevation & Motion
 
@@ -153,7 +153,7 @@ Wrap every inner page in `PageLayout` (`src/components/PageLayout.tsx`):
 
 | Route | Chrome | Pattern |
 | --- | --- | --- |
-| `/` | `Navbar` + `Footer` + `BottomNav` | `HeroSection` (frozen) → `AboutSection` → `TasteSection` (`ToggleChip` + `PinGrid`) → `ReadySection` → `FaqSection` |
+| `/` | `Navbar` + `Footer` + `BottomNav` | `HeroSection` (frozen) → `TasteSection` (`ToggleChip` + `PinGrid`) → `AboutSection` → `ReadySection` → `FaqSection` |
 | `/collections` | `PageLayout` (`headerRow`, `chipsRow`) | `ChipRow` + `FilterSheet` (`BottomSheet`) → `ListingGrid` / `VillaCardListing` (`FeedItem` on phone) |
 | `/villa/:id` | `PageLayout` (bare) | `VillaHero` → `Statement` → `Feature` → `PhotoRow` → `Trio` → `StayInvite` → `PhotoRow` → `BookingBar` + `Lightbox` |
 | `/result` | `PageLayout` | `Section(sunk)` centered hero → Regional `ListingGrid` sections → 7-dimension `ListingGrid` → `TasteStoryShare` → `Section(sunk)` Split CTA |
@@ -181,7 +181,7 @@ Wrap every inner page in `PageLayout` (`src/components/PageLayout.tsx`):
 1. **No raw values.** No hex codes, no `text-[13px]`, no `rounded-[12px]`, no `shadow-lg`. Add missing tokens to `tokens.css` + `tailwind-preset.ts`.
 2. **Type goes through `Text`.** Cardo 400 untracked for headings; Hanken Grotesk for everything else.
 3. **Warm monochrome UI.** Photography supplies colour; `clay` is for `FeatureSplit`, `danger` is for errors only.
-4. **0px square corners.** Only `BottomSheet` and indicator dots are rounded.
+4. **0px square corners.** Every surface, card, button, input, select menu, Filter & Sort sheet, and chip is 0px square. Only avatars, dots, and the frozen hero search pill are round.
 5. **No native `<select>` dropdowns.** Always use `SelectField` from `@/design-system`.
 6. **Flat surfaces.** Reserve `shadow-float` for floating menus, toasts and story previews.
 7. **Calm motion & accessibility.** 150–500ms `ease-ds-out`, labelled inputs, `aria-label` on icon buttons, visible focus outlines, `data-lenis-prevent` on scrollable popovers, reduced-motion respected.

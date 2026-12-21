@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
-import { useParams, useSearchParams, Link } from "react-router-dom";
+import { useParams, useSearchParams, Link, useNavigate } from "react-router-dom";
 import PageLayout from "@/components/PageLayout";
+import ThemeToggle from "@/components/ThemeToggle";
+import { StaySearchBar } from "@/components/search/StaySearchBar";
 import { VillaFeedItem } from "@/components/VillaResult";
 import { photoWords } from "@/components/villa/PhotoWords";
 import { BookingBar } from "@/components/villa/BookingBar";
@@ -12,7 +14,7 @@ import { villaPhotos } from "@/data/villaMood";
 import { villas } from "@/data/villas";
 import { villaProfiles } from "@/data/villaProfiles";
 import { highlights } from "@/lib/highlights";
-import { OFF_SEASON_DISCOUNT, isLowSeason, monthNames, offSeasonPrice } from "@/lib/search";
+import { OFF_SEASON_DISCOUNT, collectionsHref, isLowSeason, monthNames, offSeasonPrice } from "@/lib/search";
 import { Button, Container, Lightbox, PageHeader, PhotoRow, Section, Text, usePhone, type LightboxPhoto } from "@/design-system";
 
 /**
@@ -27,12 +29,20 @@ const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const VillaDetail = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const phone = usePhone();
   const [searchParams] = useSearchParams();
   const villa = villas.find((v) => v.id === id);
   const [viewing, setViewing] = useState<{ set: LightboxPhoto[]; index: number } | null>(null);
   // The stay being planned, shared by the hero's card, the invitation and the booking bar.
   const stayState = useStay(villa);
+
+  const topSearch = (
+    <StaySearchBar
+      value={{}}
+      onSubmit={(next) => navigate(collectionsHref(next))}
+    />
+  );
 
   const kindred = useMemo(
     () => (villa ? villas.filter((v) => v.id !== villa.id && (v.archetype === villa.archetype || v.feelings.some((f) => villa.feelings.includes(f)))).slice(0, 4) : []),
@@ -82,7 +92,7 @@ const VillaDetail = () => {
   const price = villa.priceFrom ? `From €${villa.priceFrom.toLocaleString()} a week` : "Price on request";
 
   return (
-    <PageLayout>
+    <PageLayout searchBar={topSearch} headerRow={<ThemeToggle className="-mr-2 hover:bg-transparent" />}>
       <VillaHero villa={villa} photo={photos.hero} count={gallery.length} onPhotos={() => open(all, 0)} />
 
       <Statement

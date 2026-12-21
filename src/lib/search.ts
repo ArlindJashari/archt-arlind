@@ -54,6 +54,9 @@ export interface Filters {
   /** Who is coming ("my wife": a couple): houses read as made for that party (see `lib/company.ts`). */
   company?: Company;
   must?: MustHave[];
+  /** Check-in / check-out dates (YYYY-MM-DD). */
+  from?: string;
+  to?: string;
 }
 
 export const companyLabel: Record<Company, string> = { couple: "For two", family: "For the family", friends: "With friends", alone: "On your own" };
@@ -94,6 +97,8 @@ export const toParams = (f: Filters) => {
   if (f.adultsOnly) params.set("adults", "only");
   if (f.company) params.set("for", f.company);
   if (f.must?.length) params.set("must", f.must.join(","));
+  if (f.from) params.set("from", f.from);
+  if (f.to) params.set("to", f.to);
   return params;
 };
 
@@ -117,6 +122,8 @@ export const fromParams = (params: URLSearchParams): Filters => ({
   adultsOnly: params.get("adults") === "only" || undefined,
   company: companies.find((c) => c === params.get("for")),
   must: (params.get("must") ?? "").split(",").filter((id): id is MustHave => mustHaves.some((m) => m.id === id)),
+  from: /^\d{4}-\d{2}-\d{2}$/.test(params.get("from") ?? "") ? params.get("from")! : undefined,
+  to: /^\d{4}-\d{2}-\d{2}$/.test(params.get("to") ?? "") ? params.get("to")! : undefined,
 });
 
 // Suggestions ------------------------------------------------------------------------------------
