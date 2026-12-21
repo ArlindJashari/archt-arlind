@@ -22,7 +22,9 @@
   --ds-ink-subtle: 102 97 88; /* captions, meta */
   --ds-ink-ghost: 183 177 171; /* display placeholder text */
   --ds-on-deep: 255 255 255; /* text on the deep surface */
-  --ds-on-image: 255 255 255; /* text on photography */  /* Feedback (use sparingly) */
+  --ds-on-image: 255 255 255; /* text on photography */
+
+  /* Feedback (use sparingly) */
   --ds-danger: 190 52 45;
 
   /* Spectrum: nine hues for icons that arrive in colour on the warm dark and settle to cream as the page scrolls
@@ -58,16 +60,13 @@
   --ds-radius-pill: 9999px;
   --ds-radius-action: 8px;
 
-  /* Layout: the home hero's frame, followed by every page. The hero was drawn on a 744 x 544 board; --ds-u is
-     one board pixel at this viewport (whichever side is the limiting one), and pages run edge to edge with the
-     hero's 36 of them as side padding. */
+  /* Layout: Soho House measures. --ds-u scales the legacy 744 x 544 board proportions (Hero & HandNote). */
   --ds-u: max(0.95px, min(calc(100vw / 744), calc(100svh / 544)));
   --ds-gutter: 24px; /* page side padding, as Soho House sets it (16px on a phone) */
   --ds-section-y: clamp(64px, 9vw, 140px); /* vertical rhythm between sections */
-  --ds-container: none; /* no cap: as wide as the hero */
-  /* The header every page shares, as the home hero draws it: 27 board pixels from the top, a row 56 tall. */
-  --ds-strip-h: 40px; /* the header's black strip */
-  --ds-nav-h: calc(var(--ds-strip-h) + 56px);
+  --ds-container: none; /* full-width editorial grid with gutter padding */
+  --ds-strip-h: 40px; /* top announcement strip (0px below lg) */
+  --ds-nav-h: calc(var(--ds-strip-h) + 56px); /* grows to +68px from lg; 52px on compact */
 
   /* Type scale (fluid) */
   --ds-text-display-xl: clamp(2.75rem, 0.8rem + 5.4vw, 6.25rem);

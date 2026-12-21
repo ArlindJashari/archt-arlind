@@ -11,7 +11,7 @@ export { ScrollMotion } from "./components/ScrollMotion";
 export { TornEdge } from "./components/TornEdge";
 export { FeatureCard, type FeatureCardProps } from "./components/FeatureCard";
 export { Dots, type DotsProps } from "./components/Dots";
-export { TextField, TextArea, SelectField, Field, InlineField, type FieldProps, type InlineFieldProps } from "./components/Field";
+export { TextField, TextArea, SelectField, Field, InlineField, type FieldProps, type InlineFieldProps, type SelectFieldProps, type SelectOption } from "./components/Field";
 export { DisplayInput, type DisplayInputProps } from "./components/DisplayInput";
 export { Container, Section, Stage, type SectionProps, type StageProps } from "./components/Layout";
 export { SectionHeader, type SectionHeaderProps } from "./components/SectionHeader";

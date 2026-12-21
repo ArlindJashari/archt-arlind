@@ -76,14 +76,18 @@ const ContactPage = () => {
 
                 <Field label="Taste preference">
                   {(p) => (
-                    <SelectField value={formData.taste} onChange={set("taste")} {...p}>
-                      <option value="">Select a taste archetype</option>
-                      {tasteArchetypes.map((a) => (
-                        <option key={a.name} value={a.name}>
-                          {a.name}
-                        </option>
-                      ))}
-                    </SelectField>
+                    <SelectField
+                      value={formData.taste}
+                      onValueChange={(taste) => setFormData({ ...formData, taste })}
+                      placeholder="Select a taste archetype"
+                      clearLabel={formData.taste ? "No specific preference" : undefined}
+                      options={tasteArchetypes.map((a) => ({
+                        value: a.name,
+                        label: a.name,
+                        description: a.descriptor,
+                      }))}
+                      {...p}
+                    />
                   )}
                 </Field>
               </>

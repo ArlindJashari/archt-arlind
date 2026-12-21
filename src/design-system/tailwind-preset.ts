@@ -12,9 +12,9 @@ const preset: Partial<Config> = {
       colors: {
         backdrop: channel("backdrop"),
         canvas: { DEFAULT: channel("canvas"), sunk: channel("canvas-sunk") },
-        brand: "rgb(var(--ds-brand) / <alpha-value>)",
-        strip: "rgb(var(--ds-strip) / <alpha-value>)",
-        "on-strip": "rgb(var(--ds-on-strip) / <alpha-value>)",
+        brand: channel("brand"),
+        strip: channel("strip"),
+        "on-strip": channel("on-strip"),
         deep: channel("deep"),
         ink: {
           DEFAULT: channel("ink"),
