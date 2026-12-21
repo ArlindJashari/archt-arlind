@@ -292,11 +292,11 @@ const PhilosophyPage = () => {
                   alt=""
                   loading="lazy"
                   className={cn(
-                    "absolute inset-y-0 right-0 h-full w-[85%] object-cover object-[50%_55%] opacity-90 motion-safe:animate-ds-drift [mask-composite:intersect]",
+                    "absolute inset-y-0 right-0 h-full w-[85%] object-cover object-[50%_55%] opacity-90 grayscale motion-safe:animate-ds-drift [mask-composite:intersect]",
                     "[mask-image:linear-gradient(to_right,transparent,black_55%),linear-gradient(to_bottom,black_70%,transparent)]",
                     // On the warm dark: dimmed by its opacity alone (a filter and blend there broke the long dark fade
                     // into visible bands), softened a touch to hide the photo's blocks, and faded on an eased curve.
-                    "dark:opacity-[0.42] dark:blur-[1px] dark:saturate-[1.25]",
+                    "dark:opacity-[0.42] dark:blur-[1px]",
                     "dark:[mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,.04)_12%,rgba(0,0,0,.14)_24%,rgba(0,0,0,.32)_36%,rgba(0,0,0,.55)_48%,rgba(0,0,0,.78)_60%,rgba(0,0,0,.93)_72%,black_84%),linear-gradient(to_bottom,black_0%,black_52%,rgba(0,0,0,.85)_64%,rgba(0,0,0,.55)_76%,rgba(0,0,0,.25)_88%,transparent_100%)]"
                   )}
                 />
