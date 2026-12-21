@@ -58,7 +58,7 @@ export const BottomSheet = ({ onClose, title, onClear, canClear, children, foote
       >
         <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-ink/10 px-6 py-2.5">
           <button type="button" onClick={onClose} aria-label="Close" className={cn(corner, "-ml-2 justify-self-start")}>
-            <X className="size-5" strokeWidth={1.25} />
+            <X className="size-5" strokeWidth={1.5} />
           </button>
           <Text as="h2" variant="title">
             {title}
@@ -82,9 +82,12 @@ export const BottomSheet = ({ onClose, title, onClear, canClear, children, foote
 };
 
 /** A named group of choices inside the sheet. */
-export const SheetSection = ({ title, children }: { title: string; children: ReactNode }) => (
+export const SheetSection = ({ title, icon, children }: { title: string; icon?: ReactNode; children: ReactNode }) => (
   <section className="py-4">
-    <h3 className="mb-3 font-sans text-small font-medium text-ink">{title}</h3>
+    <h3 className="mb-3 flex items-center gap-2 font-sans text-small font-medium text-ink">
+      {icon && <span className="shrink-0 text-ink-soft" aria-hidden>{icon}</span>}
+      <span>{title}</span>
+    </h3>
     <div className="flex flex-wrap gap-2">{children}</div>
   </section>
 );

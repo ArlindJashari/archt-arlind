@@ -127,7 +127,7 @@ const ReadySection = () => (
         <ul className="flex flex-col" style={{ marginTop: r(24), gap: r(8) }}>
           {checklist.map((item) => (
             <li key={item} className="flex items-center font-medium text-ink-soft" style={{ gap: r(8), fontSize: r(16), lineHeight: 1.3, letterSpacing: "-0.03em" }}>
-              <Check aria-hidden className="shrink-0 text-ink" strokeWidth={2} style={{ width: r(16), height: r(16) }} />
+              <Check aria-hidden className="shrink-0 text-ink" strokeWidth={1.5} style={{ width: r(16), height: r(16) }} />
               {item}
             </li>
           ))}

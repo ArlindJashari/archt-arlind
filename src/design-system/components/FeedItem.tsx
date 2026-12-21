@@ -34,7 +34,7 @@ export const FeedItem = ({ image, title, subtitle, meta, to, badge, priority, cl
           <span className="block truncate text-small text-ink-soft">{subtitle}</span>
           {meta && <span className="mt-1 block truncate text-small">{meta}</span>}
         </span>
-        {to && <ArrowRight aria-hidden className="size-6 shrink-0" strokeWidth={1.25} />}
+        {to && <ArrowRight aria-hidden className="size-6 shrink-0" strokeWidth={1.5} />}
       </span>
     </>
   );

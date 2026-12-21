@@ -455,7 +455,7 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
           <div role="group" aria-label="Finish the thought" className="mx-auto flex w-full max-w-3xl flex-col py-1 sm:rounded-card sm:border sm:border-ink/15 sm:bg-canvas sm:p-2">
             {lines.map((o) => (
               <div key={o.line} {...optionProps(o)} className={cn("flex min-h-12 min-w-0 animate-ds-rise items-center gap-4 px-3 py-2 max-sm:min-h-14 max-sm:rounded-none max-sm:border-b max-sm:border-ink/10 max-sm:px-0 max-sm:py-3", optionClass(active === indexOf(o)))}>
-                <Search className="size-5 shrink-0 text-ink-soft" strokeWidth={2} />
+                <Search className="size-5 shrink-0 text-ink-soft" strokeWidth={1.5} />
                 <Text as="span" variant="body" className="min-w-0 truncate">
                   <Completion line={o.line} typed={query} />
                 </Text>

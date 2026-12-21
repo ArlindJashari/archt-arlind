@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ArrowUpDown, BedDouble, Compass, ListChecks, Tags, Wallet } from "lucide-react";
 import { BottomSheet, Button, SheetChip, SheetSection } from "@/design-system";
 import { euros } from "@/components/search/format";
 import { tasteArchetypes } from "@/data/villas";
@@ -41,7 +42,7 @@ export const FilterSheet = ({ filters, extras, onApply, onClose }: { filters: Fi
         </Button>
       }
     >
-      <SheetSection title="Sort by">
+      <SheetSection title="Sort by" icon={<ArrowUpDown className="size-4" strokeWidth={1.5} />}>
         <SheetChip pressed={!draft.sort} onClick={() => set({ sort: undefined })}>
           Relevance
         </SheetChip>
@@ -49,7 +50,7 @@ export const FilterSheet = ({ filters, extras, onApply, onClose }: { filters: Fi
           Most accessible
         </SheetChip>
       </SheetSection>
-      <SheetSection title="Bedrooms">
+      <SheetSection title="Bedrooms" icon={<BedDouble className="size-4" strokeWidth={1.5} />}>
         <SheetChip pressed={!draft.bedrooms} onClick={() => set({ bedrooms: undefined })}>
           Any
         </SheetChip>
@@ -59,7 +60,7 @@ export const FilterSheet = ({ filters, extras, onApply, onClose }: { filters: Fi
           </SheetChip>
         ))}
       </SheetSection>
-      <SheetSection title="Budget a week">
+      <SheetSection title="Budget a week" icon={<Wallet className="size-4" strokeWidth={1.5} />}>
         <SheetChip pressed={!draft.maxPrice} onClick={() => set({ maxPrice: undefined })}>
           Any
         </SheetChip>
@@ -69,7 +70,7 @@ export const FilterSheet = ({ filters, extras, onApply, onClose }: { filters: Fi
           </SheetChip>
         ))}
       </SheetSection>
-      <SheetSection title="Taste">
+      <SheetSection title="Taste" icon={<Compass className="size-4" strokeWidth={1.5} />}>
         <SheetChip pressed={!draft.taste} onClick={() => set({ taste: undefined })}>
           Any
         </SheetChip>
@@ -79,7 +80,7 @@ export const FilterSheet = ({ filters, extras, onApply, onClose }: { filters: Fi
           </SheetChip>
         ))}
       </SheetSection>
-      <SheetSection title="Must-haves">
+      <SheetSection title="Must-haves" icon={<ListChecks className="size-4" strokeWidth={1.5} />}>
         {mustHaves.map((m) => (
           <SheetChip key={m.id} pressed={must.includes(m.id)} empty={none({ must: [...must, m.id] })} onClick={() => toggleMust(m.id)}>
             {m.label}
@@ -87,7 +88,7 @@ export const FilterSheet = ({ filters, extras, onApply, onClose }: { filters: Fi
         ))}
       </SheetSection>
       {also.length > 0 && (
-        <SheetSection title="Also chosen">
+        <SheetSection title="Also chosen" icon={<Tags className="size-4" strokeWidth={1.5} />}>
           {also.map((x) => (
             <SheetChip key={x.key} pressed onClick={() => set(x.patch)}>
               {x.label} ×

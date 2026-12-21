@@ -80,7 +80,7 @@ export const SubscribeForm = ({ result, answers, className }: SubscribeFormProps
     return (
       <div className={cn("rounded-tile bg-canvas-sunk p-6 md:p-8", className)} role="status">
         <span className="mb-4 flex size-9 items-center justify-center bg-ink text-canvas">
-          <Check className="size-4" strokeWidth={3} />
+          <Check className="size-4" strokeWidth={1.5} />
         </span>
         <Text variant="title">You're on the list.</Text>
         <Text variant="body" tone="soft" className="mt-2 max-w-md">

@@ -32,13 +32,13 @@ const MenuDrawer = ({ onClose, theme }: { onClose: () => void; theme: boolean })
       <button type="button" aria-label="Close menu" tabIndex={-1} onClick={onClose} className="fixed inset-0 z-overlay animate-fade-in cursor-default bg-deep/30" />
       <div role="dialog" aria-modal="true" aria-label="Menu" data-lenis-prevent className="fixed inset-y-0 left-0 z-overlay max-lg:left-auto max-lg:right-0 flex w-[min(24rem,calc(100%-3rem))] animate-fade-in flex-col overflow-y-auto bg-canvas px-6 pb-4 text-ink">
         <button type="button" onClick={onClose} aria-label="Close menu" className="-ml-3 flex size-14 shrink-0 items-center justify-center">
-          <X className="size-5" strokeWidth={1.25} />
+          <X className="size-5" strokeWidth={1.5} />
         </button>
         <nav aria-label="Menu">
           {[...navLinks, journal, plan].map((l) => (
             <Link key={l.to} to={l.to} onClick={onClose} aria-current={pathname === l.to ? "page" : undefined} className="flex min-h-12 items-center justify-between gap-4 text-body aria-[current=page]:underline">
               {l.label}
-              <ChevronRight className="size-5" strokeWidth={1.25} />
+              <ChevronRight className="size-5" strokeWidth={1.5} />
             </Link>
           ))}
         </nav>
@@ -63,15 +63,21 @@ const MenuDrawer = ({ onClose, theme }: { onClose: () => void; theme: boolean })
 
 const Navbar = ({
   tabs,
+  headerLeft,
   headerRow,
   chipsRow,
+  desktopChipsRow,
   searchBar,
 }: {
   tabs?: FeedTab[];
+  /** Phones: replaces the logo on the left (e.g. a Back button on Villa Detail). */
+  headerLeft?: ReactNode;
   /** Phones: what sits in the header's row beside the mark (it brings its own right alignment). */
   headerRow?: ReactNode;
   /** Phones: a row of chips under the header's row. */
   chipsRow?: ReactNode;
+  /** Desktop: a row of chips docked directly inside the fixed header so it never separates on scroll. */
+  desktopChipsRow?: ReactNode;
   /** Collections & Villa Detail: Airbnb-style top bar with logo left, Where · Dates · Guests center, quiet links right. */
   searchBar?: ReactNode;
 }) => {
@@ -133,20 +139,22 @@ const Navbar = ({
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-nav">
-        <div className="relative flex h-[var(--ds-strip-h)] items-center justify-center bg-strip px-6 text-center text-banner font-light text-on-strip max-lg:hidden">
-          <span className="absolute left-6 max-lg:hidden">Prices in EUR</span>
-          <Link to={membership.to} className="underline-offset-4 hover:underline">
-            Sign up to our newsletter to hear about new villas, travel stories, &amp; private offers
-          </Link>
-          <div className="absolute inset-y-0 right-6 flex gap-6 max-lg:hidden">
-            <Link to={signIn.to} className={stripLink}>
-              {signIn.label}
+        {home && (
+          <div className="relative flex h-[var(--ds-strip-h)] items-center justify-center bg-strip px-6 text-center text-banner font-light text-on-strip max-lg:hidden">
+            <span className="absolute left-6 max-lg:hidden">Prices in EUR</span>
+            <Link to={membership.to} className="underline-offset-4 hover:underline">
+              Sign up to our newsletter to hear about new villas, travel stories, &amp; private offers
             </Link>
-            <Link to={membership.to} className={stripLink}>
-              {membership.label}
-            </Link>
+            <div className="absolute inset-y-0 right-6 flex gap-6 max-lg:hidden">
+              <Link to={signIn.to} className={stripLink}>
+                {signIn.label}
+              </Link>
+              <Link to={membership.to} className={stripLink}>
+                {membership.label}
+              </Link>
+            </div>
           </div>
-        </div>
+        )}
 
         <nav
           aria-label="Site"
@@ -160,18 +168,24 @@ const Navbar = ({
           )}
         >
           {phone ? (
-            <div className="flex h-[52px] items-center gap-2 px-gutter">
-              <Link to="/" aria-label="archtaste home" className={cn("flex h-11 shrink-0 items-center", searchBar ? "pr-1" : "pr-3")}>
-                <LogoMark className={searchBar ? "h-6" : "h-7"} />
-              </Link>
+            <div className={cn("flex items-center gap-2 px-gutter", searchBar ? "h-[68px]" : "h-[52px]")}>
+              {headerLeft ? (
+                headerLeft
+              ) : (
+                !searchBar && (
+                  <Link to="/" aria-label="archtaste home" className="flex h-11 shrink-0 items-center pr-3">
+                    <LogoMark className="h-7" />
+                  </Link>
+                )
+              )}
               {searchBar && <div className="min-w-0 flex-1">{searchBar}</div>}
               {headerRow}
             </div>
           ) : searchBar ? (
-            <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 lg:h-[68px]">
+            <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 lg:h-[76px]">
               <div className="flex items-center justify-self-start">
                 <Link to="/" aria-label="archtaste home" className="flex min-h-11 items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
-                  <Logo />
+                  <Logo className="gap-2.5 [&_span]:text-lg [&_span]:font-medium [&_svg]:h-7" />
                 </Link>
               </div>
 
@@ -193,10 +207,10 @@ const Navbar = ({
             <div className="relative flex h-14 items-center justify-between px-2 lg:h-[68px] lg:px-6">
               <div className="flex items-center lg:hidden">
                 <button type="button" onClick={() => setIsOpen(true)} aria-label="Open menu" aria-expanded={isOpen} className={iconButton}>
-                  <Equal className="size-6" strokeWidth={1.25} />
+                  <Equal className="size-6" strokeWidth={1.5} />
                 </button>
                 <button type="button" onClick={search} aria-label="Search" className={iconButton}>
-                  <Search className={mobileIcon} strokeWidth={1.25} />
+                  <Search className={mobileIcon} strokeWidth={1.5} />
                 </button>
               </div>
               <ul className="hidden items-center gap-6 lg:flex">
@@ -216,10 +230,10 @@ const Navbar = ({
               <div className="flex items-center lg:hidden">
                 <ThemeToggle className="hover:bg-transparent" />
                 <Link to={signIn.to} aria-label={signIn.label} className={iconButton}>
-                  <User className={mobileIcon} strokeWidth={1.25} />
+                  <User className={mobileIcon} strokeWidth={1.5} />
                 </Link>
                 <Link to={plan.to} aria-label={plan.label} className={iconButton}>
-                  <CalendarDays className={mobileIcon} strokeWidth={1.25} />
+                  <CalendarDays className={mobileIcon} strokeWidth={1.5} />
                 </Link>
               </div>
               <div className="hidden items-center gap-6 lg:flex">
@@ -238,6 +252,7 @@ const Navbar = ({
           )}
           {phone && row && <FeedTabs tabs={row} label="Feelings" />}
           {phone && chipsRow}
+          {!phone && desktopChipsRow}
         </nav>
       </header>
 

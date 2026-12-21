@@ -4,7 +4,7 @@ import PageLayout from "@/components/PageLayout";
 import { Button, Container, ListingCard, ListingGrid, Section, Text, usePhone } from "@/design-system";
 import { VillaCardListing, VillaFeedItem } from "@/components/VillaResult";
 import { TastePhoto } from "@/components/taste/TastePhoto";
-import { TasteStoryShare } from "@/components/result/TasteStoryShare";
+import { TasteStoryShare, TasteStoryTrigger } from "@/components/result/TasteStoryShare";
 import { tasteQuestions, choiceFor } from "@/data/taste/quiz";
 import { villas, type Villa } from "@/data/villas";
 import {
@@ -140,15 +140,16 @@ const ResultPage = () => {
 
   return (
     <PageLayout>
-      {/* 1. Centered sunk-surface typographic hero */}
-      <Section tone="sunk" className="text-center">
+      {/* 1. Compact centered sunk-surface typographic hero */}
+      <Section tone="sunk" flush className="py-10 text-center md:py-12">
         <Container className="max-w-xl">
           <Text as="h1" variant="headline" balance>
             Your taste profile
           </Text>
-          <Text variant="body" tone="soft" balance className="mx-auto mt-4 max-w-lg">
+          <Text variant="body" tone="soft" balance className="mx-auto mt-3 max-w-lg">
             {describeProfile(profile)}
           </Text>
+          <TasteStoryTrigger profile={profile} topMatch={topMatch} className="mt-5" />
         </Container>
       </Section>
 

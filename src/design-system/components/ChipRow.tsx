@@ -38,6 +38,7 @@ export const ChipRow = ({
     <div
       className={cn(
         "flex items-center pl-gutter",
+        docked ? "pb-3 pt-1" : "py-3",
         tone === "sunk" ? "bg-canvas-sunk" : "bg-canvas",
         !docked && "sticky top-[var(--ds-nav-h)] z-20",
         !docked && tone === "sunk" && "border-b border-ink/10",
@@ -52,7 +53,7 @@ export const ChipRow = ({
         </>
       )}
       <nav ref={scroller} aria-label={label} data-lenis-prevent className="no-scrollbar relative min-w-0 flex-1 overflow-x-auto overflow-y-hidden overscroll-x-contain">
-        <div className={cn("flex w-max min-w-full items-center gap-2 pr-gutter", docked ? "pb-3 pt-1" : "py-3")}>
+        <div className="flex w-max min-w-full items-center gap-2 pr-gutter">
           {chips.map((c) => (
             <Link
               key={c.to}

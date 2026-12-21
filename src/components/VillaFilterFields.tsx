@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Sparkles } from "lucide-react";
+import { BedDouble, Compass, Heart, ListChecks, MapPin, Sparkles, Users, Wallet } from "lucide-react";
 import { feelings, tasteArchetypes, type Feeling } from "@/data/villas";
 import {
   bedroomSteps,
@@ -22,17 +22,20 @@ export const feelingName = (id: Feeling) =>
 /** One labelled block; `fromWords` marks a value a typed search line set. */
 const Group = ({
   label,
+  icon,
   fromWords,
   children,
 }: {
   label: string;
+  icon?: ReactNode;
   fromWords?: boolean;
   children: ReactNode;
 }) => (
   <div className="flex flex-col gap-3 border-t border-ink/10 pt-5 first:border-t-0 first:pt-0">
     <div className="flex items-center justify-between gap-3">
-      <Text variant="small" weight="semibold">
-        {label}
+      <Text variant="small" weight="semibold" className="inline-flex items-center gap-2">
+        {icon && <span className="shrink-0 text-ink-soft" aria-hidden>{icon}</span>}
+        <span>{label}</span>
       </Text>
       {fromWords && (
         <Text
@@ -90,7 +93,7 @@ export const VillaFilterFields = ({
   return (
     <div className="flex flex-col gap-5">
       {withTaste && (
-        <Group label="Taste">
+        <Group label="Taste" icon={<Compass className="size-4" strokeWidth={1.5} />}>
           <Chips>
             <ToggleChip
               pressed={!value.taste}
@@ -119,7 +122,7 @@ export const VillaFilterFields = ({
       )}
 
       {withMood && (
-        <Group label="Mood" fromWords={fromWords.feeling}>
+        <Group label="Mood" icon={<Heart className="size-4" strokeWidth={1.5} />} fromWords={fromWords.feeling}>
           <Chips>
             {feelings.map((f) => (
               <ToggleChip
@@ -142,7 +145,7 @@ export const VillaFilterFields = ({
         </Group>
       )}
 
-      <Group label="Where" fromWords={fromWords.country}>
+      <Group label="Where" icon={<MapPin className="size-4" strokeWidth={1.5} />} fromWords={fromWords.country}>
         <Chips>
           <ToggleChip
             pressed={!value.country}
@@ -165,7 +168,7 @@ export const VillaFilterFields = ({
         </Chips>
       </Group>
 
-      <Group label="Who" fromWords={fromWords.guests}>
+      <Group label="Who" icon={<Users className="size-4" strokeWidth={1.5} />} fromWords={fromWords.guests}>
         {who ?? (
           <Stepper
             label="Guests"
@@ -177,7 +180,7 @@ export const VillaFilterFields = ({
         )}
       </Group>
 
-      <Group label="Bedrooms">
+      <Group label="Bedrooms" icon={<BedDouble className="size-4" strokeWidth={1.5} />}>
         <Chips>
           <ToggleChip
             pressed={!value.bedrooms}
@@ -200,7 +203,7 @@ export const VillaFilterFields = ({
         </Chips>
       </Group>
 
-      <Group label="Budget per week">
+      <Group label="Budget per week" icon={<Wallet className="size-4" strokeWidth={1.5} />}>
         <Chips>
           <ToggleChip
             pressed={!value.price}
@@ -223,7 +226,7 @@ export const VillaFilterFields = ({
         </Chips>
       </Group>
 
-      <Group label="Must-haves">
+      <Group label="Must-haves" icon={<ListChecks className="size-4" strokeWidth={1.5} />}>
         <Chips>
           {mustHaves.map((m) => {
             const on = must.includes(m.id);

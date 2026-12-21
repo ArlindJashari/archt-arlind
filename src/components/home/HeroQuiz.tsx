@@ -302,7 +302,7 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
   const onTouchStart = (e: TouchEvent<HTMLElement>) => {
     if (searching || picked || e.touches.length !== 1) return;
     const target = e.target as HTMLElement;
-    if (target.closest("[data-hero-search], [data-vibe-strip]")) return;
+    if (target.closest("[data-hero-search], [data-vibe-strip], [data-vibe-grid]")) return;
     touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
   };
 
@@ -331,7 +331,7 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
     saveQuizDraft({ profile, step: step - 1, editing: false });
   };
 
-  const corner = "flex min-h-11 items-center text-small text-on-image/90 underline-offset-4 hover:text-on-image hover:underline";
+  const corner = "flex min-h-11 items-center text-small text-ink-soft underline-offset-4 hover:text-ink hover:underline md:text-on-image/90 md:hover:text-on-image";
 
   return (
     <section
@@ -341,14 +341,14 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
       className={cn(
         "relative isolate flex flex-col items-center",
         // Soho's frame: a gutter in from the page's edges, from the header down to the foot of the screen.
-        !searching && "min-h-[calc(100svh-var(--hero-top))] justify-center overflow-hidden bg-night px-4 py-20 text-center text-on-image touch-pan-y max-lg:min-h-[calc(100svh-var(--hero-top)-4rem)] animate-fade-in"
+        !searching && "min-h-[calc(100svh-var(--hero-top))] justify-center overflow-hidden bg-canvas px-0 py-20 text-center text-ink touch-pan-y max-lg:min-h-[calc(100svh-var(--hero-top)-4rem)] max-md:pb-36 max-md:pt-16 md:bg-night md:px-4 md:text-on-image animate-fade-in"
       )}
       style={{ marginTop: searching ? "var(--hero-line-mt)" : 0 }}
     >
       {searching && dissolving && (
         <div
           aria-hidden
-          className="pointer-events-none fixed inset-x-[var(--hero-edge)] top-[var(--hero-top)] -z-10 h-[calc(100svh-var(--hero-top))] overflow-hidden bg-night opacity-0 scale-[0.985] transition-[opacity,transform] duration-500 ease-ds-out"
+          className="pointer-events-none fixed inset-x-[var(--hero-edge)] top-[var(--hero-top)] -z-10 h-[calc(100svh-var(--hero-top))] overflow-hidden bg-night opacity-0 scale-[0.985] transition-[opacity,transform] duration-500 ease-ds-out max-md:hidden"
           style={{ animation: "hero-search-dissolve 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards" }}
         >
           {layers.slice(-1).map((l) => (
@@ -361,12 +361,12 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
         <>
           {/* The photograph under the finger fades in over the last one, slowly, with the smallest settling of its scale. */}
           {layers.map((l, i) => (
-            <TastePhoto key={l.n} id={l.id} eager className={cn("absolute inset-0 -z-20", i > 0 && layers.length > 1 && "hero-photo-in")} />
+            <TastePhoto key={l.n} id={l.id} eager className={cn("absolute inset-0 -z-20 max-md:hidden", i > 0 && layers.length > 1 && "hero-photo-in")} />
           ))}
-          <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-night/35 via-night/25 to-night/55" />
+          <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-night/35 via-night/25 to-night/55 max-md:hidden" />
 
-          <div className="absolute inset-x-4 top-2 flex items-center justify-between md:inset-x-6">
-            <Text variant="small" tone="inherit" className="tabular-nums text-on-image/90" aria-live="polite">
+          <div className="absolute inset-x-0 top-2 flex items-center justify-between md:inset-x-6">
+            <Text variant="small" tone="inherit" className="tabular-nums text-ink-soft md:text-on-image/90" aria-live="polite">
               {step + 1} / {tasteQuestions.length}
             </Text>
             <div className="flex items-center gap-5">
@@ -381,14 +381,63 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
             </div>
           </div>
 
-          <div key={q.dimension} className="flex w-full animate-fade-in flex-col items-center">
+          <div key={q.dimension} className="flex w-full flex-col items-center">
             <Text as="h2" variant="display" tone="inherit" balance className="max-w-3xl">
               {q.prompt}
             </Text>
 
+            {/* Mobile: large 2×2 tappable photo cards (single tap picks and advances) */}
+            <div
+              data-vibe-grid
+              role="group"
+              aria-label={q.prompt}
+              className="mt-6 grid w-full grid-cols-2 gap-2.5 md:hidden"
+            >
+              {q.choices.map((c) => {
+                const on = picked === c.value;
+                const swatch = photos[backdropOf(c.value)];
+                return (
+                  <button
+                    key={c.value}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => choose(c.value)}
+                    className={cn(
+                      "group relative flex aspect-[4/3] w-full flex-col justify-end overflow-hidden bg-night p-3 text-left outline-none transition-[opacity,transform] duration-fast ease-ds-out active:scale-[0.98]",
+                      picked && !on && "opacity-40"
+                    )}
+                  >
+                    <img
+                      src={swatch.src}
+                      alt=""
+                      aria-hidden
+                      className={cn(
+                        "absolute inset-0 size-full object-cover transition-transform duration-base ease-ds-out",
+                        on ? "scale-[1.04]" : "group-active:scale-[1.03]"
+                      )}
+                      style={swatch.pos ? { objectPosition: swatch.pos } : undefined}
+                    />
+                    <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-night/80 via-night/25 to-transparent" />
+                    <span className="relative flex items-end justify-between gap-2">
+                      <span className="text-small font-semibold leading-tight text-on-image">{c.label}</span>
+                      <ArrowRight
+                        aria-hidden
+                        className={cn(
+                          "size-4 shrink-0 text-on-image transition-transform duration-fast",
+                          on ? "translate-x-0.5 opacity-100" : "opacity-75"
+                        )}
+                        strokeWidth={1.5}
+                      />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Desktop: center-snapping horizontal vibe rail */}
             <div
               className={cn(
-                "-mx-4 mt-8 w-[calc(100%+2rem)] max-w-4xl md:mx-auto md:w-full",
+                "mx-auto mt-8 hidden w-full max-w-4xl md:block",
                 overflows && "md:[mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]"
               )}
             >
@@ -463,9 +512,9 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
             </div>
           </div>
 
-          <div role="progressbar" aria-valuemin={1} aria-valuemax={tasteQuestions.length} aria-valuenow={step + 1} className="mt-10 flex items-center gap-1.5">
+          <div role="progressbar" aria-valuemin={1} aria-valuemax={tasteQuestions.length} aria-valuenow={step + 1} className="mt-6 flex items-center gap-1.5 md:mt-10">
             {tasteQuestions.map((_, i) => (
-              <span key={i} className={cn("h-px w-6 transition-colors duration-slow", i <= step ? "bg-on-image" : "bg-on-image/40")} />
+              <span key={i} className={cn("h-px w-6 transition-colors duration-slow", i <= step ? "bg-ink md:bg-on-image" : "bg-ink/20 md:bg-on-image/40")} />
             ))}
           </div>
         </>
@@ -478,7 +527,7 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
           if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) setInputHovered(true);
         }}
         onMouseLeave={() => setInputHovered(false)}
-        className={cn("z-10 max-w-xl will-change-transform", searching ? "w-full" : "absolute inset-x-4 bottom-6 mx-auto max-sm:bottom-20 md:bottom-8")}
+        className={cn("z-10 max-w-xl will-change-transform", searching ? "w-full" : "absolute inset-x-0 bottom-6 mx-auto max-sm:bottom-20 md:inset-x-4 md:bottom-8")}
       >
         {children}
       </div>

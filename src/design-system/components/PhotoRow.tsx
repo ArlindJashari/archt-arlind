@@ -31,10 +31,10 @@ export const PhotoRow = ({ title, aside, items, square }: { title: string; aside
         <div className="flex shrink-0 items-center gap-2">
           {aside}
           <button type="button" onClick={() => go(-1)} aria-label="Previous" className={arrow}>
-            <ChevronLeft className="size-5" strokeWidth={1.25} />
+            <ChevronLeft className="size-5" strokeWidth={1.5} />
           </button>
           <button type="button" onClick={() => go(1)} aria-label="Next" className={arrow}>
-            <ChevronRight className="size-5" strokeWidth={1.25} />
+            <ChevronRight className="size-5" strokeWidth={1.5} />
           </button>
         </div>
       </div>

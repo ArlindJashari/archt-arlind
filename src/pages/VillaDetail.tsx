@@ -1,8 +1,7 @@
 import { useMemo, useState } from "react";
 import { useParams, useSearchParams, Link, useNavigate } from "react-router-dom";
+import { ArrowLeft, Menu } from "lucide-react";
 import PageLayout from "@/components/PageLayout";
-import ThemeToggle from "@/components/ThemeToggle";
-import { StaySearchBar } from "@/components/search/StaySearchBar";
 import { VillaFeedItem } from "@/components/VillaResult";
 import { photoWords } from "@/components/villa/PhotoWords";
 import { BookingBar } from "@/components/villa/BookingBar";
@@ -14,7 +13,7 @@ import { villaPhotos } from "@/data/villaMood";
 import { villas } from "@/data/villas";
 import { villaProfiles } from "@/data/villaProfiles";
 import { highlights } from "@/lib/highlights";
-import { OFF_SEASON_DISCOUNT, collectionsHref, isLowSeason, monthNames, offSeasonPrice } from "@/lib/search";
+import { OFF_SEASON_DISCOUNT, isLowSeason, monthNames, offSeasonPrice } from "@/lib/search";
 import { Button, Container, Lightbox, PageHeader, PhotoRow, Section, Text, usePhone, type LightboxPhoto } from "@/design-system";
 
 /**
@@ -36,13 +35,6 @@ const VillaDetail = () => {
   const [viewing, setViewing] = useState<{ set: LightboxPhoto[]; index: number } | null>(null);
   // The stay being planned, shared by the hero's card, the invitation and the booking bar.
   const stayState = useStay(villa);
-
-  const topSearch = (
-    <StaySearchBar
-      value={{}}
-      onSubmit={(next) => navigate(collectionsHref(next))}
-    />
-  );
 
   const kindred = useMemo(
     () => (villa ? villas.filter((v) => v.id !== villa.id && (v.archetype === villa.archetype || v.feelings.some((f) => villa.feelings.includes(f)))).slice(0, 4) : []),
@@ -91,8 +83,36 @@ const VillaDetail = () => {
   const show = (src: string) => open(all, Math.max(0, gallery.indexOf(src)));
   const price = villa.priceFrom ? `From €${villa.priceFrom.toLocaleString()} a week` : "Price on request";
 
+  const goBack = () => {
+    if (window.history.length > 1) navigate(-1);
+    else navigate("/collections");
+  };
+
+  const mobileBack = (
+    <button
+      type="button"
+      onClick={goBack}
+      aria-label="Back"
+      className="-ml-2.5 flex size-11 shrink-0 items-center justify-center text-ink transition-opacity duration-fast hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+    >
+      <ArrowLeft className="size-6" strokeWidth={1.5} />
+    </button>
+  );
+
+  const mobileMenu = (
+    <button
+      type="button"
+      onClick={() => window.dispatchEvent(new Event("archtaste:open-menu"))}
+      aria-label="Open menu"
+      aria-haspopup="dialog"
+      className="ml-auto -mr-2.5 flex size-11 shrink-0 items-center justify-center text-ink transition-opacity duration-fast hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+    >
+      <Menu className="size-6" strokeWidth={1.5} />
+    </button>
+  );
+
   return (
-    <PageLayout searchBar={topSearch} headerRow={<ThemeToggle className="-mr-2 hover:bg-transparent" />}>
+    <PageLayout headerLeft={mobileBack} headerRow={mobileMenu}>
       <VillaHero villa={villa} photo={photos.hero} count={gallery.length} onPhotos={() => open(all, 0)} />
 
       <Statement

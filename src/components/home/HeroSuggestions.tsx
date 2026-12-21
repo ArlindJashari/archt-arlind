@@ -98,7 +98,7 @@ export const HeroSuggestions = ({ recent, onClearRecent, onLine }: HeroSuggestio
     <Section title="Try describing it">
       {trending.map((line) => (
         <button key={line} type="button" onMouseDown={keepFocus} onClick={() => onLine(line)} className={pill}>
-          <TrendingUp aria-hidden className="size-4 shrink-0" strokeWidth={2} />
+          <TrendingUp aria-hidden className="size-4 shrink-0" strokeWidth={1.5} />
           {line}
         </button>
       ))}

@@ -275,7 +275,7 @@ export const HeroComposer = ({ query, onLine, recent, onAsking, listening }: Her
                   <span aria-hidden className={cn("absolute inset-0 transition-colors duration-base ease-ds-out", picked ? "bg-black/40" : "bg-gradient-to-t from-black/50 via-black/25 to-black/5 group-hover:from-black/40 group-hover:via-black/10 group-hover:to-transparent")} />
                   <span className="relative [text-shadow:0_1px_8px_rgb(0_0_0/0.35)]">{short(p)}</span>
                   {picked && (
-                    <svg aria-hidden viewBox="0 0 12 12" className="relative size-3 fill-none stroke-current" strokeWidth={1.75}>
+                    <svg aria-hidden viewBox="0 0 12 12" className="relative size-3 fill-none stroke-current" strokeWidth={1.5}>
                       <path d="M2.5 6.2 5 8.5 9.5 3.5" />
                     </svg>
                   )}
@@ -311,7 +311,7 @@ export const HeroComposer = ({ query, onLine, recent, onAsking, listening }: Her
           {recent.slice(0, 4).map((line) => (
             <li key={line}>
               <button type="button" onMouseDown={keepFocus} onClick={() => onLine(line)} className="flex min-h-14 w-full items-center gap-4 border-b border-ink/10 py-3 text-left">
-                <History className="size-5 shrink-0 text-ink-soft" strokeWidth={2} />
+                <History className="size-5 shrink-0 text-ink-soft" strokeWidth={1.5} />
                 <Text as="span" variant="body" className="min-w-0 truncate">
                   {line}
                 </Text>

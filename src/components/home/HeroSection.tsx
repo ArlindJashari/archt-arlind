@@ -395,7 +395,7 @@ const HeroSection = () => {
             {/* Phones: with the search open and nothing written, the field's X closes it. */}
             {panelOpen && !query && (
               <button type="button" onClick={clearSearch} aria-label="Close search" className="flex size-8 shrink-0 items-center justify-center text-black/60">
-                <X className="size-5" strokeWidth={2} />
+                <X className="size-5" strokeWidth={1.5} />
               </button>
             )}
             {/* Phones: saying it instead lives in the pill, where Unsplash keeps its visual search. */}
@@ -413,7 +413,7 @@ const HeroSection = () => {
                 )}
               >
                 {speech.listening && <span aria-hidden className="absolute inset-0 rounded-full bg-current opacity-30 motion-safe:animate-ping" />}
-                {speech.listening ? <Square className="relative size-3.5 fill-current" /> : <Mic className="size-5" strokeWidth={2} />}
+                {speech.listening ? <Square className="relative size-3.5 fill-current" /> : <Mic className="size-5" strokeWidth={1.5} />}
               </button>
             )}
             <button

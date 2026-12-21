@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { SlidersHorizontal } from "lucide-react";
 import PageLayout from "@/components/PageLayout";
-import FeelingIcon from "@/components/FeelingIcon";
 import { VillaCardListing, VillaFeedItem } from "@/components/VillaResult";
 import { feelingName } from "@/components/VillaFilterFields";
 import { Token } from "@/components/search/SearchParts";
@@ -107,7 +106,6 @@ const CollectionsPage = () => {
       label: feelingName(f.id),
       to: tabHref(f.id),
       active: filters.feeling === f.id,
-      icon: <FeelingIcon id={f.id} className="size-4 shrink-0" />,
     })),
   ];
 
@@ -123,10 +121,11 @@ const CollectionsPage = () => {
   );
   const rowOnPage = (
     <ChipRow
+      docked
       chips={tabs}
       label="Feelings"
       tone="sunk"
-      className="max-lg:hidden"
+      className="border-b border-ink/10 max-lg:hidden"
       lead={
         <button
           type="button"
@@ -150,7 +149,7 @@ const CollectionsPage = () => {
   );
 
   return (
-    <PageLayout searchBar={topSearch} headerRow={filtersIcon} chipsRow={<ChipRow docked tone="sunk" chips={tabs} label="Feelings" />}>
+    <PageLayout searchBar={topSearch} headerRow={filtersIcon} chipsRow={<ChipRow docked tone="sunk" chips={tabs} label="Feelings" />} desktopChipsRow={rowOnPage}>
       {sheet && (
         <FilterSheet
           filters={filters}
@@ -163,8 +162,6 @@ const CollectionsPage = () => {
         />
       )}
       <div className="pb-section">
-        {/* Airbnb's row on wider screens; a phone or tablet has it in the header, beside the mark. */}
-        {rowOnPage}
         {/* On a phone the lit chip names the collection, so only its line is shown. */}
         <header className="px-gutter pb-4 pt-6 max-lg:hidden">
           <Text as="h1" variant="lead" balance>

@@ -19,16 +19,21 @@ const euros = (n: number) => `€${n.toLocaleString()}`;
 
 // The calendar in the design system's colours (the shadcn default uses the old tokens).
 const calendarClasses = {
+  months: "flex flex-col md:flex-row md:gap-8",
+  month: "w-full space-y-3 md:w-auto",
   caption_label: "text-small font-semibold",
-  head_cell: "w-10 text-micro font-medium uppercase text-ink-subtle",
-  cell: "relative size-10 p-0 text-center text-small focus-within:relative focus-within:z-20 [&:has([aria-selected])]:bg-ink/10 [&:has(.day-range-start)]:rounded-l-full [&:has(.day-range-end)]:rounded-r-full",
-  day: "size-10 p-0 font-normal transition-colors duration-fast hover:bg-ink/10 aria-selected:opacity-100",
+  table: "w-full border-collapse",
+  head_row: "grid grid-cols-7",
+  head_cell: "flex h-9 w-full items-center justify-center text-micro font-medium uppercase text-ink-subtle md:w-10",
+  row: "mt-1 grid grid-cols-7",
+  cell: "relative flex h-10 w-full items-center justify-center p-0 text-center text-small focus-within:relative focus-within:z-20 [&:has([aria-selected])]:bg-ink/10 [&:has(.day-range-start)]:rounded-l-full [&:has(.day-range-end)]:rounded-r-full md:w-10",
+  day: "flex size-10 w-full items-center justify-center p-0 font-normal outline-none transition-colors duration-fast hover:bg-ink/10 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink aria-selected:opacity-100 md:w-10",
   day_range_start: "day-range-start",
   day_selected: "bg-ink text-canvas hover:bg-ink hover:text-canvas focus:bg-ink focus:text-canvas",
   day_range_middle: "aria-selected:bg-transparent aria-selected:text-ink",
   day_today: "font-semibold underline underline-offset-4",
   day_disabled: "text-ink-ghost line-through hover:bg-transparent",
-  nav_button: "flex size-8 items-center justify-center border border-ink/15 transition-colors duration-fast hover:border-ink/40",
+  nav_button: "flex size-8 items-center justify-center border border-ink/15 outline-none transition-colors duration-fast hover:border-ink/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
 };
 
 const Stepper = ({ guests, max, onChange }: { guests: number; max: number; onChange: (n: number) => void }) => (
@@ -144,7 +149,7 @@ export const BookingBar = ({ villa, state }: { villa: Villa; state: StayState })
   return (
     <div
       ref={root}
-      className="fixed inset-x-0 bottom-0 z-nav border-t border-ink/15 bg-canvas pb-[env(safe-area-inset-bottom)] text-ink"
+      className="fixed inset-x-0 bottom-0 z-nav border-t border-ink/15 bg-canvas pb-[env(safe-area-inset-bottom)] text-ink shadow-[0_-6px_20px_rgb(0_0_0/0.08)]"
     >
       <div className="relative mx-auto w-full max-w-3xl">
         {/* The dates (and on phones, the guests), above the bar. */}
@@ -181,18 +186,19 @@ export const BookingBar = ({ villa, state }: { villa: Villa; state: StayState })
           </div>
         )}
 
-        {/* The bar: flat on the page's own colour. */}
-        <div className="flex items-center gap-2 p-2 pl-5 md:gap-0 md:py-3">
+        {/* The bar: lifted slightly above the page on mobile for clear separation. */}
+        <div className="flex items-center px-4 py-2.5 md:px-0 md:py-3">
           {/* Phones: the price keeps its width and the dates take what is left. */}
           <div className="shrink-0 md:w-40">{priceBlock}</div>
 
-          <span aria-hidden className="mx-4 hidden h-8 w-px bg-ink/15 md:block" />
+          <span aria-hidden className="mx-3 h-8 w-px shrink-0 bg-ink/15 md:mx-4" />
 
-          <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-1.5 text-left transition-colors duration-fast hover:bg-ink/5">
-            <CalendarDays className="hidden size-4 shrink-0 opacity-70 sm:block" />
+          <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex min-w-0 flex-1 items-center gap-3 px-1 py-1.5 text-left transition-colors duration-fast hover:bg-ink/5 md:px-3">
+            <CalendarDays className="hidden size-4 shrink-0 opacity-70 sm:block" strokeWidth={1.5} />
             <span className="min-w-0">
               <Text as="span" variant="micro" tone="inherit" className="block uppercase tracking-eyebrow opacity-60">
-                Dates
+                <span className="md:hidden">Dates &amp; guests</span>
+                <span className="hidden md:inline">Dates</span>
               </Text>
               <Text as="span" variant="small" weight="semibold" tone="inherit" className="block truncate">
                 {label || "Add dates"}
@@ -209,17 +215,17 @@ export const BookingBar = ({ villa, state }: { villa: Villa; state: StayState })
           <button
             type="button"
             onClick={book}
-            className="ml-auto flex shrink-0 items-center gap-2 bg-ink px-4 py-3 text-small font-semibold text-canvas transition-opacity duration-fast hover:opacity-90 md:ml-4 md:px-6"
+            className="ml-3 flex shrink-0 items-center gap-2 bg-ink px-4 py-3 text-small font-semibold text-canvas transition-opacity duration-fast hover:opacity-90 md:ml-4 md:px-6"
           >
             {sent ? (
               <>
-                <Check className="size-4" />
+                <Check className="size-4" strokeWidth={1.5} />
                 Request sent
               </>
             ) : (
               <>
                 Book now
-                <ArrowRight className="hidden size-4 sm:block" />
+                <ArrowRight className="hidden size-4 sm:block" strokeWidth={1.5} />
               </>
             )}
           </button>

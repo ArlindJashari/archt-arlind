@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ChevronDown, Minus, Plus, X } from "lucide-react";
+import { ChevronDown, Minus, Plus, Users, X } from "lucide-react";
 import { Text, cn } from "@/design-system";
 
 /**
@@ -83,7 +83,10 @@ export const Choices = ({ children }: { children: ReactNode }) => <div className
 /** How many are coming, one at a time. */
 export const GuestsStepper = ({ value, onChange }: { value?: number; onChange: (guests: number | null) => void }) => (
   <div className="inline-flex h-9 items-center gap-1 border border-ink/15 pl-3.5 pr-1 text-small max-sm:h-11">
-    <span className="text-ink-soft">Guests</span>
+    <span className="inline-flex items-center gap-1.5 text-ink-soft">
+      <Users className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
+      Guests
+    </span>
     <button
       type="button"
       aria-label="Fewer guests"

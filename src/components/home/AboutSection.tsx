@@ -54,14 +54,14 @@ const AboutSection = () => (
           <div className="grid [--mh:17rem] md:grid-cols-3 md:[--mh:calc(272*var(--r))]" style={{ gap: r(6), marginTop: r(27) }}>
             {/* 1. The promise, with the owner CTA */}
             <div className={cn(card, "flex flex-col")} style={{ borderRadius: 0, padding: `${r(20)} ${r(19)} ${r(19)}`, minHeight: "var(--mh)" }}>
-              <Compass aria-hidden strokeWidth={1.6} style={{ width: r(22), height: r(22) }} />
+              <Compass aria-hidden strokeWidth={1.5} style={{ width: r(22), height: r(22) }} />
               <p className="md:max-w-[calc(222*var(--r))]" style={{ fontSize: read(13, 16), lineHeight: 18 / 13, marginTop: r(40) }}>
                 A curated portfolio, not a marketplace. Every villa is selected against five criteria, from its architecture to its hospitality.
               </p>
               <ul className="flex flex-wrap" style={{ marginTop: r(21), columnGap: r(14), rowGap: 8 }}>
                 {features.map(({ icon: Icon, label }) => (
                   <li key={label} className="flex items-start gap-1.5 text-caption text-ink-soft md:max-w-[calc(82*var(--r))]">
-                    <Icon aria-hidden className="mt-px size-3.5 shrink-0 text-ink" strokeWidth={1.6} />
+                    <Icon aria-hidden className="mt-px size-3.5 shrink-0 text-ink" strokeWidth={1.5} />
                     {label}
                   </li>
                 ))}
