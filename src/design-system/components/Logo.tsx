@@ -24,6 +24,6 @@ export interface LogoProps {
 export const Logo = ({ wordmark = true, className }: LogoProps) => (
   <span className={cn("inline-flex items-center gap-2", className)}>
     <LogoMark />
-    {wordmark ? <span className="text-small font-light tracking-tight">archtaste</span> : <span className="sr-only">archtaste</span>}
+    {wordmark ? <span className="text-small font-normal tracking-tight">archtaste</span> : <span className="sr-only">archtaste</span>}
   </span>
 );
