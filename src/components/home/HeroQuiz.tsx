@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type TouchEvent } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Text, cn } from "@/design-system";
 import { TastePhoto } from "@/components/taste/TastePhoto";
@@ -10,6 +10,8 @@ import { track } from "@/lib/analytics";
 
 const ADVANCE_MS = 380;
 const FADE_MS = 1100;
+const CYCLE_MS = 3200;
+const SWIPE_PX = 36;
 
 // The photograph behind each answer: the mood photographs of "What kind of space are you drawn to?", one for each,
 // never two the same within a question.
@@ -54,24 +56,52 @@ const backdropOf = (value: string): PhotoId => backdrop[value] ?? "rivieraPool";
  */
 const HeroQuiz = ({ searching, children }: { searching: boolean; children: ReactNode }) => {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const [start] = useState(() => {
     const draft = loadQuizDraft();
     const resume = draft && !draft.editing ? draft : null;
-    return { profile: resume?.profile ?? emptyProfile(), step: resume?.step ?? 0 };
+    const asked = Number(params.get("step"));
+    const step = Number.isInteger(asked) && asked >= 1 && asked <= tasteQuestions.length ? asked - 1 : (resume?.step ?? 0);
+    return { profile: resume?.profile ?? emptyProfile(), step };
   });
   const [profile, setProfile] = useState<TasteProfile>(start.profile);
   const [step, setStep] = useState(start.step);
   const [picked, setPicked] = useState<string | null>(null);
-  const [hover, setHover] = useState<PhotoId | null>(null);
+  // Choices sit in a center-snapping horizontal rail with a tiny swatch of each vibe; the rail glides through
+  // each vibe automatically until interacted with, and scrolling the rail, clicking a side tab, or swiping the
+  // hero photo crossfades the full-bleed backdrop live. Selecting the centered choice locks it in.
+  const [previewIdx, setPreviewIdx] = useState(0);
+  const [autoPlay, setAutoPlay] = useState(() =>
+    typeof window !== "undefined" ? !window.matchMedia("(prefers-reduced-motion: reduce)").matches : true
+  );
+  const [railHovered, setRailHovered] = useState(false);
+  const [inputHovered, setInputHovered] = useState(false);
+  const [overflows, setOverflows] = useState(false);
+  const stripRef = useRef<HTMLDivElement>(null);
+  const choiceRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const scrollRaf = useRef<number>();
+  const skipScrollUntil = useRef(0);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const composerRef = useRef<HTMLDivElement>(null);
+  const lastComposerTop = useRef<number | null>(null);
+  const prevSearching = useRef(searching);
+  // Keep a brief fading ghost of the hero frame when entering search so the backdrop dissolves instead of vanishing.
+  const [dissolving, setDissolving] = useState(false);
   // The photographs on the frame, oldest first: a new one fades in over the one before it, so the picture never dips.
   const layerId = useRef(0);
   const [layers, setLayers] = useState<{ id: PhotoId; n: number }[]>(() => [{ id: backdropOf(tasteQuestions[start.step].choices[0].value), n: 0 }]);
   const timer = useRef<number>();
   const started = useRef(start.step > 0);
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current);
+      if (scrollRaf.current) window.cancelAnimationFrame(scrollRaf.current);
+    },
+    []
+  );
 
-  // Warm this and the next question's photographs, so a hover never waits for one to load.
+  // Warm this and the next question's photographs, so a glide or swipe never waits for one to load.
   useEffect(() => {
     [tasteQuestions[step], tasteQuestions[step + 1]].forEach((question) =>
       question?.choices.forEach((c) => {
@@ -81,9 +111,117 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
     );
   }, [step]);
 
+  const scrollToChoice = (idx: number, smooth = true) => {
+    const strip = stripRef.current;
+    const btn = choiceRefs.current[idx];
+    if (!strip || !btn || strip.scrollWidth <= strip.clientWidth + 1) return;
+    const maxScroll = strip.scrollWidth - strip.clientWidth;
+    const target =
+      idx === 0
+        ? 0
+        : idx === q.choices.length - 1
+          ? maxScroll
+          : Math.min(maxScroll, Math.max(0, btn.offsetLeft + btn.offsetWidth / 2 - strip.clientWidth / 2));
+    if (smooth) skipScrollUntil.current = performance.now() + 500;
+    strip.scrollTo({ left: target, behavior: smooth ? "smooth" : "auto" });
+  };
+
   const q = tasteQuestions[step];
   const last = step === tasteQuestions.length - 1;
-  const lit = picked ? backdropOf(picked) : (hover ?? backdropOf(q.choices[0].value));
+
+  // Measure whether the tabs overflow the rail (mobile/tablet) vs fit in one centered row (desktop).
+  useLayoutEffect(() => {
+    const strip = stripRef.current;
+    if (!strip || searching) return;
+    const measure = () => {
+      const gap = parseFloat(window.getComputedStyle(strip).columnGap) || 12;
+      const totalBtns = q.choices.reduce((sum, _, i) => sum + (choiceRefs.current[i]?.offsetWidth ?? 0), 0);
+      const contentWidth = totalBtns + gap * Math.max(0, q.choices.length - 1);
+      setOverflows(contentWidth > strip.clientWidth - 32);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(strip);
+    return () => ro.disconnect();
+  }, [step, searching, q.choices.length]);
+
+  // Track the composer pill's vertical position at rest so we can FLIP-glide it smoothly when search opens/closes.
+  useEffect(() => {
+    const sync = () => {
+      if (composerRef.current) lastComposerTop.current = composerRef.current.getBoundingClientRect().top;
+    };
+    sync();
+    window.addEventListener("resize", sync);
+    window.addEventListener("scroll", sync, { passive: true });
+    return () => {
+      window.removeEventListener("resize", sync);
+      window.removeEventListener("scroll", sync);
+    };
+  }, [searching]);
+
+  // Smooth FLIP glide on the search pill + soft backdrop dissolve when toggling between hero quiz and search.
+  useLayoutEffect(() => {
+    if (prevSearching.current === searching) return;
+    const enteringSearch = searching;
+    prevSearching.current = searching;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const el = composerRef.current;
+    const fromTop = lastComposerTop.current;
+    if (!reduced && el && fromTop != null) {
+      const toTop = el.getBoundingClientRect().top;
+      const dy = fromTop - toTop;
+      if (Math.abs(dy) > 4) {
+        el.style.transition = "none";
+        el.style.transform = `translate3d(0, ${dy}px, 0)`;
+        void el.offsetHeight;
+        el.style.transition = "transform 520ms cubic-bezier(0.22, 1, 0.36, 1)";
+        el.style.transform = "translate3d(0, 0, 0)";
+        const clear = window.setTimeout(() => {
+          el.style.transition = "";
+          el.style.transform = "";
+          lastComposerTop.current = el.getBoundingClientRect().top;
+        }, 560);
+        if (enteringSearch) {
+          setDissolving(true);
+          const done = window.setTimeout(() => setDissolving(false), 420);
+          return () => {
+            window.clearTimeout(clear);
+            window.clearTimeout(done);
+          };
+        }
+        return () => window.clearTimeout(clear);
+      }
+    }
+    if (enteringSearch && !reduced) {
+      setDissolving(true);
+      const done = window.setTimeout(() => setDissolving(false), 420);
+      return () => window.clearTimeout(done);
+    }
+  }, [searching]);
+
+  // Reset the vibe rail to the first choice when moving to a new question.
+  useEffect(() => {
+    setPreviewIdx(0);
+    setAutoPlay(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const id = window.requestAnimationFrame(() => stripRef.current?.scrollTo({ left: 0, behavior: "auto" }));
+    return () => window.cancelAnimationFrame(id);
+  }, [step]);
+
+  const activeChoice = q.choices[previewIdx] ?? q.choices[0];
+  const lit = picked ? backdropOf(picked) : backdropOf(activeChoice.value);
+  const cycling = autoPlay && !railHovered && !inputHovered && !searching && !picked;
+
+  // Auto-glide the horizontal vibe rail and full-bleed backdrop through each choice until the user interacts.
+  useEffect(() => {
+    if (!cycling) return;
+    const id = window.setTimeout(() => {
+      const next = (previewIdx + 1) % q.choices.length;
+      setPreviewIdx(next);
+      scrollToChoice(next, true);
+    }, CYCLE_MS);
+    return () => window.clearTimeout(id);
+  }, [cycling, previewIdx, q.choices.length]);
 
   useEffect(() => {
     setLayers((prev) => (prev[prev.length - 1]?.id === lit ? prev : [...prev.slice(-1), { id: lit, n: ++layerId.current }]));
@@ -102,7 +240,6 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
     setProfile(next);
     setStep(step + 1);
     setPicked(null);
-    setHover(null);
     saveQuizDraft({ profile: next, step: step + 1, editing: false });
   };
 
@@ -114,6 +251,72 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
     }
     setPicked(value);
     timer.current = window.setTimeout(() => go(withAnswers(profile, q.dimension, [value])), ADVANCE_MS);
+  };
+
+  const selectVibe = (idx: number) => {
+    setAutoPlay(false);
+    setPreviewIdx(idx);
+    scrollToChoice(idx, true);
+    navigator.vibrate?.(8);
+  };
+
+  // Desktop only: hovering a tab previews its vibe, centers it, pauses the timer while hovered, and resumes autoplay from there on leave.
+  const handleChoiceHover = (idx: number) => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    setRailHovered(true);
+    if (picked || performance.now() < skipScrollUntil.current) return;
+    const canAuto = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setAutoPlay(canAuto);
+    if (previewIdx !== idx) {
+      setPreviewIdx(idx);
+      scrollToChoice(idx, true);
+    }
+  };
+
+  const handleChoiceClick = (value: string, idx: number) => {
+    if (picked) return;
+    if (previewIdx === idx) {
+      choose(value);
+      return;
+    }
+    selectVibe(idx);
+  };
+
+  const onStripScroll = () => {
+    if (picked || performance.now() < skipScrollUntil.current) return;
+    if (scrollRaf.current) window.cancelAnimationFrame(scrollRaf.current);
+    scrollRaf.current = window.requestAnimationFrame(() => {
+      const strip = stripRef.current;
+      if (!strip) return;
+      const maxScroll = strip.scrollWidth - strip.clientWidth;
+      if (maxScroll <= 1) return;
+      const progress = Math.min(1, Math.max(0, strip.scrollLeft / maxScroll));
+      const closest = Math.round(progress * (q.choices.length - 1));
+      setPreviewIdx((prev) => {
+        if (prev !== closest) navigator.vibrate?.(6);
+        return closest;
+      });
+    });
+  };
+
+  const onTouchStart = (e: TouchEvent<HTMLElement>) => {
+    if (searching || picked || e.touches.length !== 1) return;
+    const target = e.target as HTMLElement;
+    if (target.closest("[data-hero-search], [data-vibe-strip]")) return;
+    touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  };
+
+  const onTouchEnd = (e: TouchEvent<HTMLElement>) => {
+    const startTouch = touchStart.current;
+    touchStart.current = null;
+    if (!startTouch || searching || picked) return;
+    const endTouch = e.changedTouches[0];
+    if (!endTouch) return;
+    const dx = endTouch.clientX - startTouch.x;
+    const dy = endTouch.clientY - startTouch.y;
+    if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    const nextIdx = dx < 0 ? Math.min(q.choices.length - 1, previewIdx + 1) : Math.max(0, previewIdx - 1);
+    if (nextIdx !== previewIdx) selectVibe(nextIdx);
   };
 
   const skip = () => {
@@ -133,13 +336,27 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
   return (
     <section
       aria-label="Taste quiz"
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
       className={cn(
         "relative isolate flex flex-col items-center",
         // Soho's frame: a gutter in from the page's edges, from the header down to the foot of the screen.
-        !searching && "min-h-[calc(100svh-var(--hero-top))] justify-center overflow-hidden bg-night px-4 py-20 text-center text-on-image max-lg:min-h-[calc(100svh-var(--hero-top)-4rem)]"
+        !searching && "min-h-[calc(100svh-var(--hero-top))] justify-center overflow-hidden bg-night px-4 py-20 text-center text-on-image touch-pan-y max-lg:min-h-[calc(100svh-var(--hero-top)-4rem)] animate-fade-in"
       )}
       style={{ marginTop: searching ? "var(--hero-line-mt)" : 0 }}
     >
+      {searching && dissolving && (
+        <div
+          aria-hidden
+          className="pointer-events-none fixed inset-x-[var(--hero-edge)] top-[var(--hero-top)] -z-10 h-[calc(100svh-var(--hero-top))] overflow-hidden bg-night opacity-0 scale-[0.985] transition-[opacity,transform] duration-500 ease-ds-out"
+          style={{ animation: "hero-search-dissolve 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards" }}
+        >
+          {layers.slice(-1).map((l) => (
+            <TastePhoto key={l.n} id={l.id} eager className="absolute inset-0" />
+          ))}
+          <span className="absolute inset-0 bg-gradient-to-b from-night/35 via-night/25 to-night/55" />
+        </div>
+      )}
       {!searching && (
         <>
           {/* The photograph under the finger fades in over the last one, slowly, with the smallest settling of its scale. */}
@@ -168,29 +385,81 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
             <Text as="h2" variant="display" tone="inherit" balance className="max-w-3xl">
               {q.prompt}
             </Text>
-            <div role="group" aria-label={q.prompt} className="mt-8 flex max-w-3xl flex-wrap justify-center gap-3">
-              {q.choices.map((c) => {
-                const on = picked === c.value;
-                return (
-                  <button
-                    key={c.value}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => choose(c.value)}
-                    onMouseEnter={() => setHover(backdropOf(c.value))}
-                    onMouseLeave={() => setHover(null)}
-                    onFocus={() => setHover(backdropOf(c.value))}
-                    onBlur={() => setHover(null)}
-                    className={cn(
-                      "group inline-flex h-10 cursor-pointer items-center gap-2 bg-[#f0eeeb] pl-6 pr-4 text-small font-bold text-[#121212] outline-none transition-[background-color,color,opacity,transform] duration-fast hover:bg-[#121212] hover:text-white active:scale-[0.98] focus-visible:bg-[#121212] focus-visible:text-white focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-night",
-                      picked && !on && "opacity-50"
-                    )}
-                  >
-                    {c.label}
-                    <ArrowRight aria-hidden className="size-4 opacity-50 transition-[opacity,transform] duration-fast group-hover:translate-x-0.5 group-hover:opacity-100 group-focus-visible:opacity-100" strokeWidth={1.5} />
-                  </button>
-                );
-              })}
+
+            <div
+              className={cn(
+                "-mx-4 mt-8 w-[calc(100%+2rem)] max-w-4xl md:mx-auto md:w-full",
+                overflows && "md:[mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]"
+              )}
+            >
+              <div
+                ref={stripRef}
+                data-vibe-strip
+                role="group"
+                aria-label={q.prompt}
+                onPointerDown={() => setAutoPlay(false)}
+                onTouchStart={() => setAutoPlay(false)}
+                onScroll={overflows ? onStripScroll : undefined}
+                className={cn(
+                  "no-scrollbar flex items-center gap-3 py-1",
+                  overflows ? "snap-x snap-proximity overflow-x-auto overscroll-x-contain px-4 scroll-px-4" : "justify-center"
+                )}
+              >
+                {q.choices.map((c, idx) => {
+                  const on = picked === c.value;
+                  const centered = !picked && previewIdx === idx;
+                  const swatch = photos[backdropOf(c.value)];
+                  return (
+                    <button
+                      key={c.value}
+                      ref={(el) => {
+                        choiceRefs.current[idx] = el;
+                      }}
+                      type="button"
+                      aria-pressed={on || centered}
+                      onClick={() => handleChoiceClick(c.value, idx)}
+                      onMouseEnter={() => handleChoiceHover(idx)}
+                      onMouseLeave={() => setRailHovered(false)}
+                      onFocus={() => {
+                        if (previewIdx !== idx) selectVibe(idx);
+                      }}
+                      className={cn(
+                        "group relative inline-flex h-11 shrink-0 snap-start cursor-pointer items-center gap-2.5 overflow-hidden whitespace-nowrap pl-1.5 pr-4 text-small font-bold outline-none transition-[background-color,color,opacity,transform] duration-base ease-ds-out active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-night",
+                        centered || on ? "scale-100 bg-[#121212] text-white opacity-100" : "scale-[0.94] bg-[#f0eeeb]/95 text-[#121212] opacity-85 hover:opacity-100",
+                        picked && !on && "opacity-40"
+                      )}
+                    >
+                      <img
+                        src={swatch.src}
+                        alt=""
+                        aria-hidden
+                        className="size-8 shrink-0 object-cover"
+                        style={swatch.pos ? { objectPosition: swatch.pos } : undefined}
+                      />
+                      {c.label}
+                      <ArrowRight
+                        aria-hidden
+                        className={cn(
+                          "size-4 transition-[opacity,transform] duration-fast",
+                          centered || on ? "translate-x-0.5 opacity-100" : "opacity-45 group-hover:opacity-80"
+                        )}
+                        strokeWidth={1.5}
+                      />
+                      {centered && cycling && (
+                        <span
+                          key={`${step}-${idx}`}
+                          aria-hidden
+                          className="hero-vibe-fill pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-white/85"
+                          style={{ animationDuration: `${CYCLE_MS}ms` }}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              <Text variant="caption" tone="inherit" className="mt-3 text-on-image/80" aria-live="polite">
+                Swipe or click to feel each vibe · select active to choose
+              </Text>
             </div>
           </div>
 
@@ -202,8 +471,17 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
         </>
       )}
 
-      {/* The field sits low in the frame, like a chat composer, and returns to the flow once it is used. */}
-      <div className={cn("max-w-xl", searching ? "w-full" : "absolute inset-x-4 bottom-6 mx-auto max-sm:bottom-20 md:bottom-8")}>{children}</div>
+      {/* The field sits low in the frame, like a chat composer, and glides smoothly into the flow once it is used. */}
+      <div
+        ref={composerRef}
+        onMouseEnter={() => {
+          if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) setInputHovered(true);
+        }}
+        onMouseLeave={() => setInputHovered(false)}
+        className={cn("z-10 max-w-xl will-change-transform", searching ? "w-full" : "absolute inset-x-4 bottom-6 mx-auto max-sm:bottom-20 md:bottom-8")}
+      >
+        {children}
+      </div>
     </section>
   );
 };

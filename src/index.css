@@ -132,9 +132,38 @@
     }
   }
 
+  .hero-vibe-fill {
+    transform-origin: left center;
+    animation: hero-vibe-fill linear forwards;
+  }
+
+  @keyframes hero-vibe-fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes hero-search-dissolve {
+    from {
+      opacity: 0.9;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(0.985);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .hero-photo-in {
       animation-duration: 1ms;
+    }
+    .hero-vibe-fill {
+      animation: none;
+      transform: scaleX(1);
     }
   }
 

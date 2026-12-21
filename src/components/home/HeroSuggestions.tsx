@@ -12,8 +12,15 @@ import { countries } from "@/lib/search";
  * Choosing one writes it on the line, so the villas that fit follow as if it had been typed.
  */
 
-// Lines the search reads (see `intent.ts`), short enough to sit as pills.
-const trending = ["Quiet by the sea", "Mountain chalet", "A romantic escape for two", "Slow family time in Italy", "A house with a private pool", "Celebrate with 10 friends"];
+// Full-sentence natural prompts that demonstrate live parsing of mood, party, place, amenities, and budget.
+const trending = [
+  "Quiet week in Italy for two, private pool, under €15k",
+  "Celebrate with 10 friends by the sea",
+  "Secluded mountain chalet in Switzerland",
+  "Slow family time in Italy with a garden",
+  "Heal with my partner somewhere quiet",
+  "A romantic escape by the sea in Greece",
+];
 
 // The feelings the hero's questions offer, each with its photograph (see `composerPhotos`).
 const feelings = [
@@ -88,7 +95,7 @@ export const HeroSuggestions = ({ recent, onClearRecent, onLine }: HeroSuggestio
       </Section>
     )}
 
-    <Section title="Trending searches">
+    <Section title="Try describing it">
       {trending.map((line) => (
         <button key={line} type="button" onMouseDown={keepFocus} onClick={() => onLine(line)} className={pill}>
           <TrendingUp aria-hidden className="size-4 shrink-0" strokeWidth={2} />

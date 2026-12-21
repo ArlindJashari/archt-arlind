@@ -377,7 +377,11 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
       data-lenis-prevent
       // No box: everything sits straight on the page. It reaches 8px past its column on each side (and pads back
       // in) so the clip it needs for its height leaves room for a tile's highlight ring at the edges.
-      className={cn("-mx-2 flex flex-col overflow-hidden px-2 transition-[height,opacity,margin] duration-slow ease-ds-out", open ? "opacity-100" : "pointer-events-none opacity-0", className)}
+      className={cn(
+        "-mx-2 flex flex-col overflow-hidden px-2 transition-[height,opacity,transform,margin] duration-slow ease-ds-out",
+        open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0",
+        className
+      )}
       // In the page, not over it: closed it takes no room, open it is as tall as its content and pushes what follows.
       style={{ ...style, height: open ? height : 0 }}
     >
@@ -389,7 +393,15 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
         <div role="group" aria-label="Refine" className="flex flex-col gap-3">
           {/* Phones: one row that scrolls sideways, rather than three rows pushing the villas off the screen. */}
           <div className="no-scrollbar flex flex-wrap items-center gap-2 max-sm:-mx-2 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:overflow-y-hidden max-sm:overscroll-x-contain max-sm:px-2 max-sm:[&>*]:shrink-0">
-            {!tapped && tokens.map((t) => <Token key={`${t.key}-${t.label}`} label={t.label} icon={t.icon} negative={t.negative} onClear={t.clear} />)}
+            {!tapped && tokens.length > 0 && (
+              <span className="mr-1 text-caption text-ink-subtle max-sm:hidden">Filtered from your words</span>
+            )}
+            {!tapped &&
+              tokens.map((t) => (
+                <span key={`${t.key}-${t.label}`} className="inline-flex animate-fade-in">
+                  <Token label={t.label} icon={t.icon} negative={t.negative} onClear={t.clear} />
+                </span>
+              ))}
             {understood && !quiet && (
               <>
                 {!tapped && tokens.length > 0 && <BarDivider />}

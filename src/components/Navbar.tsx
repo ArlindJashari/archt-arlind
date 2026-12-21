@@ -2,7 +2,6 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState, type ReactNode } from "react";
 import { CalendarDays, ChevronRight, Equal, Menu, Search, User, X } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
-import AccountButton from "@/components/AccountButton";
 import { navLinks } from "@/lib/nav";
 import { FeedTabs, LogoMark, cn, useCompact, type FeedTab } from "@/design-system";
 
@@ -151,7 +150,6 @@ const Navbar = ({ tabs, headerRow, chipsRow }: { tabs?: FeedTab[]; /** Phones: w
               <Link to="/" aria-label="archtaste home" className="flex h-11 shrink-0 items-center pr-3">
                 <LogoMark className="h-7" />
               </Link>
-              <AccountButton className="ml-auto" />
               {headerRow}
             </div>
           ) : (

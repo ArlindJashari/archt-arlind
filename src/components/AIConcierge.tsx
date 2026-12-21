@@ -76,9 +76,6 @@ const AIConcierge = () => {
     });
   };
 
-  // The fullscreen quiz needs the whole screen for its answers.
-  if (pathname === "/quiz/play") return null;
-
   return (
     <>
       {/* Floating trigger */}

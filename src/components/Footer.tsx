@@ -11,7 +11,6 @@ const columns: { to?: string; label: string }[][] = [
   [
     { to: "/philosophy", label: "Our philosophy" },
     { to: "/journal", label: "Journal" },
-    { to: "/quiz/play", label: "Taste quiz" },
     { to: "/profiles", label: "The tastes" },
   ],
   [

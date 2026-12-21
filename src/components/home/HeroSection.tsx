@@ -1,9 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, Mic, Pencil, Square, X } from "lucide-react";
-import { feelings, type Feeling } from "@/data/villas";
-import { photos, type PhotoId } from "@/data/taste/imagery";
-import { feelingName } from "@/components/VillaFilterFields";
+import { ArrowRight, Mic, Square, X } from "lucide-react";
 import { collectionsHref } from "@/lib/search";
 import { cn } from "@/design-system";
 import { HeroSearchPanel, useHeroSearch, type SearchOption } from "./HeroSearch";
@@ -12,10 +9,9 @@ import { clearRecentSearches, recentSearches, rememberSearch } from "@/lib/recen
 import { touchScreen } from "@/lib/touch";
 import { HeroNotes } from "@/components/home/HeroNotes";
 import { HeroVoice } from "./HeroVoice";
-import { HeroFeed } from "./HeroFeed";
 import HeroQuiz from "./HeroQuiz";
 import { useSpeech } from "./useSpeech";
-import { hairlineOffset, lineStyle, longestPrompt, promptPrefix, promptWords } from "@/components/search/line";
+import { hairlineOffset, lineStyle, longestPrompt, promptWords } from "@/components/search/line";
 
 // Every size in the hero is expressed in "reference pixels": the layout was drawn on a 744x544 board,
 // and --u is the length of one of those pixels, scaled to whichever viewport side is the limiting one.
@@ -23,22 +19,13 @@ const u = (n: number) => `calc(${n} * var(--u))`;
 // Small copy never drops below a readable size, whatever the scale (12px: comfortable on a phone).
 const text = (n: number) => `max(12px, ${u(n)})`;
 
-// The vibe row shows the feelings, each through a mood photograph.
-const feelingPhoto: Record<Feeling, PhotoId> = {
-  disconnect: "desertNight",
-  inspired: "poolsideLounge",
-  celebrate: "lanternSupper",
-  nature: "safariTent",
-  family: "familyArrival",
-  privacy: "rockPool",
-};
-
-
-const tasteCardSizes: [number, number][] = [
-  [126, 146],
-  [185, 165],
-  [158, 204],
-  [168, 138],
+// Full-sentence natural prompts cycled when the search field is opened, showing that mood, party, place and
+// budget can all be written in plain English and filtered live.
+const examplePrompts = [
+  "A quiet week in Italy for two, private pool, under €15k…",
+  "Celebrate with 10 friends by the sea in Greece…",
+  "Heal with my partner somewhere secluded in the mountains…",
+  "Slow family time in Tuscany with a garden, under €20k…",
 ];
 
 // The longest line the search takes. Real searches run to about 150 letters ("a quiet week with my wife and
@@ -95,7 +82,6 @@ const HeroSection = () => {
   // The landing below (the vibe row, the links) stays until something takes its place: it folds away only once
   // the villas that fit are there to show, never while the line is half written ("I want…" only offers endings).
   const replaced = searching && search.results.length > 0;
-  const landingAway = replaced || (phone && searchOpen);
   // Saying it instead: the spoken words fill the line as they come, and the panel follows them as if typed.
   // (Here, not in the composer, which steps aside as soon as the line is no longer built by tapping.)
   const speech = useSpeech((line) => {
@@ -120,17 +106,6 @@ const HeroSection = () => {
       ro.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, []);
-
-  // The vibe row under the line; searching, it steps aside for the villas that fit (shown by the panel).
-  const vibesRef = useRef<HTMLDivElement>(null);
-  const [vibesHeight, setVibesHeight] = useState(0);
-  useEffect(() => {
-    const el = vibesRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => setVibesHeight(el.offsetHeight));
-    ro.observe(el);
-    return () => ro.disconnect();
   }, []);
 
   // While searching the page holds still: no scrolling on past the hero (the results scroll inside their panel).
@@ -241,15 +216,6 @@ const HeroSection = () => {
     };
   }, []);
 
-  const vibeCards = useMemo(
-    () =>
-      feelings.map((f, i) => {
-        const photo: { src: string; pos?: string } = photos[feelingPhoto[f.id]];
-        return { id: f.id, name: feelingName(f.id), image: photo.src, pos: photo.pos, size: tasteCardSizes[i % tasteCardSizes.length] };
-      }),
-    []
-  );
-
   const runSearch = () => {
     if (query.trim()) rememberSearch(query);
     const { target, touched } = search;
@@ -326,7 +292,6 @@ const HeroSection = () => {
             }}
             style={{ animationDelay: "0.1s", containerType: "inline-size" }}
           >
-            <Pencil aria-hidden className="size-4 shrink-0 text-black/60" strokeWidth={1.5} />
             <div
               className={cn("relative font-light min-w-0 flex-1 !text-[14px] max-lg:!text-[16px] !font-normal !tracking-normal", !query ? "!h-6" : "")}
               // Sized for the longest prompt; a long line written in shrinks with its length, then wraps. (On phones the
@@ -397,9 +362,22 @@ const HeroSection = () => {
                 <div
                   aria-hidden="true"
                   onClick={() => searchRef.current?.focus({ preventScroll: true })}
-                  className="pointer-events-none absolute inset-0 flex items-center justify-start text-[#b7b1ab] text-[#767676]"
+                  className="pointer-events-none absolute inset-0 flex items-center justify-start overflow-hidden text-[#767676]"
                 >
-                  <span className="whitespace-nowrap italic">Or just describe it…</span>
+                  {panelOpen ? (
+                    <span
+                      className={cn(
+                        "block truncate italic transition-all duration-300",
+                        wordPhase === "out" && "-translate-y-1.5 opacity-0",
+                        wordPhase === "pre" && "translate-y-1.5 opacity-0 transition-none",
+                        wordPhase === "in" && "translate-y-0 opacity-100"
+                      )}
+                    >
+                      {examplePrompts[wordIndex % examplePrompts.length]}
+                    </span>
+                  ) : (
+                    <span className="whitespace-nowrap italic">Or just describe it…</span>
+                  )}
                 </div>
               )}
             </div>
@@ -458,6 +436,11 @@ const HeroSection = () => {
               </span>
             )}
           </form>
+          {panelOpen && !query && (
+            <p className="mt-2.5 text-center text-caption text-ink-soft animate-fade-in">
+              Write it however you’d say it — mood, who’s coming, place, dates, or budget. We’ll filter everything live.
+            </p>
+          )}
           </HeroQuiz>
 
           {/* The other way in: saying it, under the line's hairline. Shown until the villas take the screen, and
@@ -500,25 +483,6 @@ const HeroSection = () => {
               maxHeight: searching && lineBottom ? `max(240px, calc(var(--seen-bottom, 100svh) - ${lineBottom}px - ${u(28)}))` : undefined,
             }}
           />
-
-          <div className="flex flex-1 flex-col">
-          {/* The vibe row. It folds away only once the villas that fit are there to take its place. */}
-          <div
-            data-hero-vibes
-            aria-hidden={landingAway}
-            {...{ inert: landingAway ? "" : undefined }}
-            className="grid max-lg:-mx-[var(--hero-edge)] transition-[grid-template-rows,opacity] duration-slow ease-ds-out"
-            style={{ gridTemplateRows: landingAway ? "0fr" : "1fr", opacity: landingAway ? 0 : 1 }}
-          >
-          <div ref={vibesRef} className="min-h-0 overflow-hidden">
-          {/* Phones and tablets: a carousel of the feelings, in place of the row of cards below. */}
-          <div className="lg:hidden" style={{ marginTop: 8 }}>
-            <HeroFeed vibes={vibeCards} />
-          </div>
-          </div>
-          </div>
-
-          </div>
         </div>
       </div>
     </section>

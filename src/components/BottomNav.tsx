@@ -1,11 +1,11 @@
 import { Link, useLocation } from "react-router-dom";
-import { LayoutGrid, Menu, Search, Sparkles } from "lucide-react";
+import { LayoutGrid, Menu, Search, User } from "lucide-react";
 import { cn } from "@/design-system";
+import { useAccount } from "@/lib/account";
 
 const items = [
   { to: "/", label: "Explore", icon: Search },
   { to: "/collections", label: "Collections", icon: LayoutGrid },
-  { to: "/quiz/play", label: "Quiz", icon: Sparkles },
 ];
 
 /**
@@ -14,6 +14,9 @@ const items = [
  */
 const BottomNav = () => {
   const { pathname } = useLocation();
+  const account = useAccount();
+  const accountActive = pathname === "/sign-in" || pathname === "/membership";
+
   return (
     <nav
       aria-label="Main"
@@ -35,6 +38,26 @@ const BottomNav = () => {
             </li>
           );
         })}
+        <li className="min-w-0 flex-1">
+          <Link
+            to="/sign-in"
+            aria-current={accountActive ? "page" : undefined}
+            className={cn("flex h-full flex-col items-center justify-center gap-1 text-micro transition-colors duration-fast", accountActive ? "font-semibold text-ink" : "text-ink-subtle")}
+          >
+            {account ? (
+              account.image ? (
+                <img src={account.image} alt="" className={cn("size-6 rounded-full object-cover", accountActive && "ring-1 ring-ink ring-offset-1 ring-offset-canvas")} />
+              ) : (
+                <span aria-hidden className="flex size-6 items-center justify-center rounded-full bg-ink text-micro font-semibold text-canvas">
+                  {account.name.trim().charAt(0).toUpperCase()}
+                </span>
+              )
+            ) : (
+              <User aria-hidden className="size-6" strokeWidth={accountActive ? 2 : 1.5} />
+            )}
+            <span className="truncate">{account ? "Profile" : "Sign in"}</span>
+          </Link>
+        </li>
         <li className="min-w-0 flex-1">
           <button type="button" onClick={() => window.dispatchEvent(new Event("archtaste:open-menu"))} aria-haspopup="dialog" className={cn("w-full text-ink-subtle", "flex h-full flex-col items-center justify-center gap-1 text-micro transition-colors duration-fast")}>
             <Menu aria-hidden className="size-6" strokeWidth={1.5} />

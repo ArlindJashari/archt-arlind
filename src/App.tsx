@@ -6,7 +6,6 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { chatWidget, conciergeOpen } from "@/lib/features";
 import Index from "./pages/Index";
-import Quiz from "./pages/Quiz";
 import Result from "./pages/Result";
 import Profiles from "./pages/Profiles";
 import PublicProfile from "./pages/PublicProfile";
@@ -28,9 +27,6 @@ const queryClient = new QueryClient();
 // The villa finder used to live at /explore: old links (and their filters) land on /collections.
 const ExploreRedirect = () => <Navigate to={{ pathname: "/collections", search: useLocation().search }} replace />;
 
-// There is no page before the quiz: /quiz opens the first question (keeping any ?utm_source).
-const QuizRedirect = () => <Navigate to={{ pathname: "/quiz/play", search: useLocation().search }} replace />;
-
 const App = () => {
   // First-touch attribution (utm_source, ref) is captured on whichever page a visitor lands.
   useEffect(() => captureAttribution(), []);
@@ -43,8 +39,8 @@ const App = () => {
         <ScrollMotion />
         <Routes>
           <Route path="/" element={<Index />} />
-          <Route path="/quiz" element={<QuizRedirect />} />
-          <Route path="/quiz/play" element={<Quiz />} />
+          <Route path="/quiz" element={<Navigate to="/" replace />} />
+          <Route path="/quiz/play" element={<Navigate to="/" replace />} />
           <Route path="/result" element={<Result />} />
           <Route path="/profiles" element={<Profiles />} />
           <Route path="/p/:id" element={<PublicProfile />} />
