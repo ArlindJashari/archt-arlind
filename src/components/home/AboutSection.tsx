@@ -28,7 +28,7 @@ const fan: { id: PhotoId; x: number; y: number; rotate: number; spread: number; 
   { id: "desertNight", x: 195, y: 77, rotate: -31, spread: -20, turn: 10 },
 ];
 
-const card = "relative overflow-hidden bg-canvas-sunk/50";
+const card = "relative overflow-hidden rounded-card bg-canvas-sunk";
 
 /** Second section of the home page: who we are and three cards. Layout matches the reference 1:1. */
 const AboutSection = () => (
@@ -39,7 +39,7 @@ const AboutSection = () => (
           {/* Top row: label, then the statement starting 227 units in */}
           <div className="flex flex-col md:grid" style={{ gridTemplateColumns: `${r(227)} 1fr`, gap: r(14) }}>
             <span
-              className="w-fit self-start bg-canvas-sunk/70 text-ink"
+              className="w-fit self-start bg-canvas-sunk text-ink"
               style={{ fontSize: read(9.5, 12), lineHeight: 1, padding: `${r(8.5)} ${r(12)}` }}
             >
               About archtaste

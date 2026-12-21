@@ -99,7 +99,7 @@ const VillaDetail = () => {
       </Statement>
 
       {offer && (
-        <Text variant="small" className="mx-auto mb-12 max-w-2xl border-y border-ink/15 px-6 py-4 text-center">
+        <Text variant="small" className="mx-auto mb-12 max-w-2xl border-y border-ink/15 px-gutter py-4 text-center">
           −{Math.round(OFF_SEASON_DISCOUNT * 100)}% off-season. In {offer.month}, the house's quiet season: from €{offer.price.toLocaleString()} a week instead of €{villa.priceFrom!.toLocaleString()}.
         </Text>
       )}
@@ -119,7 +119,7 @@ const VillaDetail = () => {
 
       {gallery.length > 1 && <PhotoRow title={`Inside ${villa.name}`} items={all.map((p, i) => ({ id: p.src, image: p.src, name: p.caption, onClick: () => open(all, i) }))} />}
 
-      <Text variant="small" className="mx-auto max-w-4xl px-6 pt-12 text-center md:pt-20">
+      <Text variant="small" className="mx-auto max-w-4xl px-gutter pt-12 text-center md:pt-20">
         {included.map(upperFirst).join(" · ")}
         <span className="mt-4 block text-ink-soft">Visited and chosen in person by our curators, who know the house well and answer your questions within 24 hours.</span>
       </Text>
@@ -132,7 +132,7 @@ const VillaDetail = () => {
         (phone ? (
           <Section>
             <Container className="flex flex-col gap-6">
-              <Text as="h2" variant="title" className="font-sans">
+              <Text as="h2" variant="title">
                 Villas with a similar soul
               </Text>
               {kindred.map((v) => (
@@ -153,7 +153,7 @@ const VillaDetail = () => {
         ))}
 
       {villa.photoNote && (
-        <Text variant="caption" tone="subtle" className="px-6 py-6">
+        <Text variant="caption" tone="subtle" className="px-gutter py-6">
           {villa.photoNote}
         </Text>
       )}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Download, Share2 } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/design-system";
+import { Button, Container, Section, Text } from "@/design-system";
 import type { Villa } from "@/data/villas";
 import type { TasteProfile } from "@/lib/taste-profile";
 import { renderTasteStoryCard } from "@/lib/story-card";
@@ -82,47 +82,51 @@ export const TasteStoryShare = ({ profile, topMatch }: TasteStoryShareProps) => 
   };
 
   return (
-    <section className="bg-canvas px-gutter py-20 md:py-28">
-      <div className="mx-auto grid max-w-[900px] grid-cols-1 items-center gap-10 lg:grid-cols-[1fr_auto] lg:gap-12">
-        {/* Left: Soho House editorial copy + black full-pill CTA */}
-        <div className="mx-auto max-w-md lg:mx-0">
-          <h2 className="font-serif text-[2.5rem] font-normal leading-[1.1] text-[#121212] dark:text-ink md:text-[3.25rem]">
-            Share your taste in places
-          </h2>
-          <p className="mt-5 text-[15px] leading-[1.6] text-[#494949] dark:text-ink-soft md:text-[16px]">
-            Your personalized Instagram Story card is ready — featuring your aesthetic, your closest house match, and a QR code so friends can discover their own taste on archtaste.
-          </p>
-          <div className="mt-7 flex flex-wrap items-center gap-2">
-            <Button onClick={handleShare} disabled={!previewSrc}>
-              <Share2 className="size-4" strokeWidth={1.75} />
-              Share to Story
-            </Button>
-            <Button variant="outline" onClick={handleDownload} disabled={!previewSrc}>
-              <Download className="size-4" strokeWidth={1.75} />
-              Save image
-            </Button>
+    <Section className="border-t border-ink/10">
+      <Container>
+        <div className="mx-auto grid max-w-4xl grid-cols-1 items-center gap-10 lg:grid-cols-[1fr_auto] lg:gap-12">
+          {/* Left: Editorial copy + design-system CTAs */}
+          <div className="mx-auto max-w-md lg:mx-0">
+            <Text as="h2" variant="headline" balance>
+              Share your taste in places
+            </Text>
+            <Text variant="body" tone="soft" className="mt-4">
+              Your personalized Instagram Story card is ready — featuring your aesthetic, your closest house match, and a QR code so friends can discover their own taste on archtaste.
+            </Text>
+            <div className="mt-7 flex flex-wrap items-center gap-2">
+              <Button onClick={handleShare} disabled={!previewSrc}>
+                <Share2 className="size-4" strokeWidth={1.75} />
+                Share to Story
+              </Button>
+              <Button variant="outline" onClick={handleDownload} disabled={!previewSrc}>
+                <Download className="size-4" strokeWidth={1.75} />
+                Save image
+              </Button>
+            </div>
           </div>
-        </div>
 
-        {/* Right: Crisp 9:16 Instagram Story card preview */}
-        <div className="flex justify-center">
-          <div className="w-[300px] overflow-hidden bg-[#F0EEEB] shadow-float dark:bg-canvas-sunk sm:w-[340px]" style={{ aspectRatio: "9 / 16" }}>
-            {previewSrc ? (
-              <img
-                src={previewSrc}
-                alt={`Instagram Story card for ${topMatch.archetype}`}
-                className="size-full animate-fade-in object-cover"
-              />
-            ) : failed ? (
-              <div className="flex size-full items-center justify-center p-6 text-center text-[14px] text-[#494949]">
-                Couldn’t generate the story preview in this browser.
-              </div>
-            ) : (
-              <div className="size-full animate-pulse bg-[#EBE3DB]" aria-busy="true" />
-            )}
+          {/* Right: Crisp 9:16 Instagram Story card preview */}
+          <div className="flex justify-center">
+            <div className="w-[300px] overflow-hidden rounded-tile bg-canvas-sunk shadow-float sm:w-[340px]" style={{ aspectRatio: "9 / 16" }}>
+              {previewSrc ? (
+                <img
+                  src={previewSrc}
+                  alt={`Instagram Story card for ${topMatch.archetype}`}
+                  className="size-full animate-fade-in object-cover"
+                />
+              ) : failed ? (
+                <div className="flex size-full items-center justify-center p-6 text-center">
+                  <Text variant="small" tone="soft">
+                    Couldn’t generate the story preview in this browser.
+                  </Text>
+                </div>
+              ) : (
+                <div className="size-full animate-pulse bg-canvas-sunk" aria-busy="true" />
+              )}
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 };

@@ -24,7 +24,7 @@ export const VillaResult = ({ villa, offerMonth, active, priority, className, ..
     className={cn("group block min-w-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink", className)}
   >
     {/* Hover, or the arrow keys, lift the photograph. */}
-    <div className={cn("relative overflow-hidden rounded-tile bg-canvas-sunk", "aspect-[4/3]")}>
+    <div className="relative aspect-square overflow-hidden rounded-tile bg-canvas-sunk">
       <img src={villa.image} alt="" loading={priority ? "eager" : "lazy"} className={cn("size-full object-cover transition-transform duration-slow ease-ds-out group-hover:scale-105", active && "scale-105")} />
       {offerMonth && (
         <span className="absolute left-3 top-3 bg-ink px-2.5 py-1 text-micro font-semibold text-canvas">
@@ -32,23 +32,23 @@ export const VillaResult = ({ villa, offerMonth, active, priority, className, ..
         </span>
       )}
     </div>
-    <Text variant="small" weight="semibold" className={cn("mt-3 truncate underline-offset-4", active && "underline")}>
+    <Text variant="small" weight="medium" className={cn("mt-3 truncate underline-offset-4 group-hover:underline", active && "underline")}>
       {villa.name}
     </Text>
-    <Text variant="caption" tone="soft" className="truncate">
+    <Text variant="caption" tone="soft" className="mt-1 truncate">
       {villa.location}, {villa.country}
     </Text>
     <Text variant="caption" tone="soft" className="truncate">
       Sleeps {villa.guests} · {villa.bedrooms} {villa.bedrooms === 1 ? "bedroom" : "bedrooms"}
     </Text>
-    <Text variant="caption" className="mt-1 truncate">
+    <Text variant="small" className="mt-1 truncate">
       {offerMonth && villa.priceFrom ? (
         <>
-          <span className="font-semibold">From </span>
-          <span className="text-ink-soft line-through">€{villa.priceFrom.toLocaleString()}</span> <span className="font-semibold">€{offSeasonPrice(villa)!.toLocaleString()} / week</span>
+          <span>From </span>
+          <span className="text-ink-soft line-through">€{villa.priceFrom.toLocaleString()}</span> <span>€{offSeasonPrice(villa)!.toLocaleString()} / week</span>
         </>
       ) : villa.priceFrom ? (
-        <span className="font-semibold">From €{villa.priceFrom.toLocaleString()} / week</span>
+        <span>From €{villa.priceFrom.toLocaleString()} / week</span>
       ) : (
         <span className="text-ink-soft">Price on request</span>
       )}
@@ -56,22 +56,13 @@ export const VillaResult = ({ villa, offerMonth, active, priority, className, ..
   </Link>
 );
 
-/** The villa as a card of a listing page (Collections). */
+/** The villa as a card of a listing page (Collections, Result). */
 export const VillaCardListing = ({ villa, priority, className }: { villa: Villa; priority?: boolean; className?: string }) => (
   <ListingCard
     to={`/villa/${villa.id}`}
     image={villa.image}
     name={villa.name}
-    line={
-      villa.priceFrom ? (
-        <>
-          <span className="text-caption font-light">From </span>€{villa.priceFrom.toLocaleString()}
-          <span className="text-caption font-light"> a week</span>
-        </>
-      ) : (
-        "Price on request"
-      )
-    }
+    line={villa.priceFrom ? `From €${villa.priceFrom.toLocaleString()} / week` : "Price on request"}
     meta={`${villa.location}, ${villa.country} · Sleeps ${villa.guests} · ${villa.bedrooms} ${villa.bedrooms === 1 ? "bedroom" : "bedrooms"}`}
     priority={priority}
     className={className}

@@ -40,7 +40,7 @@ export const PageHeader = ({ title: heading, eyebrow, lead, back, meta, size, al
     {eyebrow && (
       <Eyebrow className="mb-4">{eyebrow}</Eyebrow>
     )}
-    <Text variant={size === "xl" ? "display-xl" : "headline"} as="h1" balance className={cn(title({ size }), "max-sm:text-title max-sm:font-bold", align === "center" && "mx-auto")}>
+    <Text variant={size === "xl" ? "display-xl" : "headline"} as="h1" balance className={cn(title({ size }), "max-sm:text-title", align === "center" && "mx-auto")}>
       {heading}
     </Text>
     {lead && (

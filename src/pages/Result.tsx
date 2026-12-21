@@ -1,7 +1,8 @@
 import { useEffect, useMemo } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import PageLayout from "@/components/PageLayout";
-import { Button } from "@/design-system";
+import { Button, Container, ListingCard, ListingGrid, Section, Text, usePhone } from "@/design-system";
+import { VillaCardListing, VillaFeedItem } from "@/components/VillaResult";
 import { TastePhoto } from "@/components/taste/TastePhoto";
 import { TasteStoryShare } from "@/components/result/TasteStoryShare";
 import { tasteQuestions, choiceFor } from "@/data/taste/quiz";
@@ -85,16 +86,16 @@ const scoreVilla = (villa: Villa, profile: TasteProfile): number => {
 const europeCountries = new Set(["France", "Switzerland", "Portugal", "Spain", "Greece"]);
 
 /**
- * /result: faithful mix of Soho House /houses and /bedrooms —
- * 1) Centered full-bleed warm stone (#EBE3DB) typographic hero (/houses)
- * 2) Sticky 4-segment bordered filter bar + detached full-pill CTA (/bedrooms)
- * 3) Regional 4-column 1:1 square-photo editorial grids with Cardo serif region headings
- *    and clean Title / Location / bold Explore cards (/bedrooms + /houses)
- * 4) 7-dimension Taste Profile grid in the same 4-column 1:1 square language
- * 5) Full-bleed warm peach-cream (#FFEBD4) 2-column editorial split with outline pill button (/bedrooms)
+ * /result: built with the unified Archtaste design system —
+ * 1) Centered sunk-stone typographic hero
+ * 2) Regional 4-column square-photo listing grids using VillaCardListing (FeedItem on phones)
+ * 3) 7-dimension Taste Profile grid in the same ListingGrid + ListingCard language
+ * 4) Instagram Story share section
+ * 5) Sunk-stone 2-column bottom split CTA
  */
 const ResultPage = () => {
   const navigate = useNavigate();
+  const phone = usePhone();
   const profile = useMemo(() => loadTasteProfile(), []);
 
   usePageTitle("Your taste profile · archtaste");
@@ -139,145 +140,129 @@ const ResultPage = () => {
 
   return (
     <PageLayout>
-      {/* 1. Soho House /houses centered warm-stone typographic hero */}
-      <header className="bg-[#EBE3DB] px-gutter py-16 text-center dark:bg-[#191714] md:py-20">
-        <div className="mx-auto max-w-[600px]">
-          <h1 className="font-serif text-[2.5rem] font-normal leading-[1.15] text-[#121212] dark:text-[#fffef7] md:text-[3.25rem]">
+      {/* 1. Centered sunk-surface typographic hero */}
+      <Section tone="sunk" className="text-center">
+        <Container className="max-w-xl">
+          <Text as="h1" variant="headline" balance>
             Your taste profile
-          </h1>
-          <p className="mt-5 text-[15px] leading-[1.6] text-[#494949] dark:text-ink-soft md:text-[16px]">
+          </Text>
+          <Text variant="body" tone="soft" balance className="mx-auto mt-4 max-w-lg">
             {describeProfile(profile)}
-          </p>
-        </div>
-      </header>
+          </Text>
+        </Container>
+      </Section>
 
-      {/* 2. Soho House /bedrooms + /houses Regional 4-Column Square Grids */}
-      <div className="space-y-16 px-gutter pb-20 pt-14 md:space-y-24 md:pb-28 md:pt-20">
-        {sections.map((section) => (
-          <section key={section.title}>
-            <h2 className="mb-7 font-serif text-[2rem] font-normal leading-[1.15] text-ink md:mb-8 md:text-[2.75rem]">
-              {section.title}
-            </h2>
-            <ul className="grid grid-cols-2 gap-x-3 gap-y-12 md:grid-cols-3 md:gap-x-4 md:gap-y-14 lg:grid-cols-4 lg:gap-x-[18px] lg:gap-y-16">
-              {section.items.map((villa) => (
-                <li key={villa.id} className="min-w-0">
-                  <Link to={`/villa/${villa.id}`} className="group block">
-                    <div className="aspect-square overflow-hidden bg-[#F0EEEB] dark:bg-canvas-sunk">
-                      <img
-                        src={villa.image}
-                        alt={villa.name}
-                        loading="lazy"
-                        className="size-full object-cover transition-transform duration-700 ease-ds-out group-hover:scale-[1.03]"
-                      />
-                    </div>
-                    <h3 className="mt-3 font-sans text-[16px] font-normal leading-snug text-[#121212] dark:text-ink md:text-[18px]">
-                      {villa.name}
-                    </h3>
-                    <p className="mt-1 text-[13px] font-normal text-[#494949] dark:text-ink-soft md:text-[14px]">
-                      {villa.location}, {villa.country}
-                    </p>
-                    <span className="mt-2.5 inline-block text-[14px] font-bold text-[#000000] underline-offset-4 group-hover:underline dark:text-ink">
-                      Explore
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+      {/* 2. Regional 4-Column Square Grids (same ListingCard language as Collections, Journal & Tastes) */}
+      <Section>
+        <Container className="space-y-16 md:space-y-24">
+          {sections.map((section, sectionIdx) => (
+            <section key={section.title}>
+              <Text as="h2" variant="headline" className="mb-6 md:mb-8">
+                {section.title}
+              </Text>
+              {phone ? (
+                <div className="flex flex-col gap-6">
+                  {section.items.map((villa, i) => (
+                    <VillaFeedItem key={villa.id} villa={villa} priority={sectionIdx === 0 && i < 2} />
+                  ))}
+                </div>
+              ) : (
+                <ListingGrid>
+                  {section.items.map((villa, i) => (
+                    <VillaCardListing key={villa.id} villa={villa} priority={sectionIdx === 0 && i < 4} />
+                  ))}
+                </ListingGrid>
+              )}
+            </section>
+          ))}
 
-        {/* 4. Your 7 Taste Dimensions — same 4-column 1:1 square language */}
-        <section className="border-t border-[#E5E5E5] pt-14 dark:border-ink/15 md:pt-20">
-          <div className="mb-7 flex flex-col justify-between gap-2 md:mb-8 md:flex-row md:items-baseline">
-            <h2 className="font-serif text-[2rem] font-normal leading-[1.15] text-ink md:text-[2.75rem]">
-              Your preferences
-            </h2>
-            <p className="text-[14px] text-[#494949] dark:text-ink-soft">
-              {answered} of {tasteQuestions.length} answered{profile.skipped.length ? ` · ${profile.skipped.length} skipped` : ""}
-            </p>
-          </div>
+          {/* 3. Your 7 Taste Dimensions — same ListingGrid + ListingCard language */}
+          <section className="border-t border-ink/10 pt-14 md:pt-20">
+            <div className="mb-6 flex flex-col justify-between gap-2 md:mb-8 md:flex-row md:items-baseline">
+              <Text as="h2" variant="headline">
+                Your preferences
+              </Text>
+              <Text variant="small" tone="soft">
+                {answered} of {tasteQuestions.length} answered{profile.skipped.length ? ` · ${profile.skipped.length} skipped` : ""}
+              </Text>
+            </div>
 
-          <ul className="grid grid-cols-2 gap-x-3 gap-y-12 md:grid-cols-3 md:gap-x-4 md:gap-y-14 lg:grid-cols-4 lg:gap-x-[18px] lg:gap-y-16">
-            {tasteQuestions.map((q, i) => {
-              const choices = answersOf(profile, q.dimension)
-                .map((v) => choiceFor(q.dimension, v))
-                .filter((c): c is NonNullable<typeof c> => !!c);
-              const skipped = profile.skipped.includes(q.dimension);
-              return (
-                <li key={q.dimension} className="min-w-0">
-                  <Link
+            <ListingGrid>
+              {tasteQuestions.map((q, i) => {
+                const choices = answersOf(profile, q.dimension)
+                  .map((v) => choiceFor(q.dimension, v))
+                  .filter((c): c is NonNullable<typeof c> => !!c);
+                const skipped = profile.skipped.includes(q.dimension);
+                return (
+                  <ListingCard
+                    key={q.dimension}
                     to={`/?step=${i + 1}`}
                     onClick={() => clearQuizDraft()}
                     aria-label={`Change ${q.name.toLowerCase()}`}
-                    className="group block"
-                  >
-                    <div className="flex aspect-square gap-px overflow-hidden bg-[#F0EEEB] dark:bg-canvas-sunk">
-                      {choices.length ? (
-                        choices.map((c) => (
-                          <TastePhoto
-                            key={c.value}
-                            id={c.photo}
-                            className="h-full min-w-0 flex-1"
-                            imgClassName="transition-transform duration-700 ease-ds-out group-hover:scale-[1.03]"
-                          />
-                        ))
-                      ) : (
-                        <span className="m-auto text-[13px] text-[#6C6C6C] dark:text-ink-subtle">
-                          {skipped ? "Skipped" : "Not answered"}
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="mt-3 font-sans text-[16px] font-normal leading-snug text-[#121212] dark:text-ink md:text-[18px]">
-                      {q.name}
-                    </h3>
-                    <p className="mt-1 text-[13px] font-normal text-[#494949] dark:text-ink-soft md:text-[14px]">
-                      {choices.length > 0 ? choices.map((c) => c.label).join(" · ") : skipped ? "Skipped" : "Not set"}
-                    </p>
-                    <span className="mt-2.5 inline-block text-[14px] font-bold text-[#000000] underline-offset-4 group-hover:underline dark:text-ink">
-                      Change
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      </div>
+                    name={q.name}
+                    meta={choices.length > 0 ? choices.map((c) => c.label).join(" · ") : skipped ? "Skipped" : "Not set"}
+                    media={
+                      <span className="flex size-full gap-px">
+                        {choices.length ? (
+                          choices.map((c) => (
+                            <TastePhoto
+                              key={c.value}
+                              id={c.photo}
+                              className="h-full min-w-0 flex-1"
+                              imgClassName="transition-transform duration-slow ease-ds-out group-hover:scale-105"
+                            />
+                          ))
+                        ) : (
+                          <Text as="span" variant="caption" tone="subtle" className="m-auto">
+                            {skipped ? "Skipped" : "Not answered"}
+                          </Text>
+                        )}
+                      </span>
+                    }
+                  />
+                );
+              })}
+            </ListingGrid>
+          </section>
+        </Container>
+      </Section>
 
-      {/* 4. Soho House editorial Instagram Story share section with scannable QR code */}
+      {/* 4. Instagram Story share section with scannable QR code */}
       <TasteStoryShare profile={profile} topMatch={topMatch} />
 
-      {/* 5. Soho House /bedrooms warm peach-cream (#FFEBD4) 2-column bottom split CTA */}
-      <section className="bg-[#FFEBD4] px-gutter py-16 dark:bg-[#221c17] md:py-24">
-        <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="flex flex-col justify-between py-2 lg:col-span-5">
-            <h2 className="font-serif text-[2.75rem] font-normal leading-[1.08] text-[#121212] dark:text-[#fffef7] md:text-[4rem]">
-              Stay somewhere that feels like you
-            </h2>
-            <div className="mt-12 max-w-md lg:mt-0">
-              <p className="text-[16px] leading-[1.6] text-[#121212]/80 dark:text-[#fffef7]/80 md:text-[18px]">
-                Your taste profile is kept on this device and updates whenever you refine an answer. Retake the quiz anytime or explore our full collection of architectural houses.
-              </p>
-              <div className="mt-7 flex flex-wrap items-center gap-2">
-                <Button asChild>
-                  <Link to="/collections">Explore all houses</Link>
-                </Button>
-                <Button variant="outline" onClick={retake}>
-                  Retake the quiz
-                </Button>
+      {/* 5. Sunk-surface 2-column bottom split CTA */}
+      <Section tone="sunk">
+        <Container>
+          <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="flex flex-col justify-between py-2 lg:col-span-5">
+              <Text as="h2" variant="display" balance>
+                Stay somewhere that feels like you
+              </Text>
+              <div className="mt-10 max-w-md lg:mt-0">
+                <Text variant="body" tone="soft">
+                  Your taste profile is kept on this device and updates whenever you refine an answer. Retake the quiz anytime or explore our full collection of architectural houses.
+                </Text>
+                <div className="mt-7 flex flex-wrap items-center gap-2">
+                  <Button asChild size="lg">
+                    <Link to="/collections">Explore all houses</Link>
+                  </Button>
+                  <Button variant="outline" size="lg" onClick={retake}>
+                    Retake the quiz
+                  </Button>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="aspect-[4/5] overflow-hidden bg-[#EBE3DB] dark:bg-canvas-sunk lg:col-span-7 lg:aspect-auto lg:min-h-[680px]">
-            <img
-              src={topMatch.image}
-              alt={topMatch.name}
-              className="size-full object-cover"
-            />
+            <div className="aspect-[4/5] overflow-hidden rounded-tile bg-canvas lg:col-span-7 lg:aspect-auto lg:min-h-[36rem]">
+              <img
+                src={topMatch.image}
+                alt={topMatch.name}
+                className="size-full object-cover"
+              />
+            </div>
           </div>
-        </div>
-      </section>
+        </Container>
+      </Section>
     </PageLayout>
   );
 };

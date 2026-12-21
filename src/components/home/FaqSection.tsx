@@ -30,7 +30,7 @@ const faqs = [
 const FaqRow = ({ q, a, open, onToggle }: { q: string; a: string; open: boolean; onToggle: () => void }) => {
   const id = useId();
   return (
-    <div className="overflow-hidden bg-canvas-sunk/60" style={{ borderRadius: 0 }}>
+    <div className="overflow-hidden rounded-card bg-canvas-sunk">
       <button
         type="button"
         aria-expanded={open}
@@ -45,7 +45,7 @@ const FaqRow = ({ q, a, open, onToggle }: { q: string; a: string; open: boolean;
       {/* grid-rows 0fr -> 1fr animates the height without measuring it */}
       <div id={id} role="region" className={cn("grid transition-[grid-template-rows] duration-base ease-ds-out", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
         <div className="overflow-hidden">
-          <p className="text-ink/70" style={{ padding: `0 ${r(24)} ${r(22)}`, fontSize: r(15), lineHeight: 1.45, maxWidth: r(860) }}>
+          <p className="text-ink-soft" style={{ padding: `0 ${r(24)} ${r(22)}`, fontSize: r(15), lineHeight: 1.45, maxWidth: r(860) }}>
             {a}
           </p>
         </div>
@@ -61,11 +61,11 @@ const FaqSection = () => {
   return (
     <Board>
       <div className="mx-auto flex flex-col items-center text-center" style={{ maxWidth: r(860) }}>
-        <span className="inline-flex items-center bg-canvas-sunk/60 font-medium" style={{ height: r(34), padding: `0 ${r(16)}`, fontSize: r(14), letterSpacing: "-0.03em" }}>
+        <span className="inline-flex items-center bg-canvas-sunk font-medium" style={{ height: r(34), padding: `0 ${r(16)}`, fontSize: r(14), letterSpacing: "-0.03em" }}>
           FAQ
         </span>
-        <h2 className="mt-[calc(24*var(--r))] text-balance text-[length:calc(34*var(--r))] font-medium min-[1200px]:text-[length:calc(42*var(--r))]" style={{ lineHeight: 1.1, letterSpacing: "-0.06em" }}>
-          Everything you need to know before you book — <span className="text-ink/70">from our villas to your arrival.</span>
+        <h2 className="mt-[calc(24*var(--r))] text-balance text-[length:calc(34*var(--r))] font-normal min-[1200px]:text-[length:calc(42*var(--r))]" style={{ lineHeight: 1.1 }}>
+          Everything you need to know before you book — <span className="text-ink-soft">from our villas to your arrival.</span>
         </h2>
 
         <div className="flex w-full flex-col text-left" style={{ gap: r(8), marginTop: r(42) }}>

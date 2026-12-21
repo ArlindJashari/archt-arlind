@@ -10,7 +10,7 @@ export const VillaHero = ({ villa, photo, count, onPhotos }: { villa: Villa; pho
   <section className="relative isolate flex h-[50vw] max-h-[80svh] min-h-[28rem] flex-col justify-end overflow-hidden text-on-image">
     <img src={photo} alt={villa.name} className="absolute inset-0 -z-20 size-full object-cover" />
     <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-night/60 to-transparent" />
-    <div className="px-6 pb-12 text-center">
+    <div className="px-gutter pb-12 text-center">
       <Text as="p" variant="title" tone="inherit" className="font-sans">
         {villa.archetype} in {villa.location}
       </Text>
@@ -19,7 +19,7 @@ export const VillaHero = ({ villa, photo, count, onPhotos }: { villa: Villa; pho
       </Text>
     </div>
     {count > 1 && (
-      <button type="button" onClick={onPhotos} className="absolute bottom-4 right-6 flex min-h-9 items-center gap-1.5 text-caption underline-offset-4 hover:underline max-md:right-1/2 max-md:translate-x-1/2">
+      <button type="button" onClick={onPhotos} className="absolute bottom-4 right-gutter flex min-h-9 items-center gap-1.5 text-caption underline-offset-4 hover:underline max-md:right-1/2 max-md:translate-x-1/2">
         <Images className="size-3.5" strokeWidth={1.25} />
         All {count} photos
       </button>

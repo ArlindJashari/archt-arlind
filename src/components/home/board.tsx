@@ -23,12 +23,12 @@ export const Board = ({ children }: { children: ReactNode }) => (
 /** Pill label and two-tone statement. Stacked below 1200px; side by side above (statement starts 538 units in). */
 export const SectionIntro = ({ label, children }: { label: string; children: ReactNode }) => (
   <div className="min-[1200px]:grid min-[1200px]:grid-cols-[calc(538*var(--r))_1fr]">
-    <span className="inline-flex w-fit items-center self-start bg-canvas-sunk/60 font-medium" style={{ height: r(34), padding: `0 ${r(16)}`, fontSize: r(14), letterSpacing: "-0.03em" }}>
+    <span className="inline-flex w-fit items-center self-start bg-canvas-sunk font-medium" style={{ height: r(34), padding: `0 ${r(16)}`, fontSize: r(14), letterSpacing: "-0.03em" }}>
       {label}
     </span>
     <h2
-      className="mt-[calc(24*var(--r))] max-w-[calc(720*var(--r))] text-[length:calc(34*var(--r))] font-medium min-[1200px]:mt-0 min-[1200px]:max-w-[calc(830*var(--r))] min-[1200px]:text-[length:calc(42*var(--r))]"
-      style={{ lineHeight: 1.1, letterSpacing: "-0.06em" }}
+      className="mt-[calc(24*var(--r))] max-w-[calc(720*var(--r))] text-[length:calc(34*var(--r))] font-normal min-[1200px]:mt-0 min-[1200px]:max-w-[calc(830*var(--r))] min-[1200px]:text-[length:calc(42*var(--r))]"
+      style={{ lineHeight: 1.1 }}
     >
       {children}
     </h2>

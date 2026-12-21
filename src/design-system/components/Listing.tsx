@@ -11,7 +11,7 @@ export const ListingHeader = ({ title, lead, children, quietTitle }: { title: st
       {title}
     </Text>
     {lead && (
-      <Text as="p" variant="small" className={cn("mt-4", quietTitle && "max-sm:mt-0")}>
+      <Text as="p" variant="small" tone="soft" className={cn("mt-4", quietTitle && "max-sm:mt-0")}>
         {lead}
       </Text>
     )}
@@ -24,40 +24,51 @@ export const ListingGrid = ({ children, className }: { children: ReactNode; clas
 );
 
 export interface ListingCardProps {
-  image: string;
+  image?: string;
+  /** Custom square media instead of a single image (e.g. split photos). */
+  media?: ReactNode;
   name: string;
   /** The line under the name (a price). */
   line?: ReactNode;
-  /** Small light words under that. */
+  /** Small secondary words under that. */
   meta?: ReactNode;
   to?: string;
+  onClick?: () => void;
+  "aria-label"?: string;
   badge?: ReactNode;
   priority?: boolean;
   className?: string;
 }
 
 /** A square photograph with its name and details under it, left-aligned. */
-export const ListingCard = ({ image, name, line, meta, to, badge, priority, className }: ListingCardProps) => {
+export const ListingCard = ({ image, media, name, line, meta, to, onClick, "aria-label": ariaLabel, badge, priority, className }: ListingCardProps) => {
   const body = (
     <>
-      <span className="relative block aspect-square overflow-hidden bg-canvas-sunk">
-        <img src={image} alt="" loading={priority ? "eager" : "lazy"} className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
+      <span className="relative block aspect-square overflow-hidden rounded-tile bg-canvas-sunk">
+        {media ?? (
+          <img
+            src={image}
+            alt=""
+            loading={priority ? "eager" : "lazy"}
+            className="size-full object-cover transition-transform duration-slow ease-ds-out group-hover:scale-105"
+          />
+        )}
         {badge && (
           <Text as="span" variant="caption" className="absolute left-3 top-3 bg-canvas px-2 py-1">
             {badge}
           </Text>
         )}
       </span>
-      <Text as="span" variant="small" className="mt-3 block underline-offset-4 group-hover:underline">
+      <Text as="span" variant="small" weight="medium" className="mt-3 block underline-offset-4 group-hover:underline">
         {name}
       </Text>
       {line && (
-        <Text as="span" variant="small" className="mt-2 block">
+        <Text as="span" variant="small" className="mt-1 block">
           {line}
         </Text>
       )}
       {meta && (
-        <Text as="span" variant="caption" tone="soft" className="mt-2 block font-light">
+        <Text as="span" variant="caption" tone="soft" className="mt-1 block">
           {meta}
         </Text>
       )}
@@ -66,7 +77,12 @@ export const ListingCard = ({ image, name, line, meta, to, badge, priority, clas
   return (
     <li className={cn("min-w-0", className)}>
       {to ? (
-        <Link to={to} className="group block">
+        <Link
+          to={to}
+          onClick={onClick}
+          aria-label={ariaLabel}
+          className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+        >
           {body}
         </Link>
       ) : (

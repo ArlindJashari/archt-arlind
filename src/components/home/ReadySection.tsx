@@ -90,7 +90,7 @@ const ChatBubbles = () => {
 const ReadySection = () => (
   <Board>
     <SectionIntro label="Ready">
-      Plan your stay with confidence — <span className="text-ink/70">from the right villa to every detail of your days there.</span>
+      Plan your stay with confidence — <span className="text-ink-soft">from the right villa to every detail of your days there.</span>
     </SectionIntro>
 
     {/* Two cards then the text below 1200px; three columns (photo, phone, text) above. */}
@@ -106,7 +106,7 @@ const ReadySection = () => (
         </span>
       </Link>
 
-      <div aria-hidden className="relative overflow-hidden bg-canvas-sunk/60" style={{ height: r(360), borderRadius: 0 }}>
+      <div aria-hidden className="relative overflow-hidden rounded-card bg-canvas-sunk" style={{ height: r(360) }}>
         {/* The scene is drawn 490 units wide and centred, so narrower cards crop it evenly. */}
         <div className="absolute inset-y-0 left-1/2 -translate-x-1/2" style={{ width: r(490) }}>
           <div className="absolute bg-ink" data-parallax-shift="36" style={{ left: r(90), top: r(24), width: r(310), height: r(650), borderRadius: r(48), padding: r(9) }}>
@@ -126,7 +126,7 @@ const ReadySection = () => (
 
         <ul className="flex flex-col" style={{ marginTop: r(24), gap: r(8) }}>
           {checklist.map((item) => (
-            <li key={item} className="flex items-center font-medium text-ink/70" style={{ gap: r(8), fontSize: r(16), lineHeight: 1.3, letterSpacing: "-0.03em" }}>
+            <li key={item} className="flex items-center font-medium text-ink-soft" style={{ gap: r(8), fontSize: r(16), lineHeight: 1.3, letterSpacing: "-0.03em" }}>
               <Check aria-hidden className="shrink-0 text-ink" strokeWidth={2} style={{ width: r(16), height: r(16) }} />
               {item}
             </li>

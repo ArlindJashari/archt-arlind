@@ -6,7 +6,7 @@ import { format } from "date-fns";
 import type { Villa } from "@/data/villas";
 import { bookingHref, nightsOf, openBooking, quote, stayLabel, stayPhase, type StayPhase } from "@/lib/booking";
 import { OFF_SEASON_DISCOUNT } from "@/lib/search";
-import { Text } from "@/design-system";
+import { Button, Text } from "@/design-system";
 import type { StayState } from "@/components/villa/useStay";
 
 /**
@@ -20,14 +20,13 @@ import type { StayState } from "@/components/villa/useStay";
 const euros = (n: number) => `€${n.toLocaleString()}`;
 const guestsLabel = (n: number) => `${n} ${n === 1 ? "guest" : "guests"}`;
 
-const primary = "flex items-center gap-2 bg-ink px-6 py-3 text-small font-semibold text-canvas transition-opacity duration-fast hover:opacity-90";
-const secondary = "flex items-center border border-ink/30 px-6 py-3 text-small font-semibold transition-colors duration-fast hover:border-ink/70";
-
 const Concierge = ({ main }: { main?: boolean }) => (
-  <Link to={askLink.to} className={main ? primary : secondary}>
-    {askLink.label}
-    {main && <ArrowRight className="size-4" />}
-  </Link>
+  <Button asChild variant={main ? "solid" : "outline"} size="lg">
+    <Link to={askLink.to}>
+      {askLink.label}
+      {main && <ArrowRight className="size-4" />}
+    </Link>
+  </Button>
 );
 
 /** The stay, as a short list of what was chosen: "Dates  12 Jul – 19 Jul". */
@@ -63,10 +62,10 @@ export const StayInvite = ({ villa, state, offerMonth }: { villa: Villa; state: 
       ),
       actions: (
         <>
-          <button type="button" onClick={openBooking} className={primary}>
+          <Button size="lg" onClick={openBooking}>
             Choose your dates
             <ArrowRight className="size-4" />
-          </button>
+          </Button>
           <Concierge />
         </>
       ),
@@ -77,10 +76,10 @@ export const StayInvite = ({ villa, state, offerMonth }: { villa: Villa; state: 
       body: <p>Pick the day you leave and we'll price the stay for you, for {guestsLabel(stay.guests)}.</p>,
       actions: (
         <>
-          <button type="button" onClick={openBooking} className={primary}>
+          <Button size="lg" onClick={openBooking}>
             Choose your last day
             <ArrowRight className="size-4" />
-          </button>
+          </Button>
           <Concierge />
         </>
       ),
@@ -103,13 +102,15 @@ export const StayInvite = ({ villa, state, offerMonth }: { villa: Villa; state: 
       ),
       actions: (
         <>
-          <Link to={bookingHref(villa, stay)} className={primary}>
-            Send your request
-            <ArrowRight className="size-4" />
-          </Link>
-          <button type="button" onClick={openBooking} className={secondary}>
+          <Button asChild size="lg">
+            <Link to={bookingHref(villa, stay)}>
+              Send your request
+              <ArrowRight className="size-4" />
+            </Link>
+          </Button>
+          <Button variant="outline" size="lg" onClick={openBooking}>
             Change dates
-          </button>
+          </Button>
         </>
       ),
     },
@@ -125,9 +126,9 @@ export const StayInvite = ({ villa, state, offerMonth }: { villa: Villa; state: 
       actions: (
         <>
           <Concierge main />
-          <button type="button" onClick={openBooking} className={secondary}>
+          <Button variant="outline" size="lg" onClick={openBooking}>
             Plan different dates
-          </button>
+          </Button>
         </>
       ),
     },
@@ -135,7 +136,7 @@ export const StayInvite = ({ villa, state, offerMonth }: { villa: Villa; state: 
   const { label, headline, body, actions } = content[phase];
 
   return (
-    <section className="mx-auto flex max-w-2xl flex-col items-center gap-6 px-6 py-16 text-center md:py-24">
+    <section className="mx-auto flex max-w-2xl flex-col items-center gap-6 px-gutter py-16 text-center md:py-24">
       <Text as="p" variant="small" tone="soft">
         {label}
       </Text>
@@ -147,9 +148,9 @@ export const StayInvite = ({ villa, state, offerMonth }: { villa: Villa; state: 
       </Text>
       <div className="flex flex-wrap justify-center gap-2">
         {actions}
-        <Link to={`/contact?villa=${villa.id}`} className={secondary}>
-          Make an inquiry
-        </Link>
+        <Button asChild variant="outline" size="lg">
+          <Link to={`/contact?villa=${villa.id}`}>Make an inquiry</Link>
+        </Button>
       </div>
     </section>
   );
