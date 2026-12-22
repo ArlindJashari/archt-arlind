@@ -82,13 +82,15 @@ export const BottomSheet = ({ onClose, title, onClear, canClear, children, foote
 };
 
 /** A named group of choices inside the sheet. */
-export const SheetSection = ({ title, icon, children }: { title: string; icon?: ReactNode; children: ReactNode }) => (
+const sheetColumns = { 2: "grid-cols-2", 4: "grid-cols-2 md:grid-cols-4", 6: "grid-cols-6" };
+
+export const SheetSection = ({ title, icon, columns, children }: { title: string; icon?: ReactNode; /** Equal-width grid instead of a wrapping row (4 is two-up on phones). */ columns?: keyof typeof sheetColumns; children: ReactNode }) => (
   <section className="py-4">
     <h3 className="mb-3 flex items-center gap-2 font-sans text-small font-medium text-ink">
       {icon && <span className="shrink-0 text-ink-soft" aria-hidden>{icon}</span>}
       <span>{title}</span>
     </h3>
-    <div className="flex flex-wrap gap-2">{children}</div>
+    <div className={cn("gap-2", columns ? `grid ${sheetColumns[columns]} [&>*]:min-w-0 [&>*]:px-2` : "flex flex-wrap")}>{children}</div>
   </section>
 );
 
@@ -99,7 +101,7 @@ export const SheetChip = ({ pressed, empty, onClick, children }: { pressed: bool
     aria-pressed={pressed}
     onClick={onClick}
     className={cn(
-      "inline-flex h-10 min-w-12 items-center justify-center rounded-control border px-4 text-small transition-colors duration-fast",
+      "inline-flex min-h-11 min-w-12 items-center justify-center rounded-control border px-4 py-2 text-center text-small leading-snug transition-colors duration-fast",
       "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
       pressed
         ? "border-ink bg-ink font-semibold text-canvas"

@@ -126,8 +126,9 @@ Wrap every inner page in `PageLayout` (`src/components/PageLayout.tsx`):
 | `ChipRow` | Sticky horizontal category bar with optional pinned `lead` (Filters button); without one, chips scroll edge to edge | `chips`, `label`, `lead`, `docked` |
 | `FeedTabs` | Horizontal mobile tab row with active underline | `tabs`, `label` |
 | `ToggleChip` | Filter toggle button (`aria-pressed`) | `pressed`, `size` (`md` / `lg`), `disabled` |
+| `RemoveChip` | Chosen filter; the whole tag removes it (44px hit area) | `label`, `onRemove` |
 | `Chip` | Static label/badge | `variant` (`soft` / `solid` / `outline` / `inverse`), `size` (`sm` / `md`) |
-| `BottomSheet`, `SheetSection`, `SheetChip` | Filter & Sort modal sheet (bottom sheet on phone, centered dialog on `md+`) | `title`, `onClear`, `canClear`, `footer` |
+| `BottomSheet`, `SheetSection`, `SheetChip` | Filter & Sort modal sheet (bottom sheet on phone, centered dialog on `md+`) | `title`, `onClear`, `canClear`, `footer`; `SheetSection columns` = equal-width grid |
 | `Drawer` | Right-aligned slide-over panel with pinned footer | `open`, `onClose`, `title`, `footer` |
 | `Lightbox` | Full-screen dark photo viewer with thumbnail strip & keyboard arrows | `photos`, `index`, `onIndex`, `label` |
 | `Dots`, `StepBar`, `ChoiceCard`, `NumberedList`, `IconBadge` | Indicators, quiz steps/choices, hairline numbered lists, line icon frames | See component types |

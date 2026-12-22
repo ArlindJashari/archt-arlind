@@ -4,7 +4,7 @@ export { Button, buttonVariants, type ButtonProps } from "./components/Button";
 export { Logo, LogoMark, logoPath, logoLinePath, type LogoProps } from "./components/Logo";
 export { MenuButton, type MenuButtonProps } from "./components/MenuButton";
 export { LinkList, type LinkListItem, type LinkListProps } from "./components/LinkList";
-export { Chip, type ChipProps } from "./components/Chip";
+export { Chip, RemoveChip, type ChipProps } from "./components/Chip";
 export { MediaTile, type MediaTileProps } from "./components/MediaTile";
 export { PinTile, PinGrid, type PinTileProps } from "./components/PinTile";
 export { ScrollMotion } from "./components/ScrollMotion";

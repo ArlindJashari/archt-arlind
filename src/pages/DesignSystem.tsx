@@ -44,6 +44,7 @@ import {
   Section,
   SectionHeader,
   SelectField,
+  RemoveChip,
   SheetChip,
   SheetSection,
   Stat,
@@ -581,6 +582,7 @@ const DesignSystem = () => {
                 <Chip variant="solid">Featured</Chip>
                 <Chip variant="outline">8 villas</Chip>
                 <Chip variant="soft" size="sm">Small</Chip>
+                <RemoveChip label="4+ bedrooms" onRemove={() => {}} />
               </div>
             </div>
           </Specimen>
@@ -612,7 +614,7 @@ const DesignSystem = () => {
                   </Button>
                 }
               >
-                <SheetSection title="Sort by">
+                <SheetSection title="Sort by" columns={2}>
                   <SheetChip pressed={sheetSort === "relevance"} onClick={() => setSheetSort("relevance")}>Relevance</SheetChip>
                   <SheetChip pressed={sheetSort === "price"} onClick={() => setSheetSort("price")}>Most accessible</SheetChip>
                 </SheetSection>

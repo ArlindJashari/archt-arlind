@@ -11,7 +11,7 @@ import { euros, villaCount } from "@/components/search/format";
 import { feelings } from "@/data/villas";
 import { feelingIntro } from "@/data/feelingIntros";
 import { companyLabel, filterVillas, fromParams, mustHaves, priceBands, rankVillas, themeById, toParams, type Filters } from "@/lib/search";
-import { Button, ChipRow, ListingGrid, Text, usePhone } from "@/design-system";
+import { Button, ChipRow, ListingGrid, RemoveChip, Text, usePhone } from "@/design-system";
 
 /**
  * Collections: the hero's search, as a page. The same line on top (what is being looked for, large and light),
@@ -67,6 +67,9 @@ const CollectionsPage = () => {
     filters.maxPrice && { key: "budget", label: `Under ${euros(filters.maxPrice)} / week`, clear: () => update({ maxPrice: undefined }) },
     ...otherFilters,
   ].filter(Boolean) as { key: string; label: string; icon?: ReactNode; negative?: boolean; clear: () => void }[];
+
+  // Keeps the feeling and the trip (where, dates, guests), as the sheet's Clear does.
+  const clearChosen = () => setFilters(({ feeling, country, from, to, guests }) => ({ feeling, country, from, to, guests }));
 
   const anyFilter = chosen.length > 0 || !!filters.feeling || !!filters.country || !!filters.guests || !!filters.from;
   // With nothing chosen, the page title already says "Every villa", so the villas go without a heading of their own.
@@ -172,21 +175,27 @@ const CollectionsPage = () => {
           </Text>
         </header>
         {/* A phone: the title as on a wider screen, its line, then the count with what narrows it. */}
-        <div className="px-gutter pb-8 pt-6 lg:hidden">
+        <div className="px-gutter pb-6 pt-6 lg:hidden">
           <Text as="h1" variant="lead" balance>
             {heading}
           </Text>
           <Text as="p" variant="small" className="mt-3 line-clamp-2 leading-snug text-ink-soft">
             {intro}
           </Text>
-          <Text as="p" variant="caption" tone="soft" className="mt-3" aria-live="polite">
-            {count}
-          </Text>
-          {/* The row gap keeps the tokens' 44px remove targets from overlapping. */}
+          <div className="mt-2 flex min-h-11 items-center justify-between gap-4">
+            <Text as="p" variant="caption" tone="soft" aria-live="polite">
+              {count}
+            </Text>
+            {chosen.length > 1 && (
+              <button type="button" onClick={clearChosen} className="min-h-11 text-caption font-semibold underline underline-offset-4">
+                Clear all
+              </button>
+            )}
+          </div>
           {chosen.length > 0 && (
-            <div role="group" aria-label="Chosen filters" className="mt-3 flex flex-wrap gap-x-2 gap-y-3">
+            <div role="group" aria-label="Chosen filters" className="mt-1 flex flex-wrap gap-2">
               {chosen.map((t) => (
-                <Token key={t.key} compact label={t.label} icon={t.icon} negative={t.negative} onClear={t.clear} />
+                <RemoveChip key={t.key} label={t.label} onRemove={t.clear} />
               ))}
             </div>
           )}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowUpDown, BedDouble, Compass, ListChecks, Tags, Wallet } from "lucide-react";
 import { BottomSheet, Button, SheetChip, SheetSection } from "@/design-system";
-import { euros } from "@/components/search/format";
+import { euros, villaCount } from "@/components/search/format";
 import { tasteArchetypes } from "@/data/villas";
 import { bedroomSteps, budgetSteps, filterVillas, mustHaves, type Filters, type MustHave } from "@/lib/search";
 
@@ -27,6 +27,7 @@ export const FilterSheet = ({ filters, extras, onApply, onClose }: { filters: Fi
   const toggleMust = (id: MustHave) => set({ must: must.includes(id) ? must.filter((m) => m !== id) : [...must, id] });
   const none = (patch: Partial<Filters>) => !filterVillas({ ...draft, ...patch }).length;
   const also = extras(draft);
+  const matches = filterVillas(draft).length;
   const canClear = Object.entries(draft).some(([key, v]) => !topBarKeys.has(key) && (Array.isArray(v) ? v.length : v));
 
   return (
@@ -37,12 +38,12 @@ export const FilterSheet = ({ filters, extras, onApply, onClose }: { filters: Fi
       onClear={() => setDraft({ feeling: draft.feeling, country: draft.country, from: draft.from, to: draft.to, guests: draft.guests })}
       canClear={canClear}
       footer={
-        <Button size="lg" className="w-full" onClick={() => onApply(draft)}>
-          Apply
+        <Button size="lg" className="w-full" disabled={!matches} onClick={() => onApply(draft)} aria-live="polite">
+          {matches ? `Show ${villaCount(matches)}` : "No villas match"}
         </Button>
       }
     >
-      <SheetSection title="Sort by" icon={<ArrowUpDown className="size-4" strokeWidth={1.5} />}>
+      <SheetSection title="Sort by" columns={2} icon={<ArrowUpDown className="size-4" strokeWidth={1.5} />}>
         <SheetChip pressed={!draft.sort} onClick={() => set({ sort: undefined })}>
           Relevance
         </SheetChip>
@@ -50,7 +51,7 @@ export const FilterSheet = ({ filters, extras, onApply, onClose }: { filters: Fi
           Most accessible
         </SheetChip>
       </SheetSection>
-      <SheetSection title="Bedrooms" icon={<BedDouble className="size-4" strokeWidth={1.5} />}>
+      <SheetSection title="Bedrooms" columns={6} icon={<BedDouble className="size-4" strokeWidth={1.5} />}>
         <SheetChip pressed={!draft.bedrooms} onClick={() => set({ bedrooms: undefined })}>
           Any
         </SheetChip>
@@ -60,7 +61,7 @@ export const FilterSheet = ({ filters, extras, onApply, onClose }: { filters: Fi
           </SheetChip>
         ))}
       </SheetSection>
-      <SheetSection title="Budget a week" icon={<Wallet className="size-4" strokeWidth={1.5} />}>
+      <SheetSection title="Budget a week" columns={4} icon={<Wallet className="size-4" strokeWidth={1.5} />}>
         <SheetChip pressed={!draft.maxPrice} onClick={() => set({ maxPrice: undefined })}>
           Any
         </SheetChip>
@@ -70,7 +71,7 @@ export const FilterSheet = ({ filters, extras, onApply, onClose }: { filters: Fi
           </SheetChip>
         ))}
       </SheetSection>
-      <SheetSection title="Taste" icon={<Compass className="size-4" strokeWidth={1.5} />}>
+      <SheetSection title="Taste" columns={2} icon={<Compass className="size-4" strokeWidth={1.5} />}>
         <SheetChip pressed={!draft.taste} onClick={() => set({ taste: undefined })}>
           Any
         </SheetChip>
@@ -80,7 +81,7 @@ export const FilterSheet = ({ filters, extras, onApply, onClose }: { filters: Fi
           </SheetChip>
         ))}
       </SheetSection>
-      <SheetSection title="Must-haves" icon={<ListChecks className="size-4" strokeWidth={1.5} />}>
+      <SheetSection title="Must-haves" columns={2} icon={<ListChecks className="size-4" strokeWidth={1.5} />}>
         {mustHaves.map((m) => (
           <SheetChip key={m.id} pressed={must.includes(m.id)} empty={none({ must: [...must, m.id] })} onClick={() => toggleMust(m.id)}>
             {m.label}
