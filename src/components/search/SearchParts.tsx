@@ -12,10 +12,11 @@ const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault();
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 /** Something understood, as a removable token; what is ruled out is drawn in outline, apart from what is asked. */
-export const Token = ({ label, icon, negative, onClear }: { label: string; icon?: ReactNode; negative?: boolean; onClear: () => void }) => (
+export const Token = ({ label, icon, negative, compact, onClear }: { label: string; icon?: ReactNode; negative?: boolean; /** Stays 32px tall on a phone; the remove button keeps a 44px hit area. */ compact?: boolean; onClear: () => void }) => (
   <span
     className={cn(
-      "inline-flex h-8 animate-ds-pop items-center gap-1.5 pl-3 pr-1 text-caption font-semibold max-sm:h-11 max-sm:pr-0",
+      "inline-flex h-8 animate-ds-pop items-center gap-1.5 whitespace-nowrap pl-3 pr-1 text-caption font-semibold",
+      !compact && "max-sm:h-11 max-sm:pr-0",
       negative ? "border border-ink/30 text-ink" : "bg-ink text-canvas"
     )}
   >
@@ -26,7 +27,7 @@ export const Token = ({ label, icon, negative, onClear }: { label: string; icon?
       onMouseDown={keepFocus}
       onClick={onClear}
       aria-label={`Remove ${label}`}
-      className={cn("flex size-6 items-center justify-center transition-colors duration-fast max-sm:size-11", negative ? "hover:bg-ink/10" : "hover:bg-canvas/15")}
+      className={cn("flex size-6 items-center justify-center transition-colors duration-fast", compact ? "relative after:absolute after:-inset-2.5" : "max-sm:size-11", negative ? "hover:bg-ink/10" : "hover:bg-canvas/15")}
     >
       <X className="size-3" />
     </button>

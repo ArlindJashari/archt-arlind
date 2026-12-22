@@ -179,18 +179,17 @@ const CollectionsPage = () => {
           <Text as="p" variant="small" className="mt-3 line-clamp-2 leading-snug text-ink-soft">
             {intro}
           </Text>
-          <div className="mt-3 flex items-center gap-2">
-            <Text as="p" variant="caption" tone="soft" className="shrink-0" aria-live="polite">
-              {count}
-            </Text>
-            {chosen.length > 0 && (
-              <div role="group" aria-label="Chosen filters" className="no-scrollbar -mr-gutter flex min-w-0 flex-1 items-center gap-2 overflow-x-auto overflow-y-hidden pr-gutter">
-                {chosen.map((t) => (
-                  <Token key={t.key} label={t.label} icon={t.icon} negative={t.negative} onClear={t.clear} />
-                ))}
-              </div>
-            )}
-          </div>
+          <Text as="p" variant="caption" tone="soft" className="mt-3" aria-live="polite">
+            {count}
+          </Text>
+          {/* The row gap keeps the tokens' 44px remove targets from overlapping. */}
+          {chosen.length > 0 && (
+            <div role="group" aria-label="Chosen filters" className="mt-3 flex flex-wrap gap-x-2 gap-y-3">
+              {chosen.map((t) => (
+                <Token key={t.key} compact label={t.label} icon={t.icon} negative={t.negative} onClear={t.clear} />
+              ))}
+            </div>
+          )}
         </div>
         <div className="px-gutter">
           {/* What is chosen, each removable; the choosing happens in the Filters sheet. */}

@@ -123,7 +123,7 @@ Wrap every inner page in `PageLayout` (`src/components/PageLayout.tsx`):
 ### Navigation, Filters & Overlays
 | Component | Purpose | Key Props / Variants |
 | --- | --- | --- |
-| `ChipRow` | Sticky horizontal category bar with optional pinned `lead` (Filters button) | `chips`, `label`, `lead`, `docked` |
+| `ChipRow` | Sticky horizontal category bar with optional pinned `lead` (Filters button); without one, chips scroll edge to edge | `chips`, `label`, `lead`, `docked` |
 | `FeedTabs` | Horizontal mobile tab row with active underline | `tabs`, `label` |
 | `ToggleChip` | Filter toggle button (`aria-pressed`) | `pressed`, `size` (`md` / `lg`), `disabled` |
 | `Chip` | Static label/badge | `variant` (`soft` / `solid` / `outline` / `inverse`), `size` (`sm` / `md`) |

@@ -37,7 +37,9 @@ export const ChipRow = ({
   return (
     <div
       className={cn(
-        "flex items-center pl-gutter",
+        "flex items-center",
+        // Without a lead the chips scroll to the screen's edge, so the inset sits inside the scroller.
+        lead && "pl-gutter",
         docked ? "pb-3 pt-1" : "py-3",
         tone === "sunk" ? "bg-canvas-sunk" : "bg-canvas",
         !docked && "sticky top-[var(--ds-nav-h)] z-20",
@@ -53,7 +55,7 @@ export const ChipRow = ({
         </>
       )}
       <nav ref={scroller} aria-label={label} data-lenis-prevent className="no-scrollbar relative min-w-0 flex-1 overflow-x-auto overflow-y-hidden overscroll-x-contain">
-        <div className="flex w-max min-w-full items-center gap-2 pr-gutter">
+        <div className={cn("flex w-max min-w-full items-center gap-2 pr-gutter", !lead && "pl-gutter")}>
           {chips.map((c) => (
             <Link
               key={c.to}
