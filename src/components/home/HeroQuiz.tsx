@@ -361,11 +361,11 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
               screen down to the search line, the photographs taking whatever height is left. */}
           <div className="flex w-full flex-col items-center max-md:relative max-md:flex-1 max-md:bg-canvas-sunk max-md:px-3 max-md:pt-5">
             {step > 0 && (
-              // Phones: at the foot of the box, in the progress row, a full 44px tall and clear of the photographs. Wider: the top corner of the photograph.
+              // Phones: at the foot of the box, in the progress row, 48px tall and 8px clear of the photographs. Wider: the top corner of the photograph.
               <button
                 type="button"
                 onClick={back}
-                className="absolute flex h-11 min-w-16 items-center gap-1 text-small font-medium underline-offset-4 transition-opacity duration-fast hover:underline active:opacity-60 max-md:bottom-0 max-md:left-3 md:left-6 md:top-2"
+                className="absolute flex h-12 min-w-16 items-center gap-1 text-small font-medium underline-offset-4 transition-opacity duration-fast hover:underline active:opacity-60 max-md:bottom-0 max-md:left-3 md:left-6 md:top-1.5"
               >
                 <ChevronLeft aria-hidden className="-ml-1 size-5" strokeWidth={1.5} />
                 Back
@@ -502,7 +502,7 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
             </div>
           </div>
 
-          <div role="progressbar" aria-label="Question" aria-valuemin={1} aria-valuemax={tasteQuestions.length} aria-valuenow={step + 1} className="flex items-center gap-1.5 max-md:mt-1 max-md:h-11 md:mt-10">
+          <div role="progressbar" aria-label="Question" aria-valuemin={1} aria-valuemax={tasteQuestions.length} aria-valuenow={step + 1} className="flex items-center gap-1.5 max-md:mt-2 max-md:h-12 md:mt-10">
             {tasteQuestions.map((_, i) => (
               <span key={i} className={cn("h-px w-6 transition-colors max-md:w-4 duration-slow", i <= step ? "bg-ink md:bg-on-image" : "bg-ink/20 md:bg-on-image/40")} />
             ))}
