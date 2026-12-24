@@ -52,7 +52,7 @@ const TasteSection = () => {
   return (
     <Section>
       <Container>
-        <SectionHeader label="Tastes" title="What kind of space are you drawn to?" lead="We group villas by the character of their architecture. Pick a feeling to narrow them down." />
+        <SectionHeader title="What kind of space are you drawn to?" lead="We group villas by the character of their architecture. Pick a feeling to narrow them down." />
 
         {/* Phones: one row that scrolls sideways, rather than a wall of pills before the first photograph. */}
         <div role="group" aria-label="Filter by feeling" className="no-scrollbar mb-stack flex flex-wrap gap-2 max-sm:-mx-gutter max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:overflow-y-hidden max-sm:overscroll-x-contain max-sm:px-gutter max-sm:[&>*]:shrink-0">
