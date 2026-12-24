@@ -36,7 +36,7 @@ const ContactPage = () => {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    toast.success(owner ? "Thank you. Our curators will review your property and be in touch." : "Thank you. Our team will be in touch within 24 hours.");
+    toast.success(owner ? "Thank you. We'll look at your villa and be in touch." : "Thank you. We'll reply within 24 hours.");
     // A request for a villa is remembered for the visit, so its page says it is with us rather than asking again.
     if (offerVilla && !owner) markRequested(offerVilla.id, { from: isValid(from) ? from : undefined, to: isValid(to) ? to : undefined, guests: guests ?? Math.min(2, offerVilla.guests) });
     setFormData(empty);
@@ -48,11 +48,11 @@ const ContactPage = () => {
         <Container className="max-w-3xl">
           <PageHeader
             eyebrow={owner ? "For property owners" : "Contact"}
-            title={owner ? "Onboard your property" : "Plan my stay"}
+            title={owner ? "List your villa" : "Plan my stay"}
             lead={
               owner
-                ? "archtaste is a curated portfolio, not a marketplace. Tell us about your villa and our curators will review it against our five criteria: architecture, design language, atmosphere, spatial experience and hospitality."
-                : "Tell us about your ideal stay and we'll reply with a tailored recommendation within 24 hours."
+                ? "Tell us about your villa. We check every house against the same five criteria: architecture, design language, atmosphere, spatial experience and hospitality."
+                : "Tell us what you're after and we'll reply within 24 hours with a few houses that fit."
             }
           />
 
@@ -79,7 +79,7 @@ const ContactPage = () => {
                     <SelectField
                       value={formData.taste}
                       onValueChange={(taste) => setFormData({ ...formData, taste })}
-                      placeholder="Select a taste archetype"
+                      placeholder="Choose a taste"
                       clearLabel={formData.taste ? "No specific preference" : undefined}
                       options={tasteArchetypes.map((a) => ({
                         value: a.name,
@@ -93,21 +93,21 @@ const ContactPage = () => {
               </>
             )}
 
-            <Field label={owner ? "Tell us about your property" : "Tell us about your ideal stay"}>
+            <Field label={owner ? "Tell us about your property" : "What are you looking for?"}>
               {(p) => (
                 <TextArea
                   rows={5}
                   value={formData.message}
                   onChange={set("message")}
-                  placeholder={owner ? "The architect, the materials, the setting, what makes it special..." : "What matters most to you? Architecture, privacy, family, celebrations..."}
+                  placeholder={owner ? "Who designed it, what it's made of, where it stands..." : "A quiet week for two, a birthday for twelve..."}
                   className="resize-none"
                   {...p}
                 />
               )}
             </Field>
 
-            <Button type="submit" size="lg" className="mt-2 self-start">
-              {owner ? "Submit your property" : "Send inquiry"}
+            <Button type="submit" size="lg" className="self-start">
+              {owner ? "Send" : "Send"}
             </Button>
           </form>
         </Container>

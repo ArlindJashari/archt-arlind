@@ -21,7 +21,7 @@ const euros = (n: number) => `€${n.toLocaleString()}`;
 const calendarClasses = {
   months: "flex flex-col md:flex-row md:gap-8",
   month: "w-full space-y-3 md:w-auto",
-  caption_label: "text-small font-semibold",
+  caption_label: "text-small font-medium",
   table: "w-full border-collapse",
   head_row: "grid grid-cols-7",
   head_cell: "flex h-9 w-full items-center justify-center text-micro font-medium uppercase text-ink-subtle md:w-10",
@@ -31,7 +31,7 @@ const calendarClasses = {
   day_range_start: "day-range-start",
   day_selected: "bg-ink text-canvas hover:bg-ink hover:text-canvas focus:bg-ink focus:text-canvas",
   day_range_middle: "aria-selected:bg-transparent aria-selected:text-ink",
-  day_today: "font-semibold underline underline-offset-4",
+  day_today: "font-medium underline underline-offset-4",
   day_disabled: "text-ink-ghost line-through hover:bg-transparent",
   nav_button: "flex size-8 items-center justify-center border border-ink/15 outline-none transition-colors duration-fast hover:border-ink/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
 };
@@ -47,7 +47,7 @@ const Stepper = ({ guests, max, onChange }: { guests: number; max: number; onCha
     >
       <Minus className="size-3.5" />
     </button>
-    <span key={guests} className="w-16 animate-ds-pop text-center text-small font-semibold tabular-nums">
+    <span key={guests} className="w-16 animate-ds-pop text-center text-small font-medium tabular-nums">
       {guests} {guests === 1 ? "guest" : "guests"}
     </span>
     <button
@@ -122,7 +122,7 @@ export const BookingBar = ({ villa, state }: { villa: Villa; state: StayState })
     <div className="min-w-0">
       {price ? (
         <>
-          <Text as="p" variant="small" weight="semibold" tone="inherit" className="truncate tabular-nums">
+          <Text as="p" variant="small" weight="medium" tone="inherit" className="truncate tabular-nums">
             {price.offSeason && <span className="mr-1.5 font-normal opacity-60 line-through">{euros(price.full)}</span>}
             {euros(price.total)}
             <span className="font-normal opacity-60"> total</span>
@@ -134,7 +134,7 @@ export const BookingBar = ({ villa, state }: { villa: Villa; state: StayState })
         </>
       ) : (
         <>
-          <Text as="p" variant="small" weight="semibold" tone="inherit" className="truncate tabular-nums">
+          <Text as="p" variant="small" weight="medium" tone="inherit" className="truncate tabular-nums">
             {villa.priceFrom ? euros(villa.priceFrom) : "On request"}
             {villa.priceFrom && <span className="font-normal opacity-60"> / week</span>}
           </Text>
@@ -158,7 +158,7 @@ export const BookingBar = ({ villa, state }: { villa: Villa; state: StayState })
           <div className="absolute inset-x-0 bottom-full flex justify-center">
           <div role="dialog" aria-label="Choose your dates" className="w-full animate-ds-rise border border-ink/15 bg-canvas p-4 text-ink md:w-auto md:p-6">
             <div className="mb-2 flex items-baseline justify-between gap-4 px-1">
-              <Text variant="small" weight="semibold">
+              <Text variant="small" weight="medium">
                 {label || "When would you like to stay?"}
               </Text>
               {price && (
@@ -178,7 +178,7 @@ export const BookingBar = ({ villa, state }: { villa: Villa; state: StayState })
               <button type="button" onClick={() => setRange(undefined)} disabled={!range} className="text-small font-medium underline-offset-4 hover:underline disabled:opacity-30">
                 Clear dates
               </button>
-              <button type="button" onClick={() => setOpen(false)} className=" bg-ink px-5 py-2 text-small font-semibold text-canvas transition-opacity duration-fast hover:opacity-85">
+              <button type="button" onClick={() => setOpen(false)} className=" bg-ink px-5 py-2 text-small font-medium text-canvas transition-opacity duration-fast hover:opacity-85">
                 Done
               </button>
             </div>
@@ -200,7 +200,7 @@ export const BookingBar = ({ villa, state }: { villa: Villa; state: StayState })
                 <span className="md:hidden">Dates &amp; guests</span>
                 <span className="hidden md:inline">Dates</span>
               </Text>
-              <Text as="span" variant="small" weight="semibold" tone="inherit" className="block truncate">
+              <Text as="span" variant="small" weight="medium" tone="inherit" className="block truncate">
                 {label || "Add dates"}
               </Text>
             </span>
@@ -215,7 +215,7 @@ export const BookingBar = ({ villa, state }: { villa: Villa; state: StayState })
           <button
             type="button"
             onClick={book}
-            className="ml-3 flex shrink-0 items-center gap-2 bg-ink px-4 py-3 text-small font-semibold text-canvas transition-opacity duration-fast hover:opacity-90 md:ml-4 md:px-6"
+            className="ml-3 flex shrink-0 items-center gap-2 bg-ink px-4 py-3 text-small font-medium text-canvas transition-opacity duration-fast hover:opacity-90 md:ml-4 md:px-6"
           >
             {sent ? (
               <>

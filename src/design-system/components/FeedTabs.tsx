@@ -29,7 +29,7 @@ export const FeedTabs = ({ tabs, label, className }: { tabs: FeedTab[]; label: s
           aria-current={t.active ? "page" : undefined}
           className={cn(
             "relative flex shrink-0 items-center text-body transition-colors duration-fast",
-            t.active ? "font-semibold text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-current" : "font-medium text-ink-soft"
+            t.active ? "font-medium text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-current" : "font-normal text-ink-soft"
           )}
         >
           {t.label}

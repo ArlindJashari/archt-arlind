@@ -14,7 +14,7 @@ const NotFound = () => {
     <PageLayout>
       <Section>
         <Container className="text-center">
-          <PageHeader align="center" size="xl" eyebrow="404" title="This page has wandered off" lead="The page you are looking for doesn't exist or has moved." className="mb-10" />
+          <PageHeader align="center" size="xl" eyebrow="404" title="This page has wandered off" lead="It doesn't exist, or it has moved." />
           <Button asChild size="lg">
             <Link to="/">Return home</Link>
           </Button>

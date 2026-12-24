@@ -53,12 +53,12 @@ const useTasteStory = (profile: TasteProfile, topMatch: Villa) => {
         await navigator.share({
           files: [file],
           title: "My taste in places · archtaste",
-          text: `My architectural taste is ${topMatch.archetype}. Discover yours on archtaste.`,
+          text: `My architectural taste is ${topMatch.archetype}. Find yours on archtaste.`,
         });
         track("share_complete", { profile: topMatch.archetype, method: "native" });
       } else {
         downloadBlob(blob, fileName);
-        toast("Story image saved — ready to post on Instagram Stories.");
+        toast("Story image saved. You can post it on Instagram.");
       }
     } catch (e) {
       if ((e as DOMException)?.name !== "AbortError") {
@@ -145,7 +145,7 @@ export const TasteStoryTrigger = ({ profile, topMatch, className }: TasteStorySh
                 ) : failed ? (
                   <div className="flex size-full items-center justify-center p-4 text-center">
                     <Text variant="caption" tone="soft">
-                      Couldn’t generate the story preview.
+                      Couldn't generate the story preview.
                     </Text>
                   </div>
                 ) : (
@@ -174,16 +174,16 @@ export const TasteStoryShare = ({ profile, topMatch }: TasteStoryShareProps) => 
   return (
     <Section className="border-t border-ink/10">
       <Container>
-        <div className="mx-auto grid max-w-4xl grid-cols-1 items-center gap-10 lg:grid-cols-[1fr_auto] lg:gap-12">
+        <div className="mx-auto grid max-w-4xl grid-cols-1 items-center gap-block lg:grid-cols-[1fr_auto]">
           {/* Left: Editorial copy + design-system CTAs */}
           <div className="mx-auto max-w-md lg:mx-0">
             <Text as="h2" variant="headline" balance>
               Share your taste in places
             </Text>
             <Text variant="body" tone="soft" className="mt-4">
-              Your personalized Instagram Story card is ready — featuring your aesthetic, your closest house match, and a QR code so friends can discover their own taste on archtaste.
+              Your Instagram Story card shows your taste and the house closest to it. The QR code takes friends to the quiz.
             </Text>
-            <div className="mt-7 flex flex-wrap items-center gap-2">
+            <div className="mt-6 flex flex-wrap items-center gap-2">
               <Button onClick={handleShare} disabled={!previewSrc}>
                 <Share2 className="size-4" strokeWidth={1.5} />
                 Share to Story
@@ -207,7 +207,7 @@ export const TasteStoryShare = ({ profile, topMatch }: TasteStoryShareProps) => 
               ) : failed ? (
                 <div className="flex size-full items-center justify-center p-6 text-center">
                   <Text variant="small" tone="soft">
-                    Couldn’t generate the story preview in this browser.
+                    Couldn't generate the story preview in this browser.
                   </Text>
                 </div>
               ) : (

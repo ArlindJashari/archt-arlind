@@ -28,14 +28,14 @@ const Membership = () => {
           <PageHeader
             align="center"
             title={signingIn ? "Sign in" : "Membership"}
-            lead="Member accounts are opening soon. Leave your email to hear first about new villas, travel stories and private offers."
+            lead="Member accounts aren't open yet. Leave your email and we'll write when they are, and when there's a new villa."
           />
           {state === "done" ? (
             <Text role="status" className="text-center">
               Thank you. You're on the list.
             </Text>
           ) : (
-            <form onSubmit={submit} className="flex flex-col gap-4">
+            <form onSubmit={submit} className="flex flex-col gap-6">
               <Field label="Email">{(p) => <TextField type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} {...p} />}</Field>
               <Button type="submit" size="lg" disabled={state === "loading"}>
                 Keep me posted

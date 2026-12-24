@@ -15,7 +15,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           toast:
             "group toast font-sans text-small group-[.toaster]:rounded-control group-[.toaster]:bg-canvas group-[.toaster]:text-ink group-[.toaster]:border group-[.toaster]:border-ink/20 group-[.toaster]:shadow-float",
           description: "group-[.toast]:text-caption group-[.toast]:text-ink-soft",
-          actionButton: "group-[.toast]:rounded-control group-[.toast]:bg-ink group-[.toast]:text-canvas group-[.toast]:font-semibold",
+          actionButton: "group-[.toast]:rounded-control group-[.toast]:bg-ink group-[.toast]:text-canvas group-[.toast]:font-medium",
           cancelButton: "group-[.toast]:rounded-control group-[.toast]:bg-canvas-sunk group-[.toast]:text-ink",
         },
       }}

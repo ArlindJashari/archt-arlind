@@ -63,7 +63,10 @@
   /* Layout: Soho House measures. --ds-u scales the legacy 744 x 544 board proportions (Hero & HandNote). */
   --ds-u: max(0.95px, min(calc(100vw / 744), calc(100svh / 544)));
   --ds-gutter: 24px; /* page side padding, as Soho House sets it (16px on a phone) */
-  --ds-section-y: clamp(64px, 9vw, 140px); /* vertical rhythm between sections */
+  /* Vertical rhythm: three steps on an 8px grid, and nothing in between. Tablet and phone values are at the foot of this file. */
+  --ds-section-y: 80px; /* above and below every section (64px tablet, 40px phone) */
+  --ds-block-y: 64px; /* between two groups inside a section (48px tablet, 40px phone) */
+  --ds-stack-y: 40px; /* from a header to its content (32px tablet, 24px phone) */
   --ds-container: none; /* full-width editorial grid with gutter padding */
   --ds-strip-h: 40px; /* top announcement strip (0px below lg) */
   --ds-nav-h: calc(var(--ds-strip-h) + 56px); /* grows to +68px from lg; 52px on compact */
@@ -71,7 +74,7 @@
   /* Type scale (fluid) */
   --ds-text-display-xl: clamp(2.75rem, 0.8rem + 5.4vw, 6.25rem);
   --ds-text-display: clamp(1.75rem, 0.6rem + 3.4vw, 3.5rem); /* tops out at Soho House's 56px */
-  --ds-text-headline: clamp(1.75rem, 1rem + 2.2vw, 3rem);
+  --ds-text-headline: clamp(1.5rem, 1.125rem + 1.53vw, 2.5rem); /* every section title: 24px phone, 40px desktop */
   --ds-text-menu: clamp(2rem, 1rem + 3.4vw, 4rem);
   --ds-text-title: 1.25rem;
   --ds-text-lead: clamp(1.375rem, 1rem + 1vw, 1.75rem); /* a villa's large centred sentences */
@@ -139,19 +142,30 @@
     translate 800ms var(--ds-ease-out);
 }
 
-/* Phones: the home page's measures on every page (16px sides, a tighter rhythm). */
+/* Phones: 16px sides on every page. */
 @media (max-width: 639px) {
   :root {
     --ds-gutter: 16px;
-    --ds-section-y: 40px;
   }
 }
 
 /* No strip on phones and tablets: Unsplash's header, with the bottom bar for the places. */
 @media (max-width: 1023px) {
   :root {
+    --ds-section-y: 64px;
+    --ds-block-y: 48px;
+    --ds-stack-y: 32px;
     --ds-strip-h: 0px;
     --ds-nav-h: 52px; /* Soho House's compact bar */
+  }
+}
+
+/* Phones: after the tablet block, so these win. */
+@media (max-width: 639px) {
+  :root {
+    --ds-section-y: 40px;
+    --ds-block-y: 40px;
+    --ds-stack-y: 24px;
   }
 }
 

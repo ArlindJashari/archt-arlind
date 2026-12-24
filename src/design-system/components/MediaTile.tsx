@@ -37,7 +37,7 @@ export const MediaTile = ({ src, alt = "", title, meta, detail, to, overlay, foo
       </div>
       {(title || meta || detail) && (
         <div className="mt-2.5 min-w-0">
-          {title && <p className="truncate text-small font-semibold leading-snug">{title}</p>}
+          {title && <p className="truncate text-small font-medium leading-snug">{title}</p>}
           {meta && <p className="truncate text-caption leading-snug text-ink-subtle">{meta}</p>}
           {detail && <p className="truncate text-caption font-medium leading-snug text-ink">{detail}</p>}
         </div>

@@ -10,7 +10,7 @@ const AccountButton = ({ className }: { className?: string }) => {
   const account = useAccount();
   if (!account) {
     return (
-      <Link to="/sign-in" className={cn("flex h-11 shrink-0 items-center pl-3 text-small font-semibold underline-offset-4 hover:underline", className)}>
+      <Link to="/sign-in" className={cn("flex h-11 shrink-0 items-center pl-3 text-small font-medium underline-offset-4 hover:underline", className)}>
         Sign in
       </Link>
     );
@@ -20,7 +20,7 @@ const AccountButton = ({ className }: { className?: string }) => {
       {account.image ? (
         <img src={account.image} alt="" className="size-8 rounded-pill object-cover" />
       ) : (
-        <span aria-hidden className="flex size-8 items-center justify-center rounded-pill bg-ink text-small font-semibold text-canvas">
+        <span aria-hidden className="flex size-8 items-center justify-center rounded-pill bg-ink text-small font-medium text-canvas">
           {account.name.trim().charAt(0).toUpperCase()}
         </span>
       )}

@@ -30,7 +30,7 @@ export const FeedItem = ({ image, title, subtitle, meta, to, badge, priority, cl
       </span>
       <span className="flex items-center justify-between gap-4 px-gutter py-4">
         <span className="min-w-0">
-          <span className="block truncate text-title">{title}</span>
+          <span className="block truncate font-serif text-title">{title}</span>
           <span className="block truncate text-small text-ink-soft">{subtitle}</span>
           {meta && <span className="mt-1 block truncate text-small">{meta}</span>}
         </span>

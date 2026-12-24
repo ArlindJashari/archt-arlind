@@ -52,10 +52,10 @@ const TasteSection = () => {
   return (
     <Section>
       <Container>
-        <SectionHeader title="What kind of space are you drawn to?" lead="Begin your journey through architectural character, not geography. Filter by how you want to feel." />
+        <SectionHeader label="Tastes" title="What kind of space are you drawn to?" lead="We group villas by the character of their architecture. Pick a feeling to narrow them down." />
 
         {/* Phones: one row that scrolls sideways, rather than a wall of pills before the first photograph. */}
-        <div role="group" aria-label="Filter by feeling" className="no-scrollbar mb-8 flex flex-wrap gap-2 max-sm:-mx-gutter max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:overflow-y-hidden max-sm:overscroll-x-contain max-sm:px-gutter max-sm:[&>*]:shrink-0 md:mb-10">
+        <div role="group" aria-label="Filter by feeling" className="no-scrollbar mb-stack flex flex-wrap gap-2 max-sm:-mx-gutter max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:overflow-y-hidden max-sm:overscroll-x-contain max-sm:px-gutter max-sm:[&>*]:shrink-0">
           <ToggleChip size="lg" pressed={!feeling} onClick={() => setFeeling(null)}>
             All
           </ToggleChip>
@@ -70,7 +70,7 @@ const TasteSection = () => {
         <div aria-live="polite">
           <PinGrid
             end={
-              <div className="flex w-full flex-col items-center justify-center gap-4 rounded-tile bg-canvas-sunk/60 p-6 text-center md:p-8">
+              <div className="flex w-full flex-col items-center justify-center gap-4 rounded-tile bg-canvas-sunk/60 p-6 text-center max-sm:p-4">
                 <Text variant="micro" tone="soft" className="uppercase tracking-eyebrow">
                   {total} {total === 1 ? "villa" : "villas"} · {spaces.length} {spaces.length === 1 ? "taste" : "tastes"}
                 </Text>

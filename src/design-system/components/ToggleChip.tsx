@@ -20,8 +20,8 @@ export const ToggleChip = forwardRef<HTMLButtonElement, ToggleChipProps>(({ pres
       "disabled:pointer-events-none disabled:opacity-35",
       size === "md" && "h-9 gap-2 border px-4 text-small font-medium [&_svg]:size-4",
       size === "md" && (pressed ? "border-ink bg-ink text-canvas" : "border-ink/15 text-ink hover:border-ink/40"),
-      size === "lg" && "h-10 gap-2 border px-4 text-small font-semibold [&_svg]:size-4",
-      size === "lg" && (pressed ? "border-ink bg-ink text-canvas" : "border-ink text-ink hover:bg-ink/5"),
+      size === "lg" && "h-10 gap-2 border px-4 text-small font-medium [&_svg]:size-4",
+      size === "lg" && (pressed ? "border-ink bg-ink text-canvas" : "border-ink/15 text-ink hover:border-ink/40"),
       className
     )}
     {...props}

@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "../cn";
+import { lockScroll } from "../lockScroll";
 import { Text } from "./Text";
 
 export interface BottomSheetProps {
@@ -27,15 +28,14 @@ export const BottomSheet = ({ onClose, title, onClear, canClear, children, foote
   useEffect(() => {
     const root = document.documentElement;
     const opener = document.activeElement as HTMLElement | null;
-    const overflow = root.style.overflow;
-    root.style.overflow = "hidden";
+    const unlock = lockScroll();
     root.dataset.menuOpen = "";
     panel.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close.current();
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
-      root.style.overflow = overflow;
+      unlock();
       delete root.dataset.menuOpen;
       opener?.focus();
     };
@@ -104,7 +104,7 @@ export const SheetChip = ({ pressed, empty, onClick, children }: { pressed: bool
       "inline-flex min-h-11 min-w-12 items-center justify-center rounded-control border px-4 py-2 text-center text-small leading-snug transition-colors duration-fast",
       "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
       pressed
-        ? "border-ink bg-ink font-semibold text-canvas"
+        ? "border-ink bg-ink font-medium text-canvas"
         : empty
           ? "border-ink/10 bg-transparent text-ink-subtle hover:border-ink/25"
           : "border-ink/15 bg-transparent text-ink hover:border-ink/40"

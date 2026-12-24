@@ -19,7 +19,7 @@ export const ProfileHero = ({ profile, secondary, eyebrow, children }: { profile
       <Text as="h1" variant="display-xl" tone="inherit" balance className="max-w-[14ch] animate-ds-rise" style={{ animationDelay: "350ms" }}>
         {profile.name}
       </Text>
-      <Text variant="title" tone="inherit" className="mt-4 max-w-md animate-ds-rise font-medium opacity-90" style={{ animationDelay: "500ms" }}>
+      <Text variant="title" tone="inherit" className="mt-4 max-w-md animate-ds-rise opacity-90" style={{ animationDelay: "500ms" }}>
         {profile.tagline}
       </Text>
       {secondary && (
@@ -127,7 +127,7 @@ export const TakeQuizCta = ({ heading, lead }: { heading: string; lead: string }
         {lead}
       </Text>
       <Button asChild size="lg" variant="inverse" className="mt-8">
-        <Link to="/quiz?utm_source=profile">Discover Your Taste</Link>
+        <Link to="/quiz?utm_source=profile">Find your taste</Link>
       </Button>
     </Container>
   </Section>

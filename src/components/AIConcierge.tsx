@@ -69,7 +69,7 @@ const AIConcierge = () => {
       onError: (err) => {
         setMessages((prev) => [
           ...prev,
-          { role: "assistant", content: `I apologize — ${err}. Please try again.` },
+          { role: "assistant", content: `Sorry, that didn't work: ${err}. Please try again.` },
         ]);
         setIsLoading(false);
       },
@@ -119,7 +119,7 @@ const AIConcierge = () => {
           {messages.length === 0 && (
             <div className="space-y-4">
               <p className="text-small text-ink-soft">
-                Welcome. I'm your AI concierge — tell me how you want to feel, and I'll find the architecture to match.
+                Hello. I'm the archtaste AI concierge. Tell me what kind of stay you want and I'll suggest a house.
               </p>
               <div className="space-y-2">
                 {SUGGESTIONS.map((s) => (

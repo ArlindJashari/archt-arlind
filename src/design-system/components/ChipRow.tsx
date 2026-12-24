@@ -64,7 +64,7 @@ export const ChipRow = ({
               className={cn(
                 "inline-flex h-10 shrink-0 items-center gap-2 border px-5 text-small transition-colors duration-fast",
                 c.active
-                  ? "border-ink bg-ink font-semibold text-canvas"
+                  ? "border-ink bg-ink font-medium text-canvas"
                   : tone === "sunk"
                     ? "border-ink/15 bg-canvas hover:border-ink/40"
                     : "border-ink/15 hover:border-ink/40"

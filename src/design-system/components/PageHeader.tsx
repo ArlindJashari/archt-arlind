@@ -31,23 +31,23 @@ export interface PageHeaderProps extends VariantProps<typeof title> {
 
 /** The opening block of every inner page: back link, eyebrow, title, lead, meta. */
 export const PageHeader = ({ title: heading, eyebrow, lead, back, meta, size, align = "start", className }: PageHeaderProps) => (
-  <header className={cn("mb-12 max-sm:mb-6 md:mb-16", align === "center" && "text-center", className)}>
+  <header className={cn("mb-stack", align === "center" && "text-center", className)}>
     {back && (
-      <Link to={back.to} className="mb-6 inline-block text-small font-semibold transition-opacity duration-base hover:opacity-60">
+      <Link to={back.to} className="mb-6 inline-block text-small font-medium transition-opacity duration-base hover:opacity-60">
         ← {back.label}
       </Link>
     )}
     {eyebrow && (
       <Eyebrow className="mb-4">{eyebrow}</Eyebrow>
     )}
-    <Text variant={size === "xl" ? "display-xl" : "headline"} as="h1" balance className={cn(title({ size }), "max-sm:text-title", align === "center" && "mx-auto")}>
+    <Text variant={size === "xl" ? "display-xl" : "display"} as="h1" balance className={cn(title({ size }), align === "center" && "mx-auto")}>
       {heading}
     </Text>
     {lead && (
-      <Text variant="body" tone="soft" className={cn("mt-5 max-w-xl max-sm:mt-2 max-sm:text-small", align === "center" && "mx-auto")}>
+      <Text variant="body" tone="soft" className={cn("mt-4 max-w-xl", align === "center" && "mx-auto")}>
         {lead}
       </Text>
     )}
-    {meta && <div className="mt-5">{meta}</div>}
+    {meta && <div className="mt-4">{meta}</div>}
   </header>
 );

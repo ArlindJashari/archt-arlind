@@ -149,12 +149,12 @@ export async function renderTasteStoryCard(profile: TasteProfile, topMatch: Vill
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = CREAM;
   ctx.font = `400 46px ${SERIF}`;
-  const promoLines = wrapLines(ctx, "Discover your taste in places.", promoW, 2);
+  const promoLines = wrapLines(ctx, "What's your taste in places?", promoW, 2);
   promoLines.forEach((l, i) => ctx.fillText(l, pad, footerY + 62 + i * 54));
 
   ctx.font = `400 26px ${SANS}`;
   ctx.globalAlpha = 0.72;
-  ctx.fillText("Scan to discover yours  ·  archtaste.com", pad, footerY + qrBox - 12);
+  ctx.fillText("Scan to find yours  ·  archtaste.com", pad, footerY + qrBox - 12);
   ctx.globalAlpha = 1;
 
   // 4. Clean hairline divider with generous breathing room
@@ -167,7 +167,7 @@ export async function renderTasteStoryCard(profile: TasteProfile, topMatch: Vill
   ctx.fillStyle = CREAM;
   ctx.globalAlpha = 0.7;
   ctx.font = `400 28px ${SANS}`;
-  ctx.fillText(`Closest house  —  ${topMatch.name}, ${topMatch.country}`, pad, matchY);
+  ctx.fillText(`Closest house: ${topMatch.name}, ${topMatch.country}`, pad, matchY);
 
   // Single clean trait line (no boxy stacked chips)
   const traitsLine = chosenLabels(profile).slice(0, 3).join("   ·   ");

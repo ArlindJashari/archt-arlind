@@ -37,7 +37,7 @@ const Summary = ({ rows }: { rows: [string, ReactNode][] }) => (
         <Text as="dt" variant="caption" tone="inherit" className="opacity-60">
           {term}
         </Text>
-        <Text as="dd" variant="small" weight="semibold" tone="inherit" className="mt-1 tabular-nums">
+        <Text as="dd" variant="small" weight="medium" tone="inherit" className="mt-1 tabular-nums">
           {value}
         </Text>
       </div>
@@ -53,10 +53,10 @@ export const StayInvite = ({ villa, state, offerMonth }: { villa: Villa; state: 
   const content: Record<StayPhase, { label: string; headline: string; body: ReactNode; actions: ReactNode }> = {
     open: {
       label: "Stay here",
-      headline: "Tell us your dates, and we'll prepare the house for you.",
+      headline: "When would you like to come?",
       body: (
         <>
-          <p>A curator who knows {villa.name} replies within 24 hours, with the house's availability and everything it can arrange for your stay.</p>
+          <p>Pick your dates and someone who knows {villa.name} will reply within 24 hours. They'll say if the house is free and what can be arranged for you.</p>
           {offerMonth && <p>Arrive in {offerMonth}, the house's quiet season, and the stay is {Math.round(OFF_SEASON_DISCOUNT * 100)}% less.</p>}
         </>
       ),
@@ -97,7 +97,7 @@ export const StayInvite = ({ villa, state, offerMonth }: { villa: Villa; state: 
               ["Total", price ? <>{euros(price.total)}{price.offSeason && <span className="font-normal opacity-60"> · −{Math.round(OFF_SEASON_DISCOUNT * 100)}%</span>}</> : "On request"],
             ]}
           />
-          <p>A curator who knows the house confirms availability within 24 hours. Sending it books nothing yet: you decide once you've heard from us.</p>
+          <p>We'll check with the house and tell you within 24 hours if it's free. Nothing is booked until you've heard from us and said yes.</p>
         </>
       ),
       actions: (
@@ -119,8 +119,8 @@ export const StayInvite = ({ villa, state, offerMonth }: { villa: Villa; state: 
       headline: "Your request is with us.",
       body: requested && (
         <p>
-          A curator who knows {villa.name} is checking {requested.from ? stayLabel(requested) : "the house"} for {guestsLabel(requested.guests)}, and will reply within 24 hours. Anything you'd like
-          arranged in the meantime, just let us know.
+          We're checking {requested.from ? stayLabel(requested) : "the house"} for {guestsLabel(requested.guests)} at {villa.name} and will reply within 24 hours. If you'd like
+          something arranged, tell us.
         </p>
       ),
       actions: (
@@ -136,20 +136,20 @@ export const StayInvite = ({ villa, state, offerMonth }: { villa: Villa; state: 
   const { label, headline, body, actions } = content[phase];
 
   return (
-    <section className="mx-auto flex max-w-2xl flex-col items-center gap-6 px-gutter py-16 text-center md:py-24">
+    <section className="mx-auto flex max-w-2xl flex-col items-center gap-6 px-gutter py-section text-center">
       <Text as="p" variant="small" tone="soft">
         {label}
       </Text>
-      <Text as="h2" variant="lead" balance>
+      <Text as="h2" variant="headline" balance>
         {headline}
       </Text>
-      <Text as="div" variant="small" tone="soft" className="flex w-full flex-col gap-4">
+      <Text as="div" variant="body" tone="soft" className="flex w-full flex-col gap-4">
         {body}
       </Text>
       <div className="flex flex-wrap justify-center gap-2">
         {actions}
         <Button asChild variant="outline" size="lg">
-          <Link to={`/contact?villa=${villa.id}`}>Make an inquiry</Link>
+          <Link to={`/contact?villa=${villa.id}`}>Ask about this villa</Link>
         </Button>
       </div>
     </section>

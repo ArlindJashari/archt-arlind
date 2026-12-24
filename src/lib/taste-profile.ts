@@ -173,7 +173,7 @@ export const describeProfile = (p: TasteProfile): string => {
   else if (stay.length) sentences.push(`${capital(and(stay))} ${suits} you best.`);
   else if (feature) sentences.push(`What matters most is ${feature}.`);
 
-  return sentences.join(" ") || "You skipped every question, so there is nothing to read yet. Take the quiz again and choose what draws you.";
+  return sentences.join(" ") || "You skipped every question, so there's nothing to show yet. Take the quiz again and pick a few answers.";
 };
 
 /** The chosen answers as labels ("By the sea", "Minimalist"), in question order: for chips and summaries. */

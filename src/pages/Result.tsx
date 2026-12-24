@@ -86,7 +86,7 @@ const scoreVilla = (villa: Villa, profile: TasteProfile): number => {
 const europeCountries = new Set(["France", "Switzerland", "Portugal", "Spain", "Greece"]);
 
 /**
- * /result: built with the unified Archtaste design system —
+ * /result, built with the Archtaste design system:
  * 1) Centered sunk-stone typographic hero
  * 2) Regional 4-column square-photo listing grids using VillaCardListing (FeedItem on phones)
  * 3) 7-dimension Taste Profile grid in the same ListingGrid + ListingCard language
@@ -141,24 +141,24 @@ const ResultPage = () => {
   return (
     <PageLayout>
       {/* 1. Compact centered sunk-surface typographic hero */}
-      <Section tone="sunk" flush className="py-10 text-center md:py-12">
+      <Section tone="sunk" className="text-center">
         <Container className="max-w-xl">
-          <Text as="h1" variant="headline" balance>
+          <Text as="h1" variant="display" balance>
             Your taste profile
           </Text>
-          <Text variant="body" tone="soft" balance className="mx-auto mt-3 max-w-lg">
+          <Text variant="body" tone="soft" balance className="mx-auto mt-4 max-w-lg">
             {describeProfile(profile)}
           </Text>
-          <TasteStoryTrigger profile={profile} topMatch={topMatch} className="mt-5" />
+          <TasteStoryTrigger profile={profile} topMatch={topMatch} className="mt-6" />
         </Container>
       </Section>
 
       {/* 2. Regional 4-Column Square Grids (same ListingCard language as Collections, Journal & Tastes) */}
       <Section>
-        <Container className="space-y-16 md:space-y-24">
+        <Container className="flex flex-col gap-block">
           {sections.map((section, sectionIdx) => (
             <section key={section.title}>
-              <Text as="h2" variant="headline" className="mb-6 md:mb-8">
+              <Text as="h2" variant="headline" className="mb-stack">
                 {section.title}
               </Text>
               {phone ? (
@@ -177,9 +177,9 @@ const ResultPage = () => {
             </section>
           ))}
 
-          {/* 3. Your 7 Taste Dimensions — same ListingGrid + ListingCard language */}
-          <section className="border-t border-ink/10 pt-14 md:pt-20">
-            <div className="mb-6 flex flex-col justify-between gap-2 md:mb-8 md:flex-row md:items-baseline">
+          {/* 3. Your 7 Taste Dimensions, in the same ListingGrid + ListingCard language */}
+          <section className="border-t border-ink/10 pt-block">
+            <div className="mb-stack flex flex-col justify-between gap-2 md:flex-row md:items-baseline">
               <Text as="h2" variant="headline">
                 Your preferences
               </Text>
@@ -234,16 +234,16 @@ const ResultPage = () => {
       {/* 5. Sunk-surface 2-column bottom split CTA */}
       <Section tone="sunk">
         <Container>
-          <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="flex flex-col justify-between py-2 lg:col-span-5">
-              <Text as="h2" variant="display" balance>
+          <div className="grid grid-cols-1 items-stretch gap-block lg:grid-cols-12">
+            <div className="flex flex-col justify-between lg:col-span-5">
+              <Text as="h2" variant="headline" balance>
                 Stay somewhere that feels like you
               </Text>
-              <div className="mt-10 max-w-md lg:mt-0">
+              <div className="mt-4 max-w-md">
                 <Text variant="body" tone="soft">
-                  Your taste profile is kept on this device and updates whenever you refine an answer. Retake the quiz anytime or explore our full collection of architectural houses.
+                  We keep your taste profile on this device. Change an answer and it updates, or start the quiz again.
                 </Text>
-                <div className="mt-7 flex flex-wrap items-center gap-2">
+                <div className="mt-6 flex flex-wrap items-center gap-2">
                   <Button asChild size="lg">
                     <Link to="/collections">Explore all houses</Link>
                   </Button>

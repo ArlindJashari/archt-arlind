@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { CalendarDays, ChevronRight, Equal, Menu, Search, User, X } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { navLinks } from "@/lib/nav";
-import { FeedTabs, Logo, LogoMark, cn, useCompact, type FeedTab } from "@/design-system";
+import { FeedTabs, Logo, LogoMark, cn, useCompact, type FeedTab, lockScroll } from "@/design-system";
 
 /**
  * Every page's header, after Soho Home: a black strip (currency, the newsletter line, sign in and membership) over
@@ -26,7 +26,7 @@ const iconButton = "flex size-10 items-center justify-center";
 /** The menu below `lg`: a panel from the left, a row for every page, membership at its foot. */
 const MenuDrawer = ({ onClose, theme }: { onClose: () => void; theme: boolean }) => {
   const { pathname } = useLocation();
-  const button = "flex h-12 items-center justify-center border border-ink text-small font-semibold";
+  const button = "flex h-12 items-center justify-center border border-ink text-small font-medium";
   return (
     <div className="lg:hidden">
       <button type="button" aria-label="Close menu" tabIndex={-1} onClick={onClose} className="fixed inset-0 z-overlay animate-fade-in cursor-default bg-deep/30" />
@@ -111,14 +111,13 @@ const Navbar = ({
   // The menu holds the page still beneath it, and Escape shuts it.
   useEffect(() => {
     if (!isOpen) return;
-    const overflow = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = "hidden";
+    const unlock = lockScroll();
     // Floating buttons (the chat) step aside while the menu covers the page.
     document.documentElement.dataset.menuOpen = "";
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setIsOpen(false);
     window.addEventListener("keydown", onKey);
     return () => {
-      document.documentElement.style.overflow = overflow;
+      unlock();
       delete document.documentElement.dataset.menuOpen;
       window.removeEventListener("keydown", onKey);
     };
@@ -140,7 +139,7 @@ const Navbar = ({
     <>
       <header className="fixed inset-x-0 top-0 z-nav">
         {home && (
-          <div className="relative flex h-[var(--ds-strip-h)] items-center justify-center bg-strip px-6 text-center text-banner font-light text-on-strip max-lg:hidden">
+          <div className="relative flex h-[var(--ds-strip-h)] items-center justify-center bg-strip px-6 text-center text-banner text-on-strip max-lg:hidden">
             <span className="absolute left-6 max-lg:hidden">Prices in EUR</span>
             <Link to={membership.to} className="underline-offset-4 hover:underline">
               Sign up to our newsletter to hear about new villas, travel stories, &amp; private offers

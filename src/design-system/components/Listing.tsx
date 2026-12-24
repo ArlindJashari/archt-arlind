@@ -5,13 +5,13 @@ import { Text } from "./Text";
 
 /** A listing page's opening, after Soho Home: the name and a few words about it, centred. */
 export const ListingHeader = ({ title, lead, children, quietTitle }: { title: string; lead?: ReactNode; children?: ReactNode; /** Phones: the title is for screen readers only (a lit tab already shows it). */ quietTitle?: boolean }) => (
-  <header className="mx-auto max-w-2xl px-gutter py-8 text-center max-sm:py-5">
+  <header className="mx-auto max-w-2xl px-gutter py-stack text-center">
     {children}
-    <Text as="h1" variant="lead" balance className={cn(quietTitle && "max-sm:sr-only")}>
+    <Text as="h1" variant="headline" balance className={cn(quietTitle && "max-sm:sr-only")}>
       {title}
     </Text>
     {lead && (
-      <Text as="p" variant="small" tone="soft" className={cn("mt-4", quietTitle && "max-sm:mt-0")}>
+      <Text as="p" variant="body" tone="soft" className={cn("mt-4", quietTitle && "max-sm:mt-0")}>
         {lead}
       </Text>
     )}

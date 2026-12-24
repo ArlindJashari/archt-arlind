@@ -23,9 +23,9 @@ export const PhotoRow = ({ title, aside, items, square }: { title: string; aside
   const row = useRef<HTMLUListElement>(null);
   const go = (dir: 1 | -1) => row.current?.scrollBy({ left: dir * row.current.clientWidth * 0.75, behavior: "smooth" });
   return (
-    <section className={square ? "py-12" : "bg-canvas-sunk py-12 md:py-20"}>
-      <div className="mb-5 flex items-center justify-between gap-4 px-gutter">
-        <Text as="h2" variant="title">
+    <section className={cn("py-section", !square && "bg-canvas-sunk")}>
+      <div className="mb-stack flex items-center justify-between gap-4 px-gutter">
+        <Text as="h2" variant="headline" balance>
           {title}
         </Text>
         <div className="flex shrink-0 items-center gap-2">
@@ -46,7 +46,7 @@ export const PhotoRow = ({ title, aside, items, square }: { title: string; aside
                 <img src={c.image} alt={c.name ?? ""} loading="lazy" className="size-full object-cover transition-transform duration-slow ease-ds-out group-hover:scale-105" />
               </span>
               {c.name && (
-                <Text as="span" variant={square ? "body" : "small"} weight="medium" className="mt-3 block underline-offset-4 group-hover:underline">
+                <Text as="span" variant="small" weight="medium" className="mt-3 block underline-offset-4 group-hover:underline">
                   {c.name}
                 </Text>
               )}

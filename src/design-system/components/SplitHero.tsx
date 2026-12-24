@@ -105,7 +105,7 @@ export const SplitHero = ({ image, imageAlt = "", headline, description, links, 
             </div>
           )}
           {eyebrow && <Eyebrow className="mb-4">{eyebrow}</Eyebrow>}
-          <Text variant="display-xl" as={headingAs} tone="inherit" balance className={cn("max-w-[12ch]", lightHeadline && "font-light")}>
+          <Text variant="display-xl" as={headingAs} tone="inherit" balance className={cn("max-w-[12ch]", lightHeadline && "font-normal")}>
             {headline}
           </Text>
           {description && (
@@ -119,7 +119,7 @@ export const SplitHero = ({ image, imageAlt = "", headline, description, links, 
               {stats.map((st) => (
                 <div key={st.label} className="flex-1 border-t border-ink/15 pt-2">
                   <dt className="sr-only">{st.label}</dt>
-                  <dd className="text-headline font-light">{st.value}</dd>
+                  <dd className="text-headline font-normal">{st.value}</dd>
                   <p aria-hidden className="text-caption text-ink-subtle">
                     {st.label}
                   </p>
@@ -174,7 +174,7 @@ export const SplitHero = ({ image, imageAlt = "", headline, description, links, 
             {stats.map((st) => (
               <div key={st.label} className="border-t border-ink/15" style={{ width: u(46), paddingTop: u(5) }}>
                 <dt className="sr-only">{st.label}</dt>
-                <dd className="font-light" style={{ fontSize: `max(22px, ${u(16)})`, letterSpacing: "-0.04em", lineHeight: 1 }}>
+                <dd className="font-normal" style={{ fontSize: `max(22px, ${u(16)})`, letterSpacing: "-0.04em", lineHeight: 1 }}>
                   {st.value}
                 </dd>
                 <p aria-hidden className="text-ink-subtle" style={{ fontSize: `max(10px, ${u(5)})`, marginTop: u(3) }}>
@@ -194,7 +194,7 @@ export const SplitHero = ({ image, imageAlt = "", headline, description, links, 
         )}
 
         <SplitContrast className="justify-start" style={{ paddingTop: u(131) }}>
-          <Text variant="display-xl" as={headingAs} tone="inherit" balance className={cn("text-center", lightHeadline && "font-light")} style={{ fontSize: `max(34px, ${u(35.4)})`, lineHeight: 0.96, letterSpacing: "-0.05em", maxWidth: u(300) }}>
+          <Text variant="display-xl" as={headingAs} tone="inherit" balance className={cn("text-center", lightHeadline && "font-normal")} style={{ fontSize: `max(34px, ${u(35.4)})`, lineHeight: 0.96, letterSpacing: "-0.05em", maxWidth: u(300) }}>
             {headline}
           </Text>
           {description && (

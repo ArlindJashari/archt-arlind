@@ -36,6 +36,7 @@ export { ChipRow } from "./components/ChipRow";
 export { BottomSheet, SheetSection, SheetChip, type BottomSheetProps } from "./components/BottomSheet";
 export { PhotoRow, type PhotoCard } from "./components/PhotoRow";
 export { ListingHeader, ListingGrid, ListingCard, type ListingCardProps } from "./components/Listing";
+export { lockScroll } from "./lockScroll";
 export { usePhone, useCompact } from "./usePhone";
 export { HandNote, type HandNoteProps } from "./components/HandNote";
 export * from "./components/Editorial";

@@ -6,7 +6,7 @@ import type { DateRange } from "react-day-picker";
 import { Calendar } from "@/components/ui/calendar";
 import { stayLabel } from "@/lib/booking";
 import { countries } from "@/lib/search";
-import { Button, Stepper, Text, cn } from "@/design-system";
+import { Button, Stepper, Text, cn, lockScroll } from "@/design-system";
 
 export interface StaySearchValue {
   country?: string;
@@ -39,7 +39,7 @@ const calendarClasses = {
   months: "flex flex-col sm:flex-row sm:gap-8",
   month: "w-full space-y-3 sm:w-auto",
   caption: "relative flex items-center justify-center pt-1",
-  caption_label: "text-small font-semibold text-ink",
+  caption_label: "text-small font-medium text-ink",
   nav: "flex items-center space-x-1",
   nav_button:
     "flex size-8 items-center justify-center rounded-control border border-ink/15 bg-transparent p-0 text-ink outline-none transition-colors duration-fast hover:border-ink/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
@@ -53,7 +53,7 @@ const calendarClasses = {
   day: "flex h-10 w-full items-center justify-center rounded-control p-0 font-normal outline-none transition-colors duration-fast hover:bg-ink/10 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink aria-selected:opacity-100 sm:size-9",
   day_selected: "bg-ink text-canvas hover:bg-ink hover:text-canvas focus:bg-ink focus:text-canvas",
   day_range_middle: "aria-selected:bg-transparent aria-selected:text-ink",
-  day_today: "font-semibold underline underline-offset-4",
+  day_today: "font-medium underline underline-offset-4",
   day_outside: "text-ink-ghost opacity-50",
   day_disabled: "text-ink-ghost line-through hover:bg-transparent",
 };
@@ -95,11 +95,10 @@ export const StaySearchBar = ({ value, onSubmit, className }: StaySearchBarProps
   useEffect(() => {
     if (!open || !phone) return;
     const rootEl = document.documentElement;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
     rootEl.dataset.menuOpen = "";
     return () => {
-      document.body.style.overflow = prev;
+      unlock();
       delete rootEl.dataset.menuOpen;
     };
   }, [open, phone]);
@@ -209,7 +208,7 @@ export const StaySearchBar = ({ value, onSubmit, className }: StaySearchBarProps
           className={cn(
             "m-1.5 flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-pill bg-ink text-canvas transition-all duration-fast hover:opacity-85",
             "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
-            dirty ? "px-5 text-small font-semibold" : "w-11"
+            dirty ? "px-5 text-small font-medium" : "w-11"
           )}
         >
           <Search className="size-4 shrink-0" strokeWidth={1.5} />
@@ -249,7 +248,7 @@ export const StaySearchBar = ({ value, onSubmit, className }: StaySearchBarProps
           >
           {/* Top bar: close button */}
           <div className="flex items-center justify-between px-gutter pb-3 pt-[max(1rem,env(safe-area-inset-top))]">
-            <Text as="p" variant="small" weight="semibold">
+            <Text as="p" variant="small" weight="medium">
               Stays
             </Text>
             <button
@@ -268,7 +267,7 @@ export const StaySearchBar = ({ value, onSubmit, className }: StaySearchBarProps
             {open === "where" ? (
               <div className="border border-ink/15 bg-canvas p-5">
                 <div className="mb-4 flex items-baseline justify-between gap-4">
-                  <Text as="h2" variant="title" weight="semibold">
+                  <Text as="h2" variant="title">
                     Where?
                   </Text>
                   {draft.country && (
@@ -291,7 +290,7 @@ export const StaySearchBar = ({ value, onSubmit, className }: StaySearchBarProps
                     }}
                     className={cn(
                       "inline-flex h-11 items-center rounded-control border px-4 text-small transition-colors duration-fast",
-                      !draft.country ? "border-ink bg-ink font-semibold text-canvas" : "border-ink/15 text-ink hover:border-ink/40"
+                      !draft.country ? "border-ink bg-ink font-medium text-canvas" : "border-ink/15 text-ink hover:border-ink/40"
                     )}
                   >
                     Anywhere
@@ -309,7 +308,7 @@ export const StaySearchBar = ({ value, onSubmit, className }: StaySearchBarProps
                         }}
                         className={cn(
                           "inline-flex h-11 items-center rounded-control border px-4 text-small transition-colors duration-fast",
-                          active ? "border-ink bg-ink font-semibold text-canvas" : "border-ink/15 text-ink hover:border-ink/40"
+                          active ? "border-ink bg-ink font-medium text-canvas" : "border-ink/15 text-ink hover:border-ink/40"
                         )}
                       >
                         {c}
@@ -325,7 +324,7 @@ export const StaySearchBar = ({ value, onSubmit, className }: StaySearchBarProps
                 className="flex w-full items-center justify-between border border-ink/15 bg-canvas px-5 py-4 text-left transition-colors hover:border-ink/35"
               >
                 <span className="text-small text-ink-soft">Where</span>
-                <span className="text-small font-semibold text-ink">{draft.country || "I’m flexible"}</span>
+                <span className="text-small font-medium text-ink">{draft.country || "I'm flexible"}</span>
               </button>
             )}
 
@@ -333,8 +332,8 @@ export const StaySearchBar = ({ value, onSubmit, className }: StaySearchBarProps
             {open === "dates" ? (
               <div className="border border-ink/15 bg-canvas p-5">
                 <div className="mb-4 flex items-baseline justify-between gap-4">
-                  <Text as="h2" variant="title" weight="semibold">
-                    When’s your trip?
+                  <Text as="h2" variant="title">
+                    When's your trip?
                   </Text>
                   {fromDate && (
                     <button
@@ -379,15 +378,15 @@ export const StaySearchBar = ({ value, onSubmit, className }: StaySearchBarProps
                 className="flex w-full items-center justify-between border border-ink/15 bg-canvas px-5 py-4 text-left transition-colors hover:border-ink/35"
               >
                 <span className="text-small text-ink-soft">When</span>
-                <span className="text-small font-semibold text-ink">{dateText || "Add dates"}</span>
+                <span className="text-small font-medium text-ink">{dateText || "Add dates"}</span>
               </button>
             )}
 
             {/* WHO card */}
             {open === "guests" ? (
               <div className="border border-ink/15 bg-canvas p-5">
-                <Text as="h2" variant="title" weight="semibold" className="mb-4">
-                  Who’s coming?
+                <Text as="h2" variant="title" className="mb-4">
+                  Who's coming?
                 </Text>
                 <Stepper
                   label="Guests"
@@ -404,7 +403,7 @@ export const StaySearchBar = ({ value, onSubmit, className }: StaySearchBarProps
                     onClick={() => patch({ guests: undefined })}
                     className={cn(
                       "inline-flex h-10 min-w-12 items-center justify-center rounded-control border px-3.5 text-small transition-colors duration-fast",
-                      !draft.guests ? "border-ink bg-ink font-semibold text-canvas" : "border-ink/15 text-ink hover:border-ink/40"
+                      !draft.guests ? "border-ink bg-ink font-medium text-canvas" : "border-ink/15 text-ink hover:border-ink/40"
                     )}
                   >
                     Any
@@ -419,7 +418,7 @@ export const StaySearchBar = ({ value, onSubmit, className }: StaySearchBarProps
                         onClick={() => patch({ guests: g })}
                         className={cn(
                           "inline-flex h-10 min-w-12 items-center justify-center rounded-control border px-3.5 text-small transition-colors duration-fast",
-                          active ? "border-ink bg-ink font-semibold text-canvas" : "border-ink/15 text-ink hover:border-ink/40"
+                          active ? "border-ink bg-ink font-medium text-canvas" : "border-ink/15 text-ink hover:border-ink/40"
                         )}
                       >
                         {g}
@@ -435,7 +434,7 @@ export const StaySearchBar = ({ value, onSubmit, className }: StaySearchBarProps
                 className="flex w-full items-center justify-between border border-ink/15 bg-canvas px-5 py-4 text-left transition-colors hover:border-ink/35"
               >
                 <span className="text-small text-ink-soft">Who</span>
-                <span className="text-small font-semibold text-ink">{draft.guests ? guestsText : "Add guests"}</span>
+                <span className="text-small font-medium text-ink">{draft.guests ? guestsText : "Add guests"}</span>
               </button>
             )}
           </div>
@@ -495,7 +494,7 @@ export const StaySearchBar = ({ value, onSubmit, className }: StaySearchBarProps
             {open === "where" && (
               <div>
                 <div className="mb-3 flex items-center justify-between">
-                  <Text as="p" variant="small" weight="semibold">
+                  <Text as="p" variant="small" weight="medium">
                     Destination
                   </Text>
                   {draft.country && (
@@ -518,7 +517,7 @@ export const StaySearchBar = ({ value, onSubmit, className }: StaySearchBarProps
                     }}
                     className={cn(
                       "inline-flex h-10 items-center rounded-control border px-3.5 text-small transition-colors duration-fast",
-                      !draft.country ? "border-ink bg-ink font-semibold text-canvas" : "border-ink/15 text-ink hover:border-ink/40"
+                      !draft.country ? "border-ink bg-ink font-medium text-canvas" : "border-ink/15 text-ink hover:border-ink/40"
                     )}
                   >
                     Anywhere
@@ -536,7 +535,7 @@ export const StaySearchBar = ({ value, onSubmit, className }: StaySearchBarProps
                         }}
                         className={cn(
                           "inline-flex h-10 items-center rounded-control border px-3.5 text-small transition-colors duration-fast",
-                          active ? "border-ink bg-ink font-semibold text-canvas" : "border-ink/15 text-ink hover:border-ink/40"
+                          active ? "border-ink bg-ink font-medium text-canvas" : "border-ink/15 text-ink hover:border-ink/40"
                         )}
                       >
                         {c}
@@ -555,7 +554,7 @@ export const StaySearchBar = ({ value, onSubmit, className }: StaySearchBarProps
             {open === "dates" && (
               <div>
                 <div className="mb-3 flex items-baseline justify-between gap-4">
-                  <Text as="p" variant="small" weight="semibold">
+                  <Text as="p" variant="small" weight="medium">
                     {dateText || "When would you like to stay?"}
                   </Text>
                   <button
@@ -615,7 +614,7 @@ export const StaySearchBar = ({ value, onSubmit, className }: StaySearchBarProps
                     onClick={() => patch({ guests: undefined })}
                     className={cn(
                       "inline-flex h-9 min-w-0 items-center justify-center rounded-control border px-1 text-small transition-colors duration-fast",
-                      !draft.guests ? "border-ink bg-ink font-semibold text-canvas" : "border-ink/15 text-ink hover:border-ink/40"
+                      !draft.guests ? "border-ink bg-ink font-medium text-canvas" : "border-ink/15 text-ink hover:border-ink/40"
                     )}
                   >
                     Any
@@ -630,7 +629,7 @@ export const StaySearchBar = ({ value, onSubmit, className }: StaySearchBarProps
                         onClick={() => patch({ guests: g })}
                         className={cn(
                           "inline-flex h-9 min-w-0 items-center justify-center rounded-control border px-1 text-small transition-colors duration-fast",
-                          active ? "border-ink bg-ink font-semibold text-canvas" : "border-ink/15 text-ink hover:border-ink/40"
+                          active ? "border-ink bg-ink font-medium text-canvas" : "border-ink/15 text-ink hover:border-ink/40"
                         )}
                       >
                         {g}

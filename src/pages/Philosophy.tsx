@@ -87,16 +87,16 @@ const Statement = ({ strong, rest, softFirst, first, className }: { strong: stri
     variant="title"
     data-in
     data-lag={0.1}
-    className={cn("font-normal leading-snug", entrance(first).className, className)}
-    style={{ ...entrance(first).style, letterSpacing: "-0.01em", opacity: "var(--in, 1)", translate: "0 calc((1 - var(--in, 1)) * 24px)" }}
+    className={cn(entrance(first).className, className)}
+    style={{ ...entrance(first).style, opacity: "var(--in, 1)", translate: "0 calc((1 - var(--in, 1)) * 24px)" }}
   >
     {softFirst ? (
       <>
-        <span className="text-ink-soft">{rest}</span> <span className="font-medium text-ink">{strong}</span>
+        <span className="text-ink-soft">{rest}</span> <span className="text-ink">{strong}</span>
       </>
     ) : (
       <>
-        <span className="font-medium text-ink">{strong}</span> <span className="text-ink-soft">{rest}</span>
+        <span className="text-ink">{strong}</span> <span className="text-ink-soft">{rest}</span>
       </>
     )}
   </Text>
@@ -111,7 +111,7 @@ const Panel = ({ className, children }: { className?: string; children: ReactNod
   <section
     className={cn(
       "relative shrink-0 md:h-full",
-      "max-md:flex max-md:w-full max-md:flex-col max-md:items-center max-md:gap-8 max-md:overflow-hidden max-md:px-6 max-md:py-12",
+      "max-md:flex max-md:w-full max-md:flex-col max-md:items-center max-md:gap-8 max-md:overflow-hidden max-md:px-gutter max-md:py-section",
       "max-md:[&>*:not([data-bg])]:!static max-md:[&>figure]:-my-3",
       // Snapshots zigzag down the page, as if laid one on another.
       "max-md:[&>figure:nth-of-type(odd)]:self-start max-md:[&>figure:nth-of-type(odd)]:ml-2 max-md:[&>figure:nth-of-type(even)]:self-end max-md:[&>figure:nth-of-type(even)]:mr-2",
@@ -199,7 +199,7 @@ const PhilosophyPage = () => {
             <h1 className="sr-only">Our philosophy</h1>
 
             <div ref={track} className="flex flex-col md:h-full md:w-max md:flex-row md:will-change-transform">
-              {/* 1 — Where you stay: the opening line, a small pill, two snapshots, and "read on". */}
+              {/* 1. Where you stay: the opening line, a small pill, two snapshots, and "read on". */}
               <Panel className="max-md:pt-28 max-sm:pt-40 md:w-[62rem]">
                 {/* Behind it all, a blank sheet of paper, as the clouds are at the end: a letter with nothing written
                     yet, faded out on every side. On the cream, white paper whose creases are multiplied in; on the warm
@@ -219,9 +219,9 @@ const PhilosophyPage = () => {
                   className="pointer-events-none absolute left-[3rem] top-[9%] hidden h-[80%] w-[32rem] rotate-[-5deg] object-cover opacity-50 dark:block motion-safe:animate-ds-drift [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent,black_22%,black_78%,transparent),linear-gradient(to_bottom,transparent,black_20%,black_80%,transparent)] max-md:left-[5%] max-md:top-[2%] max-md:h-[62%] max-md:w-[90%]"
                 />
                 <div className="absolute left-8 top-[34%] w-[17rem] md:left-14">
-                  <Statement first={150} strong="Where you stay" rest="shapes the way you see the world, and yourself." />
+                  <Statement first={150} strong="Where you stay" rest="changes the whole trip. We think it deserves more thought than the flight." />
                   <Button asChild size="sm" variant="outline" shape="pill" className="mt-6 motion-safe:animate-ds-rise [animation-delay:300ms]">
-                    <Link to="/quiz">Discover your taste</Link>
+                    <Link to="/quiz">Find your taste</Link>
                   </Button>
                 </div>
                 <Snap src={dockDive} alt="Two boys diving off a wooden dock into a lake, a dog and a friend watching" turn={-4} depth={0.04} first={250} className="left-[24rem] top-[17%] h-[11.5rem] w-[17rem] md:left-[27rem]" />
@@ -231,19 +231,19 @@ const PhilosophyPage = () => {
                 </Note>
               </Panel>
 
-              {/* 2 — Our story: a note, the paragraph, and the first of the next snapshots peeking in. */}
+              {/* 2. Our story: a note, the paragraph, and the first of the next snapshots peeking in. */}
               <Panel className="w-[34rem]">
                 <Note arrow="down-right" turn={-8} className="absolute left-0 top-[24%]">
                   {"a few words\nfrom us"}
                 </Note>
                 <Statement
                   strong="Through our journey with Architecture Wave,"
-                  rest="we have found extraordinary places, each with its own character, atmosphere and story. Some invite us to slow down; others awaken curiosity, or bring us closer to nature."
+                  rest="we kept finding houses we didn't want to leave. Some were very quiet. Some were strange. A few were mostly trees."
                   className="absolute left-[2.5rem] top-[34%] w-[19rem]"
                 />
               </Panel>
 
-              {/* 3 — What a place gives: three snapshots with captions, then the belief, softer then firm. */}
+              {/* 3. What a place gives: three snapshots with captions, then the belief, softer then firm. */}
               <Panel className="w-[60rem]">
                 <Note turn={-3} className="absolute left-[3rem] top-[17%]">
                   slow mornings
@@ -260,8 +260,8 @@ const PhilosophyPage = () => {
                 <Snap src={longTable} alt="Family and friends laughing around a long table by a lake" turn={6} depth={0.07} className="left-[17rem] top-[26%] h-[15rem] w-[11rem]" />
                 <Statement
                   softFirst
-                  rest="Finding the right place is about more than choosing a destination."
-                  strong="It is about understanding your taste, your sense of beauty, and how you want to feel."
+                  rest="Most sites ask where you want to go and when."
+                  strong="We start with what you like, and how you want to feel when you get there."
                   className="absolute left-[33rem] top-[33%] w-[20rem]"
                 />
                 <Note arrow="up-left" arrowFirst turn={8} className="absolute left-[50rem] top-[62%]">
@@ -269,7 +269,7 @@ const PhilosophyPage = () => {
                 </Note>
               </Panel>
 
-              {/* 4 — What we look for: two more snapshots, then what we seek. */}
+              {/* 4. What we look for: two more snapshots, then what we seek. */}
               <Panel className="w-[52rem]">
                 <Snap src={snowDeparture} alt="Two small dogs beside a vintage convertible and luggage in the snow" turn={-5} depth={0.05} className="left-[2rem] top-[22%] h-[12rem] w-[16rem]" />
                 <Snap src={pierJump} alt="Friends and a dog leaping off a wooden pier into the water" turn={4} depth={-0.04} className="left-[9rem] top-[47%] h-[13rem] w-[11rem]" />
@@ -278,13 +278,13 @@ const PhilosophyPage = () => {
                 </Note>
                 <Statement
                   softFirst
-                  rest="We look beyond beautiful interiors and impressive architecture."
-                  strong="We seek places with a distinct identity, where design, nature, atmosphere and experience come together."
+                  rest="A handsome living room is easy to find."
+                  strong="We look for houses that could only stand where they do."
                   className="absolute left-[25rem] top-[30%] w-[20rem]"
                 />
               </Panel>
 
-              {/* 5 — The sky opens: clouds fading in from the cream, the last line, and the way on. */}
+              {/* 5. The sky opens: clouds fading in from the cream, the last line, and the way on. */}
               <Panel className="overflow-hidden max-md:min-h-[90svh] max-md:justify-center md:w-[var(--stage-w,100vw)]">
                 <img
                   data-bg
@@ -303,16 +303,16 @@ const PhilosophyPage = () => {
                 {/* A fine grain over the ending on the warm dark: it dithers the long, low fade so it never steps. */}
                 <div data-bg aria-hidden className="pointer-events-none absolute inset-y-0 right-0 hidden w-[85%] opacity-[0.08] mix-blend-overlay [mask-image:linear-gradient(to_right,transparent,black_60%)] dark:block" style={{ backgroundImage: grain }} />
                 <div className="absolute left-[10%] top-[30%] w-[19rem]">
-                  <Statement softFirst rest="Because sometimes the right place gives you space to reconnect, and to return with a different perspective." strong="" />
+                  <Statement softFirst rest="Stay in the right one for a week and you go home a little different." strong="" />
                 </div>
                 <div className="absolute left-[55%] top-[38%] w-[17rem]">
-                  <Text as="p" variant="title" className="font-medium leading-snug" style={{ letterSpacing: "-0.01em" }}>
+                  <Text as="p" variant="title">
                     Find places that feel like you.
                   </Text>
                   <div className="mt-5 flex flex-wrap gap-2">
                     <Button asChild size="sm" shape="pill">
                       <Link to="/quiz">
-                        Discover your taste
+                        Find your taste
                         <ArrowRight className="size-3.5" />
                       </Link>
                     </Button>

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { cn } from "../cn";
+import { lockScroll } from "../lockScroll";
 import { Text } from "./Text";
 
 export interface LightboxPhoto {
@@ -40,12 +41,11 @@ export const Lightbox = ({ photos, index, onIndex, label }: LightboxProps) => {
       else if (e.key === "ArrowRight") step(1);
       else if (e.key === "ArrowLeft") step(-1);
     };
-    const overflow = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = "hidden";
+    const unlock = lockScroll();
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.documentElement.style.overflow = overflow;
+      unlock();
     };
   }, [open, index, count, onIndex]);
 

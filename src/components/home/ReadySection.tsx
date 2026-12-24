@@ -3,13 +3,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Check } from "lucide-react";
 import { photos } from "@/data/taste/imagery";
-import { Button, cn } from "@/design-system";
+import { Button, Container, Section, SectionHeader, Text, cn } from "@/design-system";
 import DesertScene from "./DesertScene";
-import { Board, SectionIntro, r } from "./board";
+
+// One unit of the phone scene, set where it is drawn.
+const r = (n: number) => `calc(${n} * var(--r))`;
 
 const cardPhoto = photos.rockPool;
 
-const checklist = ["Availability confirmed within 24 hours.", "Honest answers about every house.", "Local tips for the area, on request."];
+const checklist = ["Availability confirmed within 24 hours.", "Straight answers about each house.", "Local tips if you ask for them."];
 
 // Chat bubbles on the phone: position inside a 490-unit scene centred in the card, width, tone.
 const bubbles = [
@@ -64,7 +66,7 @@ const ChatBubbles = () => {
       {bubbles.slice(0, shown).map((b) => (
         <p
           key={b.text}
-          className={cn("absolute font-medium shadow-float", !reduced && "animate-ds-pop", b.dark ? "origin-top-right bg-ink text-canvas" : "origin-top-left bg-canvas text-ink")}
+          className={cn("absolute shadow-float", !reduced && "animate-ds-pop", b.dark ? "origin-top-right bg-ink text-canvas" : "origin-top-left bg-canvas text-ink")}
           style={{ left: r(b.x), top: r(b.y), width: r(b.w), padding: `${r(8)} ${r(12)}`, borderRadius: 0, fontSize: r(12), lineHeight: 1.2 }}
         >
           {b.text}
@@ -86,66 +88,66 @@ const ChatBubbles = () => {
   );
 };
 
-/** "Ready": planning your stay with us. Matches the reference at both its tablet and desktop layouts. */
+/** Planning a stay with us: a way into the collection, how we answer, and what to expect. */
 const ReadySection = () => (
-  <Board>
-    <SectionIntro label="Ready">
-      Plan your stay with confidence — <span className="text-ink-soft">from the right villa to every detail of your days there.</span>
-    </SectionIntro>
+  <Section>
+    <Container>
+      <SectionHeader label="Your stay" title="Tell us when you want to go." rest="We'll help you pick the villa and plan the days there." />
 
-    {/* Two cards then the text below 1200px; three columns (photo, phone, text) above. */}
-    <div className="mt-[calc(42*var(--r))] grid gap-[calc(8*var(--r))] md:grid-cols-[442fr_490fr] min-[1200px]:grid-cols-[414fr_462fr_476fr]">
-      <Link to="/collections" className="group relative block overflow-hidden" style={{ height: r(360), borderRadius: 0 }}>
-        <img data-parallax src={cardPhoto.src} alt={cardPhoto.alt} loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-slow ease-ds-out group-hover:scale-105" style={{ objectPosition: cardPhoto.pos }} />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-deep/60 to-transparent" />
-        <p className="absolute font-medium text-on-image" style={{ left: r(24), bottom: r(28), fontSize: r(20), letterSpacing: "-0.03em", maxWidth: `min(${r(300)}, calc(100% - ${r(110)}))` }}>
-          See the villas in our collection.
-        </p>
-        <span className="absolute grid place-items-center bg-canvas text-ink" style={{ right: r(24), bottom: r(24), width: r(42), height: r(42) }}>
-          <ArrowUpRight style={{ width: r(16), height: r(16) }} />
-        </span>
-      </Link>
+      {/* Two cards then the text; three columns (photo, phone, text) from `xl`. */}
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <Link to="/collections" className="group relative block min-h-[22rem] overflow-hidden rounded-card">
+          <img data-parallax src={cardPhoto.src} alt={cardPhoto.alt} loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-slow ease-ds-out group-hover:scale-105" style={{ objectPosition: cardPhoto.pos }} />
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-deep/60 to-transparent" />
+          <div className="absolute inset-x-6 bottom-6 flex items-end justify-between gap-6">
+            <Text as="p" variant="title" tone="image" className="max-w-[14rem]">
+              See the villas in our collection
+            </Text>
+            <span className="grid size-10 shrink-0 place-items-center bg-canvas text-ink">
+              <ArrowUpRight className="size-4" />
+            </span>
+          </div>
+        </Link>
 
-      <div aria-hidden className="relative overflow-hidden rounded-card bg-canvas-sunk" style={{ height: r(360) }}>
-        {/* The scene is drawn 490 units wide and centred, so narrower cards crop it evenly. */}
-        <div className="absolute inset-y-0 left-1/2 -translate-x-1/2" style={{ width: r(490) }}>
-          <div className="absolute bg-ink" data-parallax-shift="36" style={{ left: r(90), top: r(24), width: r(310), height: r(650), borderRadius: r(48), padding: r(9) }}>
-            <div className="relative size-full overflow-hidden" style={{ borderRadius: r(40) }}>
-              <DesertScene />
-              <span className="absolute left-1/2 -translate-x-1/2 rounded-full bg-ink" style={{ top: r(10), width: r(90), height: r(26) }} />
+        {/* The scene is drawn 490 units wide and centred, so narrower cards crop it evenly; --r is one unit. */}
+        <div aria-hidden style={{ containerType: "inline-size" }}>
+          <div className="relative overflow-hidden rounded-card bg-canvas-sunk [--r:max(1px,calc(100cqw/462))]" style={{ height: r(360) }}>
+            <div className="absolute inset-y-0 left-1/2 -translate-x-1/2" style={{ width: r(490) }}>
+              <div className="absolute bg-ink" data-parallax-shift="36" style={{ left: r(90), top: r(24), width: r(310), height: r(650), borderRadius: r(48), padding: r(9) }}>
+                <div className="relative size-full overflow-hidden" style={{ borderRadius: r(40) }}>
+                  <DesertScene />
+                  <span className="absolute left-1/2 -translate-x-1/2 rounded-full bg-ink" style={{ top: r(10), width: r(90), height: r(26) }} />
+                </div>
+              </div>
+              <ChatBubbles />
             </div>
           </div>
-          <ChatBubbles />
+        </div>
+
+        <div className="flex flex-col justify-center max-xl:pt-5 md:max-xl:col-span-2 xl:pl-6">
+          <Text className="max-w-md">Someone who knows the villas will answer your questions, usually within 24 hours.</Text>
+          <ul className="mt-6 flex flex-col gap-2">
+            {checklist.map((item) => (
+              <li key={item} className="flex items-center gap-2 text-body text-ink-soft">
+                <Check aria-hidden className="size-4 shrink-0 text-ink" strokeWidth={1.5} />
+                {item}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-6 flex items-center gap-1">
+            <Button asChild>
+              <Link to="/contact">Plan my stay</Link>
+            </Button>
+            <Button asChild size="icon">
+              <Link to={askLink.to} aria-label={askLink.label}>
+                <ArrowUpRight className="size-4" />
+              </Link>
+            </Button>
+          </div>
         </div>
       </div>
-
-      <div className="mt-[calc(34*var(--r))] md:col-span-2 min-[1200px]:col-span-1 min-[1200px]:ml-[calc(34*var(--r))] min-[1200px]:mt-0 min-[1200px]:pt-[calc(70*var(--r))]">
-        <p className="max-w-[calc(500*var(--r))] font-medium" style={{ fontSize: r(18), lineHeight: 1.3, letterSpacing: "-0.03em" }}>
-          Real people who know the villas answer you, from the first question to the day you arrive, usually within 24 hours.
-        </p>
-
-        <ul className="flex flex-col" style={{ marginTop: r(24), gap: r(8) }}>
-          {checklist.map((item) => (
-            <li key={item} className="flex items-center font-medium text-ink-soft" style={{ gap: r(8), fontSize: r(16), lineHeight: 1.3, letterSpacing: "-0.03em" }}>
-              <Check aria-hidden className="shrink-0 text-ink" strokeWidth={1.5} style={{ width: r(16), height: r(16) }} />
-              {item}
-            </li>
-          ))}
-        </ul>
-
-        <div className="flex items-center gap-1" style={{ marginTop: r(24) }}>
-          <Button asChild shape="pill">
-            <Link to="/contact">Plan my stay</Link>
-          </Button>
-          <Button asChild shape="pill" size="icon">
-            <Link to={askLink.to} aria-label={askLink.label}>
-              <ArrowUpRight className="size-4" />
-            </Link>
-          </Button>
-        </div>
-      </div>
-    </div>
-  </Board>
+    </Container>
+  </Section>
 );
 
 export default ReadySection;

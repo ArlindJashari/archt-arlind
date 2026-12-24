@@ -33,7 +33,7 @@ const Group = ({
 }) => (
   <div className="flex flex-col gap-3 border-t border-ink/10 pt-5 first:border-t-0 first:pt-0">
     <div className="flex items-center justify-between gap-3">
-      <Text variant="small" weight="semibold" className="inline-flex items-center gap-2">
+      <Text variant="small" weight="medium" className="inline-flex items-center gap-2">
         {icon && <span className="shrink-0 text-ink-soft" aria-hidden>{icon}</span>}
         <span>{label}</span>
       </Text>

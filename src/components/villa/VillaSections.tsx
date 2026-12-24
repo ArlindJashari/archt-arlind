@@ -8,12 +8,12 @@ import { Text, cn } from "@/design-system";
 
 /** A sentence in the serif, large and centred, with an optional line of small copy under it. */
 export const Statement = ({ children, note, className }: { children: ReactNode; note?: ReactNode; className?: string }) => (
-  <section className={cn("mx-auto max-w-4xl px-gutter py-12 text-center md:py-20", className)}>
+  <section className={cn("mx-auto max-w-4xl px-gutter py-section text-center", className)}>
     <Text as="p" variant="lead" balance>
       {children}
     </Text>
     {note && (
-      <Text as="div" variant="small" tone="soft" className="mt-6">
+      <Text as="div" variant="small" tone="soft" className="mt-4">
         {note}
       </Text>
     )}
@@ -31,7 +31,7 @@ export const Feature = ({ large, small, onOpen, children }: { large: string; sma
   <section className="grid gap-6 px-gutter md:grid-cols-[709fr_290fr] md:px-[10%]">
     <Photo src={large} onOpen={() => onOpen(large)} className="aspect-[4/5]" />
     <div className="flex flex-col justify-between gap-8">
-      <Text as="div" variant="small" className="flex flex-col gap-4">
+      <Text as="div" variant="body" className="flex flex-col gap-4">
         {children}
       </Text>
       <Photo src={small} onOpen={() => onOpen(small)} className="aspect-[290/354]" />
@@ -43,7 +43,7 @@ const places = ["md:mt-10 aspect-[5/4]", "md:mt-24 aspect-[2/3]", "aspect-[2/3]"
 
 /** Three photographs at different heights. */
 export const Trio = ({ photos, onOpen }: { photos: string[]; onOpen: (src: string) => void }) => (
-  <section className="grid items-start gap-6 px-gutter py-12 md:grid-cols-3 md:gap-[5.5%] md:py-20">
+  <section className="grid items-start gap-6 px-gutter py-section md:grid-cols-3 md:gap-[5.5%]">
     {photos.slice(0, 3).map((src, i) => (
       <Photo key={src} src={src} onOpen={() => onOpen(src)} className={places[i]} />
     ))}

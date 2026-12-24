@@ -22,7 +22,7 @@ const stepClass = cn(
 export const Stepper = ({ label, hint, value, onChange, min = 0, max = 30, className }: StepperProps) => (
   <div role="group" aria-label={label} className={cn("flex items-center justify-between gap-4", className)}>
     <div className="min-w-0">
-      <Text variant="small" weight="semibold">
+      <Text variant="small" weight="medium">
         {label}
       </Text>
       {hint && (
@@ -36,7 +36,7 @@ export const Stepper = ({ label, hint, value, onChange, min = 0, max = 30, class
         <Minus className="size-3.5" />
       </button>
       {/* Re-keyed so each change pops in. */}
-      <Text key={value} as="span" variant="small" weight="semibold" aria-live="polite" className="w-5 animate-ds-pop text-center tabular-nums">
+      <Text key={value} as="span" variant="small" weight="medium" aria-live="polite" className="w-5 animate-ds-pop text-center tabular-nums">
         {value}
       </Text>
       <button type="button" className={stepClass} onClick={() => onChange(value + 1)} disabled={value >= max} aria-label={`More ${label.toLowerCase()}`}>

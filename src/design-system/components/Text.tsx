@@ -28,10 +28,9 @@ const text = cva("", {
     },
     weight: {
       default: "",
-      light: "font-light",
+      /** Two weights only: regular to read, medium for names, labels and controls. */
       regular: "font-normal",
       medium: "font-medium",
-      semibold: "font-semibold",
     },
     balance: { true: "text-balance", false: "" },
   },
@@ -72,5 +71,5 @@ export const Headline = (p: Preset) => <Text variant="headline" balance {...p} /
 export const Title = (p: Preset) => <Text variant="title" {...p} />;
 export const Body = (p: Preset) => <Text variant="body" tone="soft" {...p} />;
 export const Caption = (p: Preset) => <Text variant="caption" tone="subtle" {...p} />;
-/** Small bold section label, e.g. "Popular". */
-export const Label = (p: Preset) => <Text variant="small" weight="semibold" {...p} />;
+/** Small section label, e.g. "Popular". */
+export const Label = (p: Preset) => <Text variant="small" weight="medium" {...p} />;

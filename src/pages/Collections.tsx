@@ -115,11 +115,11 @@ const CollectionsPage = () => {
   // A phone or tablet's header: the mark at the left, the Filters icon at the right, a row of chips under it. Wider screens have
   // one row under the header, with a labelled Filters button.
   const openSheet = () => setSheet(true);
-  const chosenCount = chosen.length > 0 && <span className="flex size-5 items-center justify-center bg-ink text-micro font-semibold text-canvas">{chosen.length}</span>;
+  const chosenCount = chosen.length > 0 && <span className="flex size-5 items-center justify-center bg-ink text-micro font-medium text-canvas">{chosen.length}</span>;
   const filtersIcon = (
     <button type="button" onClick={openSheet} aria-haspopup="dialog" aria-label={chosen.length ? `Filters, ${chosen.length} chosen` : "Filters"} className="relative ml-auto -mr-2.5 flex size-11 shrink-0 items-center justify-center">
       <SlidersHorizontal className="size-6" strokeWidth={1.5} />
-      {chosen.length > 0 && <span aria-hidden className="absolute right-1 top-1 flex size-4 items-center justify-center bg-ink text-micro font-semibold text-canvas">{chosen.length}</span>}
+      {chosen.length > 0 && <span aria-hidden className="absolute right-1 top-1 flex size-4 items-center justify-center bg-ink text-micro font-medium text-canvas">{chosen.length}</span>}
     </button>
   );
   const rowOnPage = (
@@ -166,20 +166,20 @@ const CollectionsPage = () => {
       )}
       <div className="pb-section">
         {/* On a phone the lit chip names the collection, so only its line is shown. */}
-        <header className="px-gutter pb-4 pt-6 max-lg:hidden">
-          <Text as="h1" variant="lead" balance>
+        <header className="px-gutter py-stack max-lg:hidden">
+          <Text as="h1" variant="headline" balance>
             {heading}
           </Text>
-          <Text as="p" variant="small" tone="soft" className="mt-2 max-w-2xl">
+          <Text as="p" variant="body" tone="soft" className="mt-4 max-w-2xl">
             {intro}
           </Text>
         </header>
         {/* A phone: the title as on a wider screen, its line, then the count with what narrows it. */}
-        <div className="px-gutter pb-6 pt-6 lg:hidden">
-          <Text as="h1" variant="lead" balance>
+        <div className="px-gutter pb-4 pt-stack lg:hidden">
+          <Text as="h1" variant="headline" balance>
             {heading}
           </Text>
-          <Text as="p" variant="small" className="mt-3 line-clamp-2 leading-snug text-ink-soft">
+          <Text as="p" variant="body" tone="soft" className="mt-4 line-clamp-2">
             {intro}
           </Text>
           <div className="mt-2 flex min-h-11 items-center justify-between gap-4">
@@ -187,7 +187,7 @@ const CollectionsPage = () => {
               {count}
             </Text>
             {chosen.length > 1 && (
-              <button type="button" onClick={clearChosen} className="min-h-11 text-caption font-semibold underline underline-offset-4">
+              <button type="button" onClick={clearChosen} className="min-h-11 text-caption font-medium underline underline-offset-4">
                 Clear all
               </button>
             )}
@@ -203,14 +203,14 @@ const CollectionsPage = () => {
         <div className="px-gutter">
           {/* What is chosen, each removable; the choosing happens in the Filters sheet. */}
           {chosen.length > 0 && (
-            <div role="group" aria-label="Chosen filters" className="flex flex-wrap gap-2 pb-2 max-lg:hidden">
+            <div role="group" aria-label="Chosen filters" className="flex flex-wrap gap-2 pb-6 max-lg:hidden">
               {chosen.map((t) => (
                 <Token key={t.key} label={t.label} icon={t.icon} negative={t.negative} onClear={t.clear} />
               ))}
             </div>
           )}
 
-          <div className="mt-6 max-lg:mt-0">
+          <div>
             {results.length > 0 && (
               <div role="group" aria-label={anyFilter ? title : heading}>
                 {anyFilter && (
@@ -242,7 +242,7 @@ const CollectionsPage = () => {
           </div>
 
           {results.length > shown && (
-            <div className="mt-14 flex flex-col items-center gap-3 md:mt-16">
+            <div className="mt-block flex flex-col items-center gap-3">
               <Text variant="caption" tone="soft">
                 {shown} of {results.length} villas
               </Text>
@@ -253,12 +253,12 @@ const CollectionsPage = () => {
           )}
 
           {results.length === 0 && (
-            <div className="py-20 text-center">
-              <Text variant="title" as="h2" className="mb-3">
+            <div className="py-section text-center">
+              <Text variant="headline" as="h2" className="mb-4">
                 No villas match this combination
               </Text>
-              <Text variant="body" tone="soft" className="mb-8">
-                Loosen a filter, or write to us: we know houses beyond the collection.
+              <Text variant="body" tone="soft" className="mb-6">
+                Remove a filter, or write to us. We know of houses that aren't listed here.
               </Text>
               <Button variant="outline" shape="pill" onClick={() => setFilters({})}>
                 Clear filters

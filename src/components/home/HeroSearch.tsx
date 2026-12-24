@@ -147,7 +147,7 @@ const Completion = ({ line, typed }: { line: string; typed: string }) => {
     return (
       <>
         <span className="text-ink-soft">{shown}</span>
-        <span className="font-semibold">{line.slice(t.length)}</span>
+        <span className="font-medium">{line.slice(t.length)}</span>
       </>
     );
   }
@@ -272,6 +272,7 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
   // The panel eases to the height of its content as rows come and go, rather than jumping.
   // Measured from the rows themselves (not the list, which fills the panel) plus the bar above them.
   const list = useRef<HTMLDivElement>(null);
+  const dragged = useRef(false);
   const rows = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number>();
@@ -401,7 +402,7 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
             {understood && showButton && (
               // While the on-screen keyboard is up it would sit behind it: it steps aside, the keyboard's Search key
               // searches, and it comes back as soon as the keyboard goes (a touch on the results puts it away).
-              <div className="ml-auto pl-2 max-sm:fixed max-sm:inset-x-4 max-sm:bottom-[max(1rem,env(safe-area-inset-bottom))] max-sm:z-nav max-sm:pl-0 max-sm:transition-[opacity,transform] max-sm:duration-base max-sm:ease-ds-out max-sm:[&>*]:w-full max-sm:[html[data-keyboard]_&]:pointer-events-none max-sm:[html[data-keyboard]_&]:translate-y-4 max-sm:[html[data-keyboard]_&]:opacity-0">
+              <div className="ml-auto pl-2 max-sm:fixed max-sm:inset-x-4 max-sm:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] max-sm:z-nav max-sm:pl-0 max-sm:transition-[opacity,transform] max-sm:duration-base max-sm:ease-ds-out max-sm:[&>*]:w-full max-sm:[html[data-keyboard]_&]:pointer-events-none max-sm:[html[data-keyboard]_&]:translate-y-4 max-sm:[html[data-keyboard]_&]:opacity-0">
                 {showButton}
               </div>
             )}
@@ -412,8 +413,13 @@ export const HeroSearchPanel = ({ open, query, search, active, onHover, onPick, 
         </div>
       )}
 
-      {/* A touch on the results puts the keyboard away (as apps do when a list is dragged), so they can be seen whole. */}
-      <div ref={list} onTouchStart={closeKeyboard} role="listbox" aria-label="Suggestions" className={cn("no-scrollbar -mx-2 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-2 pb-6", showButton && "max-sm:pb-24")}>
+      {/* Dragging the results puts the keyboard away, once the finger lifts: closing it as the finger lands resizes the
+          screen under the gesture and the browser drops the scroll. On a touch screen this is no scroller of its own
+          (pointer-coarse): the page scrolls. */}
+      <div ref={list} onTouchMove={() => (dragged.current = true)} onTouchEnd={() => {
+          if (dragged.current) closeKeyboard();
+          dragged.current = false;
+        }} role="listbox" aria-label="Suggestions" className={cn("no-scrollbar -mx-2 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-2 pb-6 [@media(pointer:coarse)]:overflow-visible", showButton && "max-sm:pb-24")}>
         <div ref={rows} className="flex flex-col gap-6">
 
         {/* A sentence we cannot place: what helps, a few lines to start from, and the concierge. */}

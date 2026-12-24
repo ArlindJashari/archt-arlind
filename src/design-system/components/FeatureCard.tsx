@@ -46,7 +46,7 @@ export const FeatureCard = ({ variant, image, imageAlt = "", title, description,
         <img src={image} alt={imageAlt} className="shrink-0 object-cover" style={{ width: "46.2cqw", aspectRatio: "96 / 91" }} />
         <div className="flex min-w-0 flex-1 flex-col justify-between" style={{ padding: `${cq(2.2, 4, 10)} ${cq(3.6, 6, 16)} ${cq(1.8, 4, 8)} 0` }}>
           <div>
-            <h3 className="font-semibold tracking-tight" style={{ fontSize: cq(3.4, 12, 18), lineHeight: 1.2 }}>
+            <h3 className="font-medium tracking-tight" style={{ fontSize: cq(3.4, 12, 18), lineHeight: 1.2 }}>
               {title}
             </h3>
             <p className="text-ink/80" style={{ fontSize: cq(2.8, 10, 15), lineHeight: 1.38, marginTop: cq(2, 4, 10) }}>

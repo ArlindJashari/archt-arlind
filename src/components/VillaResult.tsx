@@ -27,7 +27,7 @@ export const VillaResult = ({ villa, offerMonth, active, priority, className, ..
     <div className="relative aspect-square overflow-hidden rounded-tile bg-canvas-sunk">
       <img src={villa.image} alt="" loading={priority ? "eager" : "lazy"} className={cn("size-full object-cover transition-transform duration-slow ease-ds-out group-hover:scale-105", active && "scale-105")} />
       {offerMonth && (
-        <span className="absolute left-3 top-3 bg-ink px-2.5 py-1 text-micro font-semibold text-canvas">
+        <span className="absolute left-3 top-3 bg-ink px-2.5 py-1 text-micro font-medium text-canvas">
           −{Math.round(OFF_SEASON_DISCOUNT * 100)}% in {monthNames[offerMonth - 1]}
         </span>
       )}
@@ -41,11 +41,11 @@ export const VillaResult = ({ villa, offerMonth, active, priority, className, ..
     <Text variant="caption" tone="soft" className="truncate">
       Sleeps {villa.guests} · {villa.bedrooms} {villa.bedrooms === 1 ? "bedroom" : "bedrooms"}
     </Text>
-    <Text variant="small" className="mt-1 truncate">
+    <Text variant="small" className="mt-1">
       {offerMonth && villa.priceFrom ? (
         <>
           <span>From </span>
-          <span className="text-ink-soft line-through">€{villa.priceFrom.toLocaleString()}</span> <span>€{offSeasonPrice(villa)!.toLocaleString()} / week</span>
+          <span className="text-ink-soft line-through">€{villa.priceFrom.toLocaleString()}</span> <span className="whitespace-nowrap">€{offSeasonPrice(villa)!.toLocaleString()} / week</span>
         </>
       ) : villa.priceFrom ? (
         <span>From €{villa.priceFrom.toLocaleString()} / week</span>

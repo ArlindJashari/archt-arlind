@@ -15,7 +15,7 @@ const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:o
 export const Token = ({ label, icon, negative, onClear }: { label: string; icon?: ReactNode; negative?: boolean; onClear: () => void }) => (
   <span
     className={cn(
-      "inline-flex h-8 animate-ds-pop items-center gap-1.5 pl-3 pr-1 text-caption font-semibold max-sm:h-11 max-sm:pr-0",
+      "inline-flex h-8 animate-ds-pop items-center gap-1.5 pl-3 pr-1 text-caption font-medium max-sm:h-11 max-sm:pr-0",
       negative ? "border border-ink/30 text-ink" : "bg-ink text-canvas"
     )}
   >
@@ -51,7 +51,7 @@ export const Control = ({ label, value, open, onToggle, icon }: { label: string;
   >
     {icon}
     <span className={open ? "text-canvas/70" : "text-ink-soft"}>{label}</span>
-    {value !== undefined && <span className="font-semibold">{value}</span>}
+    {value !== undefined && <span className="font-medium">{value}</span>}
     <ChevronDown className={cn("size-3.5 transition-transform duration-base ease-ds-out", open && "rotate-180")} />
   </button>
 );
@@ -97,7 +97,7 @@ export const GuestsStepper = ({ value, onChange }: { value?: number; onChange: (
     >
       <Minus className="size-3.5" />
     </button>
-    <span key={value ?? 0} className="w-5 animate-ds-pop text-center font-semibold tabular-nums">
+    <span key={value ?? 0} className="w-5 animate-ds-pop text-center font-medium tabular-nums">
       {value ?? "Any"}
     </span>
     <button

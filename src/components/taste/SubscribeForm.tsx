@@ -8,7 +8,7 @@ import { subscribeWithTaste } from "@/lib/subscribe";
 import { getAttribution, getInviteVariant, track } from "@/lib/analytics";
 
 const CONSENT_TEXT =
-  "Yes, email me from Archtaste, including curated properties matched to my taste profile as the collection grows. I can unsubscribe at any time.";
+  "Yes, email me from Archtaste, including properties matched to my taste profile as the collection grows. I can unsubscribe at any time.";
 
 const schema = z.object({ email: z.string().trim().email("Enter a valid email address").max(254) });
 
@@ -94,10 +94,10 @@ export const SubscribeForm = ({ result, answers, className }: SubscribeFormProps
   return (
     <form onSubmit={submit} noValidate className={cn("rounded-tile bg-canvas-sunk p-6 md:p-8", className)} aria-labelledby="subscribe-title">
       <Text id="subscribe-title" as="h2" variant="headline" balance>
-        Your taste has been discovered. Now discover the places that match it.
+        Want to hear when a house matches your taste?
       </Text>
       <Text variant="body" tone="soft" className="mt-3 max-w-xl">
-        We're curating Archtaste's first collection of exceptional places. Leave your email and we'll write when it opens, with properties chosen around your architecture, atmosphere and travel style.
+        Leave your email and we'll write when we add one that fits your answers.
       </Text>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -113,7 +113,7 @@ export const SubscribeForm = ({ result, answers, className }: SubscribeFormProps
       <input tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} className="absolute -left-[9999px] h-0 w-0 opacity-0" />
 
       <fieldset className="mt-5">
-        <legend className="text-small font-semibold">What would you like to hear about?</legend>
+        <legend className="text-small font-medium">What would you like to hear about?</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {(
             [
@@ -127,7 +127,7 @@ export const SubscribeForm = ({ result, answers, className }: SubscribeFormProps
               aria-pressed={topics.includes(key)}
               onClick={() => toggleTopic(key)}
               className={cn(
-                "rounded-chip border px-3 py-1.5 text-caption font-semibold transition-colors duration-base",
+                "rounded-chip border px-3 py-1.5 text-caption font-medium transition-colors duration-base",
                 topics.includes(key) ? "border-ink bg-ink text-canvas" : "border-ink/15 hover:border-ink/40"
               )}
             >
@@ -166,7 +166,7 @@ export const SubscribeForm = ({ result, answers, className }: SubscribeFormProps
           {status === "sending" ? "Saving…" : "Notify me"}
         </Button>
         <Text variant="caption" tone="subtle">
-          Your result stays visible whether or not you subscribe. We save your profile with your email so recommendations can be tailored. No spam, no sharing.
+          Your result stays visible whether or not you subscribe. We save your profile with your email so we know what to send. We don't share it.
         </Text>
       </div>
     </form>

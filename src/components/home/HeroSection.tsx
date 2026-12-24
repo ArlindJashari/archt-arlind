@@ -2,11 +2,11 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type K
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, Mic, Square, X } from "lucide-react";
 import { collectionsHref } from "@/lib/search";
-import { cn } from "@/design-system";
+import { cn, lockScroll } from "@/design-system";
 import { HeroSearchPanel, useHeroSearch, type SearchOption } from "./HeroSearch";
 import { HeroSuggestions } from "./HeroSuggestions";
 import { clearRecentSearches, recentSearches, rememberSearch } from "@/lib/recent";
-import { touchScreen } from "@/lib/touch";
+import { closeKeyboard, touchScreen } from "@/lib/touch";
 import { HeroNotes } from "@/components/home/HeroNotes";
 import { HeroVoice } from "./HeroVoice";
 import HeroQuiz from "./HeroQuiz";
@@ -58,6 +58,7 @@ const HeroSection = () => {
   // The search panel: open while the line has focus; `active` is the suggestion picked with the arrow keys.
   const [searchOpen, setSearchOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const [touch] = useState(touchScreen);
   const search = useHeroSearch(query);
   // Phones (the hero's `sm` breakpoint): opening the search gives it the whole screen, as on Unsplash, so the
   // landing below (tabs, feed, links) steps aside for as long as it is open.
@@ -98,7 +99,7 @@ const HeroSection = () => {
   const [lineBottom, setLineBottom] = useState(0);
   useEffect(() => {
     const form = formRef.current;
-    if (!form) return;
+    if (!form || touchScreen()) return;
     const quiz = form.closest("section");
     const measure = () => {
       const bottom = (quiz ?? form).getBoundingClientRect().bottom;
@@ -119,12 +120,13 @@ const HeroSection = () => {
     };
   }, [panelOpen, searching, query]);
 
-  // While searching the page holds still: no scrolling on past the hero (the results scroll inside their panel).
+  // With a mouse, the page holds still while searching: no scrolling on past the hero (the results scroll inside their
+  // panel). Never on a touch screen: there the results are part of the page and it scrolls as any page does. Holding it
+  // left the page stuck once the on-screen keyboard closed, since the browser moves the page itself as the keyboard goes.
   useEffect(() => {
-    if (!searching) return;
+    if (!searching || touch) return;
     const root = document.documentElement;
-    const before = root.style.overflow;
-    root.style.overflow = "hidden";
+    const unlock = lockScroll();
     // Other floating buttons (the concierge) step aside on phones, where "Show N villas" takes the bottom edge.
     root.dataset.heroSearching = "";
     // Only the results scroll, and the vibe row sideways (a vertical turn of the wheel over it would otherwise reach
@@ -136,39 +138,71 @@ const HeroSection = () => {
       e.preventDefault();
       e.stopPropagation();
     };
-    // And whatever else would move the page (the smooth scroll finishing a glide, a focus, the phone's keyboard)
+    // And whatever else would move the page (the smooth scroll finishing a glide, a focus)
     // is put back: the page stays exactly where the search began.
     const y = window.scrollY;
     const pin = () => {
       if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
     };
     document.addEventListener("wheel", hold, { capture: true, passive: false });
-    document.addEventListener("touchmove", hold, { capture: true, passive: false });
     window.addEventListener("scroll", pin);
     return () => {
-      root.style.overflow = before;
+      unlock();
       delete root.dataset.heroSearching;
       document.removeEventListener("wheel", hold, { capture: true });
-      document.removeEventListener("touchmove", hold, { capture: true });
       window.removeEventListener("scroll", pin);
     };
-  }, [searching]);
+  }, [searching, touch]);
+
+  // Opening the search on a touch screen, the line moves up to the top of the page while the browser is still scrolling
+  // to where it was tapped, which would leave it under the header. The page is put back to the top as the keyboard
+  // settles, and left alone from the moment a finger moves it.
+  useEffect(() => {
+    if (!panelOpen || !touch) return;
+    const settle = () => {
+      if (window.scrollY > 0) window.scrollTo(0, 0);
+    };
+    const vv = window.visualViewport;
+    const stop = () => {
+      window.removeEventListener("scroll", settle);
+      window.removeEventListener("touchmove", stop);
+      vv?.removeEventListener("resize", settle);
+      window.clearTimeout(done);
+    };
+    const done = window.setTimeout(stop, 1200);
+    settle();
+    window.addEventListener("scroll", settle, { passive: true });
+    window.addEventListener("touchmove", stop, { passive: true });
+    vv?.addEventListener("resize", settle);
+    return stop;
+  }, [panelOpen, touch]);
 
   // The on-screen keyboard. While the line has focus on a touch screen the keyboard is up: its Search key is the
-  // way to search, so the pinned "Show N villas" steps aside (it would sit behind the keyboard). The bottom of
-  // what can be seen is tracked too, so the results end at the top of the keyboard rather than behind it.
+  // way to search, so what is pinned to the foot of the screen steps aside (it would sit behind the keyboard).
   const [lineFocused, setLineFocused] = useState(false);
   useEffect(() => {
     if (!lineFocused || !touchScreen()) return;
     const root = document.documentElement;
     root.dataset.keyboard = "";
+    // Android's back button puts the keyboard away but leaves the line focused: watch the visible height for it.
+    const vv = window.visualViewport;
+    let up = false;
+    const onResize = () => {
+      if (!vv) return;
+      const covered = window.innerHeight - vv.height * vv.scale > 120;
+      if (covered) root.dataset.keyboard = "";
+      else if (up) delete root.dataset.keyboard;
+      up = covered;
+    };
+    vv?.addEventListener("resize", onResize);
     return () => {
+      vv?.removeEventListener("resize", onResize);
       delete root.dataset.keyboard;
     };
   }, [lineFocused]);
   useEffect(() => {
     const vv = window.visualViewport;
-    if (!vv || !searching) return;
+    if (!vv || !searching || touch) return;
     const root = document.documentElement;
     const sync = () => root.style.setProperty("--seen-bottom", `${vv.height + vv.offsetTop}px`);
     sync();
@@ -179,7 +213,7 @@ const HeroSection = () => {
       vv.removeEventListener("scroll", sync);
       root.style.removeProperty("--seen-bottom");
     };
-  }, [searching]);
+  }, [searching, touch]);
 
   // Back to the landing: the line emptied and closed.
   const clearSearch = () => {
@@ -202,12 +236,16 @@ const HeroSection = () => {
   // Close on a press anywhere outside the line and the panel.
   useEffect(() => {
     if (!searchOpen) return;
-    const onDown = (e: PointerEvent) => {
+    const onPress = (e: Event) => {
       if (!(e.target as HTMLElement).closest("[data-hero-search], #hero-search-panel")) setSearchOpen(false);
     };
-    document.addEventListener("pointerdown", onDown);
-    return () => document.removeEventListener("pointerdown", onDown);
-  }, [searchOpen]);
+    // On a touch screen a finger landing there may be starting a scroll: only a finished tap counts, and with words on
+    // the line the results stay (the × closes them), so nothing folds away under a page being read.
+    if (touch && query.trim()) return;
+    const press = touch ? "click" : "pointerdown";
+    document.addEventListener(press, onPress);
+    return () => document.removeEventListener(press, onPress);
+  }, [searchOpen, touch, query]);
 
   useEffect(() => {
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -447,11 +485,6 @@ const HeroSection = () => {
               </span>
             )}
           </form>
-          {panelOpen && !query && (
-            <p className="mt-2.5 text-center text-caption text-ink-soft animate-fade-in">
-              Write it however you’d say it — mood, who’s coming, place, dates, or budget. We’ll filter everything live.
-            </p>
-          )}
           </HeroQuiz>
 
           {/* The other way in: saying it, under the line's hairline. Shown until the villas take the screen, and
@@ -479,8 +512,9 @@ const HeroSection = () => {
                   }}
                   onLine={(line) => {
                     setQuery(line);
-                    // On a touch screen a tapped choice leaves the keyboard down, so the results are in view.
-                    if (!touchScreen()) searchRef.current?.focus({ preventScroll: true });
+                    // On a touch screen a tapped choice puts the keyboard away, so the results are in view.
+                    if (touch) closeKeyboard();
+                    else searchRef.current?.focus({ preventScroll: true });
                   }}
                 />
               )
@@ -490,8 +524,8 @@ const HeroSection = () => {
               marginTop: panelOpen ? "var(--hero-panel-gap)" : 0,
               // Searching, the results keep to this screen (scrolling inside) rather than running down the page.
               // It runs to the bottom edge of the screen, so the villas carry on past it rather than stopping at a line.
-              // (the bottom of what can be seen: above the on-screen keyboard while it is up)
-              maxHeight: searching && lineBottom ? `max(240px, calc(var(--seen-bottom, 100svh) - ${lineBottom}px - var(--hero-panel-gap)))` : undefined,
+              // (A touch screen: no limit, the results run down the page and the page scrolls.)
+              maxHeight: !touch && searching && lineBottom ? `max(240px, calc(var(--seen-bottom, 100svh) - ${lineBottom}px - var(--hero-panel-gap)))` : undefined,
             }}
           />
         </div>

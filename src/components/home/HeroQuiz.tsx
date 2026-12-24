@@ -5,7 +5,7 @@ import { Text, cn } from "@/design-system";
 import { TastePhoto } from "@/components/taste/TastePhoto";
 import { tasteQuestions } from "@/data/taste/quiz";
 import { photos, type PhotoId } from "@/data/taste/imagery";
-import { answersOf, completeProfile, emptyProfile, loadQuizDraft, saveQuizDraft, withAnswers, withSkipped, type TasteProfile } from "@/lib/taste-profile";
+import { answersOf, completeProfile, emptyProfile, loadQuizDraft, saveQuizDraft, withAnswers, type TasteProfile } from "@/lib/taste-profile";
 import { track } from "@/lib/analytics";
 
 const ADVANCE_MS = 380;
@@ -319,19 +319,11 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
     if (nextIdx !== previewIdx) selectVibe(nextIdx);
   };
 
-  const skip = () => {
-    if (picked) return;
-    track("quiz_skip", { question: q.dimension, step: step + 1, from: "hero" });
-    go(withSkipped(profile, q.dimension));
-  };
-
   const back = () => {
     if (picked || step === 0) return;
     setStep(step - 1);
     saveQuizDraft({ profile, step: step - 1, editing: false });
   };
-
-  const corner = "flex min-h-11 items-center text-small text-ink-soft underline-offset-4 hover:text-ink hover:underline md:text-on-image/90 md:hover:text-on-image";
 
   return (
     <section
@@ -365,21 +357,15 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
           ))}
           <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-night/35 via-night/25 to-night/55 max-md:hidden" />
 
-          <div className="absolute inset-x-0 top-2 flex items-center justify-between md:inset-x-6">
-            <Text variant="small" tone="inherit" className="tabular-nums text-ink-soft md:text-on-image/90" aria-live="polite">
-              {step + 1} / {tasteQuestions.length}
-            </Text>
-            <div className="flex items-center gap-5">
-              {step > 0 && (
-                <button type="button" onClick={back} className={corner}>
-                  Back
-                </button>
-              )}
-              <button type="button" onClick={skip} className={corner}>
-                Skip
-              </button>
-            </div>
-          </div>
+          {step > 0 && (
+            <button
+              type="button"
+              onClick={back}
+              className="absolute left-0 top-2 flex min-h-11 items-center text-small text-ink-soft underline-offset-4 hover:text-ink hover:underline md:left-6 md:text-on-image/90 md:hover:text-on-image"
+            >
+              Back
+            </button>
+          )}
 
           <div key={q.dimension} className="flex w-full flex-col items-center">
             <Text as="h2" variant="display" tone="inherit" balance className="max-w-3xl">
@@ -419,7 +405,7 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
                     />
                     <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-night/80 via-night/25 to-transparent" />
                     <span className="relative flex items-end justify-between gap-2">
-                      <span className="text-small font-semibold leading-tight text-on-image">{c.label}</span>
+                      <span className="text-small font-medium leading-tight text-on-image">{c.label}</span>
                       <ArrowRight
                         aria-hidden
                         className={cn(
@@ -473,7 +459,7 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
                         if (previewIdx !== idx) selectVibe(idx);
                       }}
                       className={cn(
-                        "group relative inline-flex h-11 shrink-0 snap-start cursor-pointer items-center gap-2.5 overflow-hidden whitespace-nowrap pl-1.5 pr-4 text-small font-bold outline-none transition-[background-color,color,opacity,transform] duration-base ease-ds-out active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-night",
+                        "group relative inline-flex h-11 shrink-0 snap-start cursor-pointer items-center gap-2.5 overflow-hidden whitespace-nowrap pl-1.5 pr-4 text-small font-medium outline-none transition-[background-color,color,opacity,transform] duration-base ease-ds-out active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-night",
                         centered || on ? "scale-100 bg-[#121212] text-white opacity-100" : "scale-[0.94] bg-[#f0eeeb]/95 text-[#121212] opacity-85 hover:opacity-100",
                         picked && !on && "opacity-40"
                       )}
@@ -507,12 +493,12 @@ const HeroQuiz = ({ searching, children }: { searching: boolean; children: React
                 })}
               </div>
               <Text variant="caption" tone="inherit" className="mt-3 text-on-image/80" aria-live="polite">
-                Swipe or click to feel each vibe · select active to choose
+                Press the highlighted answer to choose it
               </Text>
             </div>
           </div>
 
-          <div role="progressbar" aria-valuemin={1} aria-valuemax={tasteQuestions.length} aria-valuenow={step + 1} className="mt-6 flex items-center gap-1.5 md:mt-10">
+          <div role="progressbar" aria-label="Question" aria-valuemin={1} aria-valuemax={tasteQuestions.length} aria-valuenow={step + 1} className="mt-6 flex items-center gap-1.5 md:mt-10">
             {tasteQuestions.map((_, i) => (
               <span key={i} className={cn("h-px w-6 transition-colors duration-slow", i <= step ? "bg-ink md:bg-on-image" : "bg-ink/20 md:bg-on-image/40")} />
             ))}

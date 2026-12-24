@@ -5,6 +5,8 @@ import { extendTailwindMerge } from "tailwind-merge";
 // and silently removed when combined with `text-ink`.
 const twMerge = extendTailwindMerge({
   extend: {
+    // Our spacing names, so a later `mb-8` replaces `mb-stack` and `py-section` replaces `py-4`.
+    theme: { spacing: ["gutter", "section", "block", "stack"] },
     classGroups: {
       "font-size": [{ text: ["display-xl", "display", "headline", "menu", "lead", "title", "body", "small", "caption", "micro", "nav", "banner"] }],
       "max-w": [{ "max-w": ["container"] }],

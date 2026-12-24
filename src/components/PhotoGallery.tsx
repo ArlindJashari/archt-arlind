@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Grid2x2, Pause, Play, X } from "lucide-react";
-import { Button } from "@/design-system";
+import { Button, lockScroll } from "@/design-system";
 
 const SLIDE_MS = 2000;
 
@@ -86,12 +86,11 @@ const PhotoGallery = ({ photos, name, note }: PhotoGalleryProps) => {
         setPlaying((p) => !p);
       }
     };
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prevOverflow;
+      unlock();
     };
   }, [isOpen, step]);
 

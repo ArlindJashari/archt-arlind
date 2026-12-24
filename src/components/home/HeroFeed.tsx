@@ -49,7 +49,7 @@ export const HeroFeed = ({ vibes }: { vibes: HeroVibe[] }) => (
                   <span className="block aspect-square overflow-hidden bg-canvas-sunk">
                     <img src={villa.image} alt="" className="size-full object-cover" loading={i < 2 ? "eager" : "lazy"} />
                   </span>
-                  <span className="mt-3 block truncate text-body font-semibold">{villa.name}</span>
+                  <span className="mt-3 block truncate text-body font-medium">{villa.name}</span>
                   <span className="block truncate text-small text-ink-soft">
                     {villa.location}, {villa.country}
                   </span>

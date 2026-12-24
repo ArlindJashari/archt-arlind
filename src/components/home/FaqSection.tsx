@@ -1,29 +1,28 @@
 import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { Button, Text, cn } from "@/design-system";
-import { Board, r } from "./board";
+import { Button, Container, Section, SectionHeader, Text, cn } from "@/design-system";
 
 const faqs = [
   {
     q: "How do you choose the villas?",
-    a: "Every villa is visited in person and assessed against five criteria: architecture, design language, atmosphere, spatial experience and hospitality. Only homes that meet all five join the collection.",
+    a: "We visit each one and check it against five criteria: architecture, design language, atmosphere, spatial experience and hospitality. A house has to meet all five to join the collection.",
   },
   {
     q: "What is included with a stay?",
-    a: "Each villa's page lists what the house includes, from its pool to its kitchen. If something matters to you, ask us before you book: we check it with the house and reply within 24 hours.",
+    a: "It depends on the house, so each villa's page has its own list. If you need something in particular, ask before you book. We'll check with the house and reply within 24 hours.",
   },
   {
     q: "How does the taste quiz work?",
-    a: "Twelve images, about two minutes. Your choices build a profile of your architectural taste, which we use to suggest villas that fit it.",
+    a: "You answer seven questions, most of them by picking photos. It takes about two minutes. We use your answers to suggest villas you'll probably like.",
   },
   {
     q: "Are the villas suitable for families?",
-    a: "Many are. Look for the Family Sanctuary taste, or tell us who's travelling and we'll suggest homes with the right space.",
+    a: "Many are. Look under Family Sanctuary, or tell us who's coming and we'll suggest houses with enough room.",
   },
   {
     q: "How do I book or check availability?",
-    a: "Send an enquiry from any villa or from the Plan My Stay page. Our team replies within 24 hours with availability and next steps.",
+    a: "Send us your dates from any villa's page, or from Plan my stay. We'll tell you within 24 hours whether the house is free and what happens next.",
   },
 ];
 
@@ -36,18 +35,21 @@ const FaqRow = ({ q, a, open, onToggle }: { q: string; a: string; open: boolean;
         aria-expanded={open}
         aria-controls={id}
         onClick={onToggle}
-        className="flex w-full items-center justify-between text-left font-medium focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
-        style={{ padding: `${r(24)} ${r(24)} ${open ? r(10) : r(24)}`, gap: r(16), fontSize: r(18), lineHeight: 1.3, letterSpacing: "-0.03em", transition: "padding var(--ds-dur-base) var(--ds-ease-out)" }}
+        className={cn(
+          "flex w-full items-center justify-between gap-4 px-6 pt-5 text-left text-body font-medium transition-[padding] duration-base ease-ds-out max-sm:px-4",
+          "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink",
+          open ? "pb-2" : "pb-5"
+        )}
       >
         {q}
-        <ArrowDown aria-hidden className={cn("shrink-0 transition-transform duration-base ease-ds-out", open && "rotate-180")} style={{ width: r(16), height: r(16) }} />
+        <ArrowDown aria-hidden className={cn("size-4 shrink-0 transition-transform duration-base ease-ds-out", open && "rotate-180")} />
       </button>
       {/* grid-rows 0fr -> 1fr animates the height without measuring it */}
       <div id={id} role="region" className={cn("grid transition-[grid-template-rows] duration-base ease-ds-out", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
         <div className="overflow-hidden">
-          <p className="text-ink-soft" style={{ padding: `0 ${r(24)} ${r(22)}`, fontSize: r(15), lineHeight: 1.45, maxWidth: r(860) }}>
+          <Text tone="soft" className="px-6 pb-5 max-sm:px-4">
             {a}
-          </p>
+          </Text>
         </div>
       </div>
     </div>
@@ -59,34 +61,29 @@ const FaqSection = () => {
   const [open, setOpen] = useState<number | null>(null);
 
   return (
-    <Board>
-      <div className="mx-auto flex flex-col items-center text-center" style={{ maxWidth: r(860) }}>
-        <span className="inline-flex items-center bg-canvas-sunk font-medium" style={{ height: r(34), padding: `0 ${r(16)}`, fontSize: r(14), letterSpacing: "-0.03em" }}>
-          FAQ
-        </span>
-        <h2 className="mt-[calc(24*var(--r))] text-balance text-[length:calc(34*var(--r))] font-normal min-[1200px]:text-[length:calc(42*var(--r))]" style={{ lineHeight: 1.1 }}>
-          Everything you need to know before you book — <span className="text-ink-soft">from our villas to your arrival.</span>
-        </h2>
+    <Section>
+      <Container className="flex max-w-4xl flex-col">
+        <SectionHeader align="center" label="FAQ" title="Questions people ask before they book" />
 
-        <div className="flex w-full flex-col text-left" style={{ gap: r(8), marginTop: r(42) }}>
+        <div className="flex flex-col gap-2">
           {faqs.map((f, i) => (
             <FaqRow key={f.q} q={f.q} a={f.a} open={open === i} onToggle={() => setOpen(open === i ? null : i)} />
           ))}
         </div>
 
-        <div className="flex flex-col items-center sm:flex-row" style={{ marginTop: r(32), gap: r(16) }}>
+        <div className="mt-stack flex flex-col items-center justify-center gap-4 text-center sm:flex-row">
           <Text variant="body" tone="soft">
-            Didn't find your answer? Our team replies within 24 hours.
+            Something else? We reply within 24 hours.
           </Text>
-          <Button asChild shape="pill" variant="outline">
+          <Button asChild variant="outline">
             <Link to="/contact">
               Ask us
               <ArrowUpRight className="size-4" />
             </Link>
           </Button>
         </div>
-      </div>
-    </Board>
+      </Container>
+    </Section>
   );
 };
 

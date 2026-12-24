@@ -49,7 +49,7 @@ const CLEAR_VALUE = "__ds_select_clear__";
 
 /**
  * Custom Soho-styled select built on Radix Select: square corners, hairline border, warm canvas menu,
- * pale-stone hover highlight and full keyboard accessibility — never OS-native dropdown chrome.
+ * pale-stone hover highlight and full keyboard accessibility, never OS-native dropdown chrome.
  */
 export const SelectField = forwardRef<HTMLButtonElement, SelectFieldProps>(
   (

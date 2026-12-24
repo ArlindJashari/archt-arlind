@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 import { cn } from "../cn";
 
-const chip = cva("inline-flex items-center gap-1.5 whitespace-nowrap font-semibold rounded-chip", {
+const chip = cva("inline-flex items-center gap-1.5 whitespace-nowrap font-medium rounded-chip", {
   variants: {
     variant: {
       solid: "bg-ink text-canvas",

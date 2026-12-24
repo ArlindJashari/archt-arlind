@@ -113,9 +113,9 @@ const exceptionRadii = [
 
 const typeScale = [
   { variant: "display-xl", family: "Cardo 400", spec: "clamp(44px → 100px) · 1.1 leading", sample: "Architecture worth travelling for", use: "Large statement heroes, 404" },
-  { variant: "display", family: "Cardo 400", spec: "clamp(28px → 56px) · 1.25 leading", sample: "Stay somewhere that feels like you", use: "Editorial split CTAs, feature banners (tops out at 56px)" },
-  { variant: "headline", family: "Cardo 400", spec: "clamp(28px → 48px) · 1.25 leading", sample: "Closest to your taste", use: "PageHeader titles, section headlines, villa names" },
-  { variant: "lead", family: "Cardo 400", spec: "clamp(22px → 28px) · 1.3 leading", sample: "Every villa, chosen in person.", use: "ListingHeader titles, centered villa statements" },
+  { variant: "display", family: "Cardo 400", spec: "clamp(28px → 56px) · 1.25 leading", sample: "Stay somewhere that feels like you", use: "The title of every inner page, villa names, feature banners (tops out at 56px)" },
+  { variant: "headline", family: "Cardo 400", spec: "clamp(24px → 40px) · 1.25 leading", sample: "Closest to your taste", use: "Every section title, and the title of a listing page" },
+  { variant: "lead", family: "Cardo 400", spec: "clamp(22px → 28px) · 1.3 leading", sample: "Every villa, chosen in person.", use: "Centered villa statements" },
   { variant: "title", family: "Cardo 400", spec: "20px · 1.3 leading", sample: "Villas with a similar soul", use: "PhotoRow headings, subsections, FeedItem titles" },
   { variant: "body", family: "Hanken Grotesk 400", spec: "16px · 1.55 leading", sample: "A curated portfolio of architectural villas, visited in person and chosen for their design and atmosphere.", use: "Running copy, mobile inputs (16px avoids iOS zoom)", tone: "soft" as const },
   { variant: "nav", family: "Hanken Grotesk 400", spec: "16px · 1.35 leading", sample: "Collections · Our Philosophy · Journal · Plan my stay", use: "Desktop Navbar links" },
@@ -390,7 +390,9 @@ const DesignSystem = () => {
               <Title className="mb-3">Layout &amp; Chrome</Title>
               <ul className="space-y-2 text-small text-ink-soft">
                 <li><b className="font-medium text-ink">px-gutter</b> 24px desktop · 16px phone</li>
-                <li><b className="font-medium text-ink">py-section</b> 64–140px fluid · 40px phone</li>
+                <li><b className="font-medium text-ink">py-section</b> 80px desktop · 64px tablet · 40px phone</li>
+                <li><b className="font-medium text-ink">gap-block</b> 64px desktop · 48px tablet · 40px phone</li>
+                <li><b className="font-medium text-ink">mb-stack</b> 40px desktop · 32px tablet · 24px phone</li>
                 <li><b className="font-medium text-ink">--ds-strip-h</b> 40px lg+ · 0px compact</li>
                 <li><b className="font-medium text-ink">--ds-nav-h</b> 108px lg+ · 52px compact</li>
                 <li><b className="font-medium text-ink">ListingGrid</b> 4 col lg · 3 md · 2 phone · 12px gap</li>
@@ -436,7 +438,7 @@ const DesignSystem = () => {
           <div className="border border-ink/15 bg-canvas p-6">
             <Eyebrow className="mb-3">Interface Sans</Eyebrow>
             <p className="font-sans text-headline">Hanken Grotesk</p>
-            <Caption className="mt-2">Weights 300–600. Used for body, nav, small, caption, banner, micro, buttons, inputs and metadata.</Caption>
+            <Caption className="mt-2">Weights 400 and 500 only. Used for body, nav, small, caption, banner, micro, buttons, inputs and metadata.</Caption>
           </div>
           <div className="border border-ink/15 bg-canvas p-6">
             <Eyebrow className="mb-3">Editorial Note</Eyebrow>
@@ -449,12 +451,12 @@ const DesignSystem = () => {
           {typeScale.map((t) => (
             <div key={t.variant} className="grid gap-3 py-5 md:grid-cols-[16rem_1fr] md:items-baseline md:gap-8">
               <div>
-                <p className="text-small font-semibold">text-{t.variant}</p>
+                <p className="text-small font-medium">text-{t.variant}</p>
                 <p className="text-caption text-ink-soft">{t.family} · {t.spec}</p>
                 <Caption className="mt-1">{t.use}</Caption>
               </div>
               {t.variant === "nav" || t.variant === "banner" ? (
-                <p className={cn(t.variant === "nav" ? "text-nav" : "text-banner font-light")}>{t.sample}</p>
+                <p className={cn(t.variant === "nav" ? "text-nav" : "text-banner font-normal")}>{t.sample}</p>
               ) : (
                 <Text variant={t.variant} tone={"tone" in t ? t.tone : undefined} as="p" balance={t.variant === "display-xl"}>
                   {t.sample}
@@ -527,7 +529,7 @@ const DesignSystem = () => {
               <Field label="Name" hint="As it appears on your booking.">
                 {(p) => <TextField placeholder="Your name" {...p} />}
               </Field>
-              <Field label="Taste preference" hint="Custom Soho dropdown — no native OS menu.">
+              <Field label="Taste preference" hint="Custom Soho dropdown, no native OS menu.">
                 {(p) => (
                   <SelectField
                     value={selectedTaste}
@@ -881,10 +883,10 @@ const DesignSystem = () => {
           <table className="w-full border-collapse text-left text-small">
             <thead>
               <tr className="border-b border-ink/15 bg-canvas-sunk text-caption uppercase tracking-eyebrow text-ink-soft">
-                <th className="px-4 py-3 font-semibold">Route</th>
-                <th className="px-4 py-3 font-semibold">Page</th>
-                <th className="px-4 py-3 font-semibold">Chrome</th>
-                <th className="px-4 py-3 font-semibold">Design-system composition</th>
+                <th className="px-4 py-3 font-medium">Route</th>
+                <th className="px-4 py-3 font-medium">Page</th>
+                <th className="px-4 py-3 font-medium">Chrome</th>
+                <th className="px-4 py-3 font-medium">Design-system composition</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-ink/10">
@@ -927,7 +929,7 @@ const DesignSystem = () => {
         <div className="grid gap-x-12 gap-y-8 md:grid-cols-2">
           {[
             [
-              "1. Tokens only — zero raw values",
+              "1. Tokens only, zero raw values",
               "Never write hex codes, arbitrary font sizes (text-[13px]), ad-hoc borders, or custom shadows. Always use semantic tokens (bg-canvas, bg-canvas-sunk, text-ink, border-ink/15, shadow-float).",
             ],
             [
@@ -939,7 +941,7 @@ const DesignSystem = () => {
               "Frames, photos, cards, buttons, inputs, select dropdowns, Filter & Sort sheets and chips are strictly square (0px). Only avatars, pagination dots and the hero search pill use full rounding.",
             ],
             [
-              "4. Custom Soho controls — never OS-native chrome",
+              "4. Custom Soho controls, never OS-native chrome",
               "Always use SelectField (Radix Soho dropdown), TextField, TextArea, Field and Button from @/design-system. Never render raw <select> menus or unstyled shadcn defaults.",
             ],
             [

@@ -1,4 +1,4 @@
-# Archtaste Design System (v2 — Soho Editorial)
+# Archtaste Design System (v2: Soho Editorial)
 
 Live interactive reference: run the app and open `/design-system`.
 
@@ -49,22 +49,22 @@ Opacity modifiers work on every Tailwind colour token (`border-ink/15`, `bg-canv
 ### Typography
 
 - **Cardo (`font-serif`)**: Weight `400` only, normal tracking (`0`). Automatically applied by `Text` heading variants (`display-xl`, `display`, `headline`, `lead`, `menu`, `title`) and `h1–h3` in `index.css`.
-- **Hanken Grotesk (`font-sans`)**: Weights `300–600`. All body copy, navigation, controls, labels, captions and eyebrows.
+- **Hanken Grotesk (`font-sans`)**: Two weights only: `400` to read, `500` for names, labels, buttons and the selected state. Never `font-light`, `font-semibold` or `font-bold`.
 - **Caveat (`font-hand`)**: Strictly for `HandNote` annotations on `/philosophy`.
 
 | Role (`text-*`) | Font | Size & Leading | Default Weight | Usage |
 | --- | --- | --- | --- | --- |
 | `display-xl` | Cardo | `clamp(2.75rem, 0.8rem + 5.4vw, 6.25rem)` · `1.1` | 400 | Statement heroes, 404 |
-| `display` | Cardo | `clamp(1.75rem, 0.6rem + 3.4vw, 3.5rem)` · `1.25` | 400 | Split CTAs, feature banners (tops out at 56px) |
-| `headline` | Cardo | `clamp(1.75rem, 1rem + 2.2vw, 3rem)` · `1.25` | 400 | `PageHeader`, section titles, villa names |
-| `lead` | Cardo | `clamp(1.375rem, 1rem + 1vw, 1.75rem)` · `1.3` | 400 | `ListingHeader`, centered statements |
+| `display` | Cardo | `clamp(1.75rem, 0.6rem + 3.4vw, 3.5rem)` · `1.25` | 400 | The `h1` of every inner page (`PageHeader`, villa name, taste profile), feature banners (tops out at 56px) |
+| `headline` | Cardo | `clamp(1.5rem, 1.125rem + 1.53vw, 2.5rem)` · `1.25` | 400 | Every section title (`h2`), and the `h1` of listing pages (Collections, Journal) |
+| `lead` | Cardo | `clamp(1.375rem, 1rem + 1vw, 1.75rem)` · `1.3` | 400 | Centered statements (villa page) |
 | `title` | Cardo | `1.25rem` (20px) · `1.3` | 400 | `PhotoRow` titles, subsections, `FeedItem` titles |
 | `body` | Hanken Grotesk | `1rem` (16px) · `1.55` | 400 | Running copy, mobile form inputs |
 | `nav` | Hanken Grotesk | `1rem` (16px) · `1.35` | 400 | Desktop `Navbar` links |
-| `small` | Hanken Grotesk | `0.875rem` (14px) · `1.3` | 400–600 | Card names, desktop inputs, buttons, filter chips |
+| `small` | Hanken Grotesk | `0.875rem` (14px) · `1.3` | 400, 500 | Card names, desktop inputs, buttons, filter chips |
 | `caption` | Hanken Grotesk | `0.75rem` (12px) · `1.45` | 400 | Metadata, field hints & errors |
-| `banner` | Hanken Grotesk | `0.75rem` (12px) · `1.4` | 300 | Top announcement strip |
-| `micro` | Hanken Grotesk | `0.6875rem` (11px) · `1.2` (`+0.02em`) | 600 | `Eyebrow` (with `uppercase tracking-eyebrow`), badges, `BottomNav` |
+| `banner` | Hanken Grotesk | `0.75rem` (12px) · `1.4` | 400 | Top announcement strip |
+| `micro` | Hanken Grotesk | `0.6875rem` (11px) · `1.2` (`+0.02em`) | 500 | `Eyebrow` (with `uppercase tracking-eyebrow`), badges, `BottomNav` |
 
 ### Shape & Radius
 
@@ -73,10 +73,20 @@ Opacity modifiers work on every Tailwind colour token (`border-ink/15`, `bg-canv
 
 ### Layout, Chrome, Elevation & Motion
 
-- **Padding & rhythm**: `px-gutter` (`24px` desktop, `16px` phone), `py-section` (`clamp(64px, 9vw, 140px)` desktop, `40px` phone), `max-w-container` (`none`, full-bleed with gutters).
+- **Gutter**: `px-gutter` (`24px`, `16px` phone), `max-w-container` (`none`, full-bleed with gutters).
+- **Vertical rhythm**: three steps, on an 8px grid. Never set a section's padding or a header's margin by hand.
+
+  | Utility | Desktop (`lg+`) | Tablet | Phone | Use |
+  | --- | --- | --- | --- | --- |
+  | `py-section` | `80px` | `64px` | `40px` | Above and below every section (`Section` sets it) |
+  | `gap-block`, `mt-block` | `64px` | `48px` | `40px` | Between two groups inside one section |
+  | `mb-stack` | `40px` | `32px` | `24px` | From a header to its content (`SectionHeader`, `PageHeader` set it) |
+
+  Smaller gaps come from Tailwind: title to lead `mt-4`, copy to buttons `mt-6`, tiles `gap-3`, form fields `gap-6`.
 - **Header measures**: `--ds-strip-h` (`40px` on `lg+`, `0px` below `lg`); `--ds-nav-h` (`108px` on `lg+`, `52px` on compact).
 - **Elevation**: Flat by default. `shadow-float` is the only shadow (open `SelectField` menu, Sonner toasts, story card preview).
 - **Motion**: `duration-fast` (`150ms`), `duration-base` (`300ms`), `duration-slow` (`500ms`), `ease-ds-out`, `ease-ds-in`, `animate-ds-rise`, `animate-ds-pop`, `animate-ds-drift`, plus site-wide `ScrollMotion` (Lenis smooth scroll + `.ds-reveal`; add `data-lenis-prevent` on scrollable overlays/menus).
+- **Holding the page still**: overlays call `lockScroll()` and the function it returns to let go. Never set `overflow` on `html` or `body` by hand, and never hold the page under a text field on a touch screen: it stays stuck once the keyboard closes.
 - **Layers**: `z-nav` (`50`), `z-overlay` (`60`), `z-toast` (`100`).
 
 ---
@@ -107,7 +117,7 @@ Wrap every inner page in `PageLayout` (`src/components/PageLayout.tsx`):
 | `Section`, `Container`, `Stage` | Vertical page bands & gutter container | `Section tone` (`canvas` / `sunk` / `deep`), `flush`; `Stage framed` |
 | `PageHeader` | Opening block for inner pages (back link, eyebrow, title, lead, meta) | `size` (`default` / `xl`), `align` (`start` / `center`) |
 | `ListingHeader` | Centered Soho listing opening (Collections, Journal) | `title`, `lead`, `quietTitle` |
-| `SectionHeader` | Title, lead, quiet link and optional right-side controls | `align`, `tone` (`ink` / `inverse`), `action`, `aside` |
+| `SectionHeader` | Title, lead, quiet link and optional right-side controls. `label` names the section beside the title, `rest` continues it in softer ink | `label`, `rest`, `align`, `tone` (`ink` / `inverse`), `action`, `aside` |
 
 ### Actions & Forms (Soho Style)
 | Component | Purpose | Key Props / Variants |
@@ -116,7 +126,7 @@ Wrap every inner page in `PageLayout` (`src/components/PageLayout.tsx`):
 | `TextLink` | Plain underlined editorial link | `to`, `onClick` |
 | `Field` | Accessible label + control + hint/error wrapper | `label`, `hint`, `error`, render-prop `children` |
 | `TextField`, `TextArea` | Square hairline text inputs (`h-11`, `border-ink/15`, `focus-visible:border-ink`) | Standard HTML attributes |
-| `SelectField` | Custom Soho Radix dropdown (0px square, `bg-canvas`, `bg-canvas-sunk` highlight, `Check` indicator, optional descriptions & clear row — never OS-native `<select>`) | `options` (`{ value, label, description?, disabled? }[]`), `value`, `onValueChange`, `placeholder`, `clearLabel` |
+| `SelectField` | Custom Soho Radix dropdown (0px square, `bg-canvas`, `bg-canvas-sunk` highlight, `Check` indicator, optional descriptions & clear row, never OS-native `<select>`) | `options` (`{ value, label, description?, disabled? }[]`), `value`, `onValueChange`, `placeholder`, `clearLabel` |
 | `InlineField` | Input + button inside one square hairline bar | `label`, `buttonLabel`, `loading` |
 | `Stepper` | Counted quantity selector (guests, bedrooms) | `label`, `hint`, `value`, `min`, `max`, `onChange` |
 
@@ -146,7 +156,7 @@ Wrap every inner page in `PageLayout` (`src/components/PageLayout.tsx`):
 | `TextSplit` | Two-column editorial split: copy left, square photo right | `title`, `media` |
 | `ImageFrame`, `usePhone`, `useCompact`, `ScrollMotion` | Photo wrapper, responsive breakpoint hooks (`< 640px`, `< 1024px`), site motion | |
 
-> **Legacy v1 components** still exported for compatibility (`SplitHero`, `MenuOverlay`, `DisplayInput`, `MediaTile`, `FeatureCard`, `LinkCard`, `LinkList`, `MenuButton`, `TornEdge`): do not use these on new pages—prefer the Soho primitives above.
+> **Legacy v1 components** still exported for compatibility (`SplitHero`, `MenuOverlay`, `DisplayInput`, `MediaTile`, `FeatureCard`, `LinkCard`, `LinkList`, `MenuButton`, `TornEdge`): do not use these on new pages, prefer the Soho primitives above.
 
 ---
 
@@ -174,6 +184,16 @@ Wrap every inner page in `PageLayout` (`src/components/PageLayout.tsx`):
 4. **Use `ListingGrid` + `ListingCard`** for catalogs and galleries, switching to `FeedItem` below `sm` via `usePhone()`.
 5. **Use `Field` + `TextField` / `SelectField` / `TextArea` + `Button`** for all forms, and `toast` from `sonner` for submission feedback.
 6. **Check light & dark mode** (`ThemeToggle`) and mobile (`< 640px`) before finishing.
+
+---
+
+## Copy
+
+- Plain words and specific facts: what the house has, where it is, who built it.
+- No em dashes. Use a full stop, a comma or a colon.
+- Sentence case for titles and buttons. Straight quotes.
+- Avoid "not X, but Y", three adjectives in a row, endings like "creating a sense of...", and words such as curated, seamless, nestled, vibrant, sanctuary, testament, effortless, unforgettable.
+- `lib/themes.ts` and `lib/company.ts` read the villa text to filter the collection. After editing a villa, check it still matches the same filters.
 
 ---
 

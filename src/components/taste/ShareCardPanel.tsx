@@ -103,7 +103,7 @@ export const ShareCardPanel = ({ profile, secondary, className }: ShareCardPanel
               type="button"
               aria-pressed={format === key}
               onClick={() => setFormat(key)}
-              className={cn("rounded-chip px-3 py-1.5 text-caption font-semibold transition-colors duration-base", format === key ? "bg-ink text-canvas" : "text-ink-soft hover:text-ink")}
+              className={cn("rounded-chip px-3 py-1.5 text-caption font-medium transition-colors duration-base", format === key ? "bg-ink text-canvas" : "text-ink-soft hover:text-ink")}
             >
               {label}
             </button>

@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "../cn";
+import { lockScroll } from "../lockScroll";
 import { Text } from "./Text";
 
 export interface DrawerProps {
@@ -26,12 +27,11 @@ export const Drawer = ({ open, onClose, title, children, footer, className }: Dr
     const opener = document.activeElement as HTMLElement | null;
     panel.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    const overflow = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = "hidden";
+    const unlock = lockScroll();
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.documentElement.style.overflow = overflow;
+      unlock();
       opener?.focus();
     };
   }, [open, onClose]);

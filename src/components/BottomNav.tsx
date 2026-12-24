@@ -30,7 +30,7 @@ const BottomNav = () => {
               <Link
                 to={to}
                 aria-current={active ? "page" : undefined}
-                className={cn("flex h-full flex-col items-center justify-center gap-1 text-micro transition-colors duration-fast", active ? "font-semibold text-ink" : "text-ink-subtle")}
+                className={cn("flex h-full flex-col items-center justify-center gap-1 text-micro transition-colors duration-fast", active ? "font-medium text-ink" : "font-normal text-ink-subtle")}
               >
                 <Icon aria-hidden className="size-4" strokeWidth={1.5} />
                 <span className="truncate">{label}</span>
@@ -42,13 +42,13 @@ const BottomNav = () => {
           <Link
             to="/sign-in"
             aria-current={accountActive ? "page" : undefined}
-            className={cn("flex h-full flex-col items-center justify-center gap-1 text-micro transition-colors duration-fast", accountActive ? "font-semibold text-ink" : "text-ink-subtle")}
+            className={cn("flex h-full flex-col items-center justify-center gap-1 text-micro transition-colors duration-fast", accountActive ? "font-medium text-ink" : "font-normal text-ink-subtle")}
           >
             {account ? (
               account.image ? (
                 <img src={account.image} alt="" className={cn("size-6 rounded-full object-cover", accountActive && "ring-1 ring-ink ring-offset-1 ring-offset-canvas")} />
               ) : (
-                <span aria-hidden className="flex size-6 items-center justify-center rounded-full bg-ink text-micro font-semibold text-canvas">
+                <span aria-hidden className="flex size-6 items-center justify-center rounded-full bg-ink text-micro font-medium text-canvas">
                   {account.name.trim().charAt(0).toUpperCase()}
                 </span>
               )

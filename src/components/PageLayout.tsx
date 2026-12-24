@@ -12,7 +12,8 @@ const PageLayout = ({ children, tabs, headerLeft, headerRow, chipsRow, desktopCh
   const { pathname } = useLocation();
   const bare = pathname.startsWith("/villa/");
   return (
-    <div className={cn("flex min-h-screen flex-col bg-canvas text-ink", desktopChipsRow ? "lg:[--ds-nav-h:133px]" : searchBar ? "lg:[--ds-nav-h:76px]" : "lg:[--ds-nav-h:68px]", !bare && "max-lg:pb-[calc(4rem+env(safe-area-inset-bottom))]", !bare && tabs && "max-lg:[--ds-nav-h:100px]", chipsRow && "max-lg:[--ds-nav-h:116px]")}>
+    <div className={cn(// The booking bar is fixed over the foot of a villa page: room for it goes under the footer.
+      "flex min-h-screen flex-col bg-canvas text-ink [html[data-booking-bar]_&]:pb-20", desktopChipsRow ? "lg:[--ds-nav-h:133px]" : searchBar ? "lg:[--ds-nav-h:76px]" : "lg:[--ds-nav-h:68px]", !bare && "max-lg:pb-[calc(4rem+env(safe-area-inset-bottom))]", !bare && tabs && "max-lg:[--ds-nav-h:100px]", chipsRow && "max-lg:[--ds-nav-h:116px]")}>
       <Navbar tabs={tabs} headerLeft={headerLeft} headerRow={headerRow} chipsRow={chipsRow} desktopChipsRow={desktopChipsRow} searchBar={searchBar} />
       <main className="relative z-10 flex-1 bg-canvas pt-[var(--ds-nav-h)]">
         {children}

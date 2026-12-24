@@ -4,24 +4,24 @@ import loneField from "@/assets/concierge-lone-field.jpg";
 import { Button, Container, PageHeader, Section, Text } from "@/design-system";
 
 const services = [
-  { title: "Private Chef", description: "From intimate dinners to multi-course celebrations, crafted by local culinary artisans." },
-  { title: "Airport Transfer", description: "Seamless arrivals and departures with private chauffeur service." },
-  { title: "Wellness & Spa", description: "In-villa treatments, spa access, and holistic wellness programs." },
-  { title: "Yoga & Mindfulness", description: "Private sessions in settings designed for inner peace." },
-  { title: "Local Cultural Access", description: "Private tours, artisan visits, and behind-the-scenes cultural experiences." },
-  { title: "Celebration Planning", description: "Birthdays, anniversaries, proposals — designed with precision and soul." },
-  { title: "Family Services", description: "Childcare, family activities, and flexible scheduling for all ages." },
-  { title: "Boat & Excursions", description: "Private sailing, island hopping, and curated day trips." },
+  { title: "Private chef", description: "A local chef cooks at the house, for two people or for a party." },
+  { title: "Airport transfer", description: "A driver takes you to the house and back to the airport." },
+  { title: "Wellness and spa", description: "Treatments at the villa, or a booking at a spa nearby." },
+  { title: "Yoga", description: "Private classes at the house." },
+  { title: "Local culture", description: "Private tours and visits to local makers." },
+  { title: "Celebrations", description: "Birthdays, anniversaries and proposals." },
+  { title: "Families", description: "Childcare and things to do with children." },
+  { title: "Boats and day trips", description: "Sailing, island hopping and day trips." },
 ];
 
 const ConciergePage = () => (
   <PageLayout>
-    <Section className="pb-0 md:pb-0">
+    <Section className="pb-0">
       <Container>
         <PageHeader
           eyebrow="Concierge"
-          title="From the perfect villa to the perfect stay"
-          lead="Every archtaste stay comes with a dedicated concierge who knows the villa, the region, and the art of tailoring. We don't just arrange — we design your experience."
+          title="Help with the rest of your stay"
+          lead="Every archtaste stay comes with a concierge who knows the villa and the area. Tell them what you need."
         />
         {/* Cropped low enough to keep the figure and the horizon in the wide frame. */}
         <img src={loneField} alt="A lone figure standing in a vast field of grass under a pale sky" className="aspect-[21/9] w-full rounded-tile object-cover" style={{ objectPosition: "50% 62%" }} width={1920} height={800} />
@@ -30,9 +30,9 @@ const ConciergePage = () => (
 
     <Section>
       <Container>
-        <div className="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-x-3 gap-y-stack md:grid-cols-2 lg:grid-cols-4">
           {services.map((service) => (
-            <div key={service.title} className="border-t border-ink/10 pt-6">
+            <div key={service.title} className="border-t border-ink/10 pt-4">
               <Text variant="title" as="h3">
                 {service.title}
               </Text>
@@ -43,9 +43,9 @@ const ConciergePage = () => (
           ))}
         </div>
 
-        <div className="mt-20 text-center">
+        <div className="mt-block text-center">
           <Button asChild size="lg">
-            <Link to="/contact">Plan My Stay</Link>
+            <Link to="/contact">Plan my stay</Link>
           </Button>
         </div>
       </Container>

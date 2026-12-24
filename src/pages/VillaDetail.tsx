@@ -46,7 +46,7 @@ const VillaDetail = () => {
       <PageLayout>
         <Section>
           <Container className="text-center">
-            <PageHeader align="center" title="Villa not found" className="mb-8" />
+            <PageHeader align="center" title="Villa not found" />
             <Button asChild variant="outline">
               <Link to="/collections">Back to collections</Link>
             </Button>
@@ -125,11 +125,11 @@ const VillaDetail = () => {
           </>
         }
       >
-        {villa.name} is more than a house to stay in — it's {lowerFirst(villa.feelsLike).replace(/\.$/, "")}.
+        {villa.feelsLike}
       </Statement>
 
       {offer && (
-        <Text variant="small" className="mx-auto mb-12 max-w-2xl border-y border-ink/15 px-gutter py-4 text-center">
+        <Text variant="small" className="mx-auto mb-section max-w-2xl border-y border-ink/15 px-gutter py-4 text-center">
           −{Math.round(OFF_SEASON_DISCOUNT * 100)}% off-season. In {offer.month}, the house's quiet season: from €{offer.price.toLocaleString()} a week instead of €{villa.priceFrom!.toLocaleString()}.
         </Text>
       )}
@@ -149,9 +149,9 @@ const VillaDetail = () => {
 
       {gallery.length > 1 && <PhotoRow title={`Inside ${villa.name}`} items={all.map((p, i) => ({ id: p.src, image: p.src, name: p.caption, onClick: () => open(all, i) }))} />}
 
-      <Text variant="small" className="mx-auto max-w-4xl px-gutter pt-12 text-center md:pt-20">
+      <Text variant="small" className="mx-auto max-w-4xl px-gutter pt-section text-center">
         {included.map(upperFirst).join(" · ")}
-        <span className="mt-4 block text-ink-soft">Visited and chosen in person by our curators, who know the house well and answer your questions within 24 hours.</span>
+        <span className="mt-4 block text-ink-soft">We visited this house before we listed it. Ask us anything about it and we reply within 24 hours.</span>
       </Text>
 
       <Trio photos={[2, 3, 4].map(shot).filter((src, i, list) => list.indexOf(src) === i)} onOpen={show} />
@@ -161,18 +161,20 @@ const VillaDetail = () => {
       {kindred.length > 0 &&
         (phone ? (
           <Section>
-            <Container className="flex flex-col gap-6">
-              <Text as="h2" variant="title">
-                Villas with a similar soul
+            <Container>
+              <Text as="h2" variant="headline" className="mb-stack">
+                Similar villas
               </Text>
+              <div className="flex flex-col gap-6">
               {kindred.map((v) => (
                 <VillaFeedItem key={v.id} villa={v} />
               ))}
+              </div>
             </Container>
           </Section>
         ) : (
           <PhotoRow
-            title="Villas with a similar soul"
+            title="Similar villas"
             aside={
               <Link to={`/collections?taste=${encodeURIComponent(villa.archetype)}`} className="mr-4 text-small underline-offset-4 hover:underline">
                 Explore all
@@ -188,8 +190,6 @@ const VillaDetail = () => {
         </Text>
       )}
 
-      {/* Room for the booking bar at the end of the page. */}
-      <div aria-hidden className="h-20" />
       <BookingBar villa={villa} state={stayState} />
 
       <Lightbox photos={viewing?.set ?? []} index={viewing?.index ?? null} onIndex={(index) => setViewing((v) => (v && index !== null ? { ...v, index } : null))} label={villa.name} />
