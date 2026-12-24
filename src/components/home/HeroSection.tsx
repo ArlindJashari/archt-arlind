@@ -133,7 +133,7 @@ const HeroSection = () => {
     // the smooth scroll and carry the page down to the sections below).
     const hold = (e: Event) => {
       const target = e.target as HTMLElement;
-      if (target.closest?.("#hero-search-panel [role=listbox]")) return;
+      if (target.closest?.("#hero-search-panel [role=listbox], [data-hero-search] textarea")) return;
       if (target.closest?.("[data-hero-vibes]") && (!(e instanceof WheelEvent) || Math.abs(e.deltaX) > Math.abs(e.deltaY))) return;
       e.preventDefault();
       e.stopPropagation();
@@ -330,7 +330,9 @@ const HeroSection = () => {
             data-hero-search
             onSubmit={handleSubmit}
             className={cn(
-              "relative flex min-h-11 w-full animate-fade-in cursor-text items-center gap-2 rounded-pill border bg-white py-1 pl-4 pr-1 text-black transition-colors duration-base",
+              "relative flex min-h-11 w-full animate-fade-in cursor-text items-end gap-2 rounded-3xl border bg-white py-1 pl-4 pr-1 text-black transition-colors duration-base",
+              // One line high it is a pill; as the text wraps its corners stay as they were (24px), clear of the words,
+              // and the buttons keep to the last line, as in any message field.
               // White in both themes (it lies on a photograph), a hairline that darkens when it is open.
               panelOpen ? "border-black" : "border-black/15 hover:border-black/40"
             )}
@@ -342,18 +344,19 @@ const HeroSection = () => {
             style={{ animationDelay: "0.1s", containerType: "inline-size" }}
           >
             <div
-              className={cn("relative font-light min-w-0 flex-1 !text-[14px] max-lg:!text-[16px] !font-normal !tracking-normal", !query ? "!h-6" : "")}
+              className={cn("relative font-light min-w-0 flex-1 !text-[14px] max-lg:!text-[16px] !font-normal !tracking-normal", query ? "mb-0.5" : "!h-6 self-center")}
               // Sized for the longest prompt; a long line written in shrinks with its length, then wraps. (On phones the
               // pill's own 16px text, which is also what keeps iOS from zooming in on focus.)
               style={lineStyle(Math.max(longestPrompt, query.length + 6))}
             >
-              <div className={cn("flex justify-start", query ? "items-center" : "absolute inset-0 items-center")}>
+              <div className={cn("flex justify-start", query ? "items-end" : "absolute inset-0 items-center")}>
                 {/* Empty: the line spans the width. Typing: it shrinks to the text (wrapping when long), the buttons right after
                     it. On phones the text takes the full width, kept clear of the × in its corner; the keyboard's Search key
                     and "Show N villas" (pinned to the bottom of the screen) do the searching. */}
-                <span className={`relative inline-grid min-w-0 ${query ? "min-w-0 flex-1" : "w-full"}`}>
-                  {/* An invisible copy of the text sizes the field, so it grows a line at a time as the text wraps. */}
-                  <span aria-hidden="true" className="invisible col-start-1 row-start-1 whitespace-pre-wrap pr-[0.08em] text-left [overflow-wrap:anywhere]" style={{ lineHeight: 1.15 }}>
+                <span className={`relative inline-grid min-w-0 ${query ? "flex-1 self-center py-1" : "w-full"}`}>
+                  {/* An invisible copy of the text sizes the field, so it grows a line at a time as the text wraps,
+                      up to four; a longer text scrolls inside it. */}
+                  <span aria-hidden="true" className="invisible col-start-1 row-start-1 max-h-[4.6em] overflow-hidden whitespace-pre-wrap pr-[0.08em] text-left [overflow-wrap:anywhere]" style={{ lineHeight: 1.15 }}>
                     {query || " "}
                   </span>
                   <textarea
@@ -380,7 +383,7 @@ const HeroSection = () => {
                     aria-label="Find a villa by architectural taste. Describe the stay you're looking for"
                     enterKeyHint="search"
                     autoComplete="off"
-                    className="col-start-1 row-start-1 block w-full resize-none overflow-hidden border-0 bg-transparent p-0 pr-[0.08em] text-left outline-none text-[#000000] [overflow-wrap:anywhere] cursor-text"
+                    className="col-start-1 row-start-1 no-scrollbar block max-h-[4.6em] w-full resize-none overflow-y-auto overflow-x-hidden border-0 bg-transparent p-0 pr-[0.08em] text-left outline-none text-[#000000] [overflow-wrap:anywhere] cursor-text"
                     style={{ font: "inherit", letterSpacing: "inherit", lineHeight: 1.15, caretColor: query ? undefined : "transparent" }}
                   />
                 </span>
@@ -432,7 +435,7 @@ const HeroSection = () => {
             </div>
             {/* Phones: with the search open and nothing written, the field's X closes it. */}
             {panelOpen && !query && (
-              <button type="button" onClick={clearSearch} aria-label="Close search" className="flex size-8 shrink-0 items-center justify-center text-black/60">
+              <button type="button" onClick={clearSearch} aria-label="Close search" className="mb-0.5 flex size-8 shrink-0 items-center justify-center text-black/60">
                 <X className="size-5" strokeWidth={1.5} />
               </button>
             )}
@@ -446,7 +449,7 @@ const HeroSection = () => {
                 aria-pressed={speech.listening}
                 aria-label={speech.listening ? "Stop listening" : "Say it instead"}
                 className={cn(
-                  "relative flex size-8 shrink-0 items-center justify-center rounded-pill transition-colors",
+                  "relative mb-0.5 flex size-8 shrink-0 items-center justify-center rounded-pill transition-colors",
                   speech.listening ? "bg-[#000000] text-[#fffef7]" : "text-black/60"
                 )}
               >
@@ -475,16 +478,12 @@ const HeroSection = () => {
             <div className="hidden">
               <HeroNotes show={!query && !panelOpen} />
             </div>
-            {query.length >= WARN_AT && (
-              <span
-                aria-live="polite"
-                className="pointer-events-none absolute right-0 animate-fade-in text-black/60 tabular-nums"
-                style={{ bottom: `calc(-1 * ${hairlineOffset} - 1.6em)`, fontSize: text(6.5) }}
-              >
-                {MAX_LINE - query.length === 0 ? "That's the longest a search can be" : `${MAX_LINE - query.length} letters left`}
-              </span>
-            )}
           </form>
+          {panelOpen && query.length >= WARN_AT && (
+            <p aria-live="polite" className="mt-2 pr-4 text-right text-caption tabular-nums text-ink-soft">
+              {MAX_LINE - query.length === 0 ? "That's the longest a search can be" : `${MAX_LINE - query.length} letters left`}
+            </p>
+          )}
           </HeroQuiz>
 
           {/* The other way in: saying it, under the line's hairline. Shown until the villas take the screen, and
