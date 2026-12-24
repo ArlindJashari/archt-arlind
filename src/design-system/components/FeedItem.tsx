@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
 import { cn } from "../cn";
+import { buttonVariants } from "./Button";
 
 export interface FeedItemProps {
   image: string;
@@ -10,6 +10,8 @@ export interface FeedItemProps {
   /** The line to decide by (price, count), under the subtitle. */
   meta?: ReactNode;
   to?: string;
+  /** The button's word, when the entry is a link. */
+  action?: string;
   /** Over the photograph, top left. */
   badge?: ReactNode;
   priority?: boolean;
@@ -17,11 +19,11 @@ export interface FeedItemProps {
 }
 
 /**
- * One entry of the phone feed: the photograph edge to edge, then its name, line and price with an arrow, so a
+ * One entry of the phone feed: the photograph edge to edge, then its name, line and price with a button, so a
  * whole entry is read without scrolling. With `to`, the whole entry is the link. It pulls out of the page gutter, so place it
  * directly inside a `Container`. Phones only: wider screens use a grid.
  */
-export const FeedItem = ({ image, title, subtitle, meta, to, badge, priority, className }: FeedItemProps) => {
+export const FeedItem = ({ image, title, subtitle, meta, to, action = "View", badge, priority, className }: FeedItemProps) => {
   const body = (
     <>
       <span className="relative block aspect-[4/3] overflow-hidden bg-canvas-sunk">
@@ -34,7 +36,12 @@ export const FeedItem = ({ image, title, subtitle, meta, to, badge, priority, cl
           <span className="block truncate text-small text-ink-soft">{subtitle}</span>
           {meta && <span className="mt-1 block truncate text-small">{meta}</span>}
         </span>
-        {to && <ArrowRight aria-hidden className="size-6 shrink-0" strokeWidth={1.5} />}
+        {/* Drawn as a button, but part of the entry's one link. */}
+        {to && (
+          <span aria-hidden className={buttonVariants({ variant: "outline" })}>
+            {action}
+          </span>
+        )}
       </span>
     </>
   );

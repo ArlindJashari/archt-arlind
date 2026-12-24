@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { SlidersHorizontal } from "lucide-react";
 import PageLayout from "@/components/PageLayout";
@@ -72,20 +72,18 @@ const CollectionsPage = () => {
   const clearChosen = () => setFilters(({ feeling, country, from, to, guests }) => ({ feeling, country, from, to, guests }));
 
   const anyFilter = chosen.length > 0 || !!filters.feeling || !!filters.country || !!filters.guests || !!filters.from;
-  // With nothing chosen, the page title already says "Every villa", so the villas go without a heading of their own.
-  const title = "Villas that fit";
 
   const count = villaCount(results.length);
 
-  // The page's title: the feeling's name ("Celebrate"), else the taste's, else the whole collection; and a line
+  // The page's title: the feeling's name ("Celebrate"), else the taste's, else whether anything narrows the collection; and a line
   // about it, mentioning who is coming when that is set.
-  const heading = filters.feeling ? feelingName(filters.feeling) : (filters.taste ?? "Every villa");
+  const heading = filters.feeling ? feelingName(filters.feeling) : (filters.taste ?? (anyFilter ? "Villas that fit" : "Every villa"));
   const party = filters.company ? `, ${companyLabel[filters.company].toLowerCase()}` : "";
   const intro = filters.feeling
     ? `${feelingIntro[filters.feeling].replace(/\.$/, "")}${party}.`
     : filters.taste
       ? `Villas in the ${filters.taste} taste${party}, each visited and chosen in person.`
-      : `Our whole collection: ${count}, each visited and chosen in person.`;
+      : "Each house visited and chosen in person.";
 
   // The Filters button opens every filter in a sheet.
   const extras = (f: Filters): ExtraFilter[] =>
@@ -165,59 +163,44 @@ const CollectionsPage = () => {
         />
       )}
       <div className="pb-section">
-        {/* On a phone the lit chip names the collection, so only its line is shown. */}
-        <header className="px-gutter py-stack max-lg:hidden">
-          <Text as="h1" variant="headline" balance>
-            {heading}
-          </Text>
-          <Text as="p" variant="body" tone="soft" className="mt-4 max-w-2xl">
-            {intro}
-          </Text>
-        </header>
-        {/* A phone: the title as on a wider screen, its line, then the count with what narrows it. */}
-        <div className="px-gutter pb-4 pt-stack lg:hidden">
-          <Text as="h1" variant="headline" balance>
-            {heading}
-          </Text>
-          <Text as="p" variant="body" tone="soft" className="mt-4 line-clamp-2">
-            {intro}
-          </Text>
-          <div className="mt-2 flex min-h-11 items-center justify-between gap-4">
-            <Text as="p" variant="caption" tone="soft" aria-live="polite">
+        {/* One header for every screen: the title with its count, a line about it, then what narrows it. */}
+        <header className="px-gutter pb-stack pt-stack max-sm:pb-6">
+          <div className="flex items-baseline justify-between gap-4">
+            <Text as="h1" variant="headline" balance>
+              {heading}
+            </Text>
+            <Text as="p" variant="small" tone="soft" aria-live="polite" className="shrink-0">
               {count}
             </Text>
-            {chosen.length > 1 && (
-              <button type="button" onClick={clearChosen} className="min-h-11 text-caption font-medium underline underline-offset-4">
-                Clear all
-              </button>
-            )}
           </div>
-          {chosen.length > 0 && (
-            <div role="group" aria-label="Chosen filters" className="mt-1 flex flex-wrap gap-2">
-              {chosen.map((t) => (
-                <RemoveChip key={t.key} label={t.label} onRemove={t.clear} />
-              ))}
-            </div>
-          )}
-        </div>
-        <div className="px-gutter">
+          <Text as="p" variant="body" tone="soft" balance className="mt-2 max-w-2xl">
+            {intro}
+          </Text>
           {/* What is chosen, each removable; the choosing happens in the Filters sheet. */}
           {chosen.length > 0 && (
-            <div role="group" aria-label="Chosen filters" className="flex flex-wrap gap-2 pb-6 max-lg:hidden">
+            <div role="group" aria-label="Chosen filters" className="mt-4 flex flex-wrap items-center gap-2">
               {chosen.map((t) => (
-                <Token key={t.key} label={t.label} icon={t.icon} negative={t.negative} onClear={t.clear} />
+                <Fragment key={t.key}>
+                  <span className="contents lg:hidden">
+                    <RemoveChip label={t.label} onRemove={t.clear} />
+                  </span>
+                  <span className="hidden lg:contents">
+                    <Token label={t.label} icon={t.icon} negative={t.negative} onClear={t.clear} />
+                  </span>
+                </Fragment>
               ))}
+              {chosen.length > 1 && (
+                <button type="button" onClick={clearChosen} className="min-h-11 px-2 text-caption font-medium underline underline-offset-4">
+                  Clear all
+                </button>
+              )}
             </div>
           )}
-
+        </header>
+        <div className="px-gutter">
           <div>
             {results.length > 0 && (
-              <div role="group" aria-label={anyFilter ? title : heading}>
-                {anyFilter && (
-                  <Text variant="caption" tone="soft" className="mb-4 max-lg:hidden">
-                    {count}
-                  </Text>
-                )}
+              <div role="group" aria-label={heading}>
                 {phone ? (
                   <div className="flex flex-col gap-6">
                     {visible.map((villa, i) => (

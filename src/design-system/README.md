@@ -148,7 +148,7 @@ Wrap every inner page in `PageLayout` (`src/components/PageLayout.tsx`):
 | Component | Purpose | Key Props / Variants |
 | --- | --- | --- |
 | `ListingGrid`, `ListingCard` | Primary Soho listing grid: 4 square cols `lg`, 3 `md`, 2 mobile, `12px` gap | `image` or `media`, `name`, `line`, `meta`, `badge`, `to` |
-| `FeedItem` | Phone-only (`usePhone()`) edge-to-edge 4:3 photo + title/subtitle/meta/arrow | `image`, `title`, `subtitle`, `meta`, `to`, `badge` |
+| `FeedItem` | Phone-only (`usePhone()`) edge-to-edge 4:3 photo + title/subtitle/meta and an outline button | `image`, `title`, `subtitle`, `meta`, `to`, `action`, `badge` |
 | `PhotoRow` | Horizontal titled row with prev/next arrows (`330×403` portrait on `bg-canvas-sunk`, or `square`) | `title`, `aside`, `items`, `square` |
 | `PinGrid`, `PinTile` | Multi-column masonry with varied aspect ratios & optional flush `end` card | `ratio`, `title`, `meta`, `facts`, `price`, `tag`, `to` |
 | `PhotoBanner` | Full-bleed edge-to-edge photo with scrim & centered/bottom serif copy | `media`, `place` (`centre` / `foot`) |
